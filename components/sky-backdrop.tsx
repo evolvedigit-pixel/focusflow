@@ -6,6 +6,7 @@
 
 import { useMemo } from "react"
 import { useNow, useTheme, DAY_START, NIGHT_START } from "@/lib/theme"
+import { useSessionSky } from "@/lib/sky-store"
 
 const W = 1000, H = 600
 const HORIZON = 520          // ligne d'horizon (en unités du viewBox)
@@ -23,16 +24,20 @@ export function SkyBackdrop({ className = "fixed inset-0", petals = true, fujiX 
   const { theme } = useTheme()
   const now = useNow()
   const day = theme === "day"
+  // Pendant une session Focus, l'astre suit la progression de la session (« alchimie »)
+  const session = useSessionSky()
+  const vivid = session !== null
+  const dim = soft && !vivid
 
   // Position de l'astre sur son demi-cercle
   const orb = useMemo(() => {
-    const p = now ? arcProgress(now, theme) : 0.5
+    const p = session ? Math.min(1, Math.max(0, session.progress)) : now ? arcProgress(now, theme) : 0.5
     const angle = Math.PI * (1 - p)                    // 180° → 0°
     const x = W / 2 + R * Math.cos(angle)
     const y = HORIZON - R * 0.92 * Math.sin(angle)
     const elevation = Math.sin(angle)                  // 0 à l'horizon, 1 au zénith
     return { x, y, elevation }
-  }, [now, theme])
+  }, [now, theme, session])
 
   // Plus l'astre est bas, plus la lueur est chaude et grande
   const glow = 1 - orb.elevation * 0.55
@@ -75,13 +80,25 @@ export function SkyBackdrop({ className = "fixed inset-0", petals = true, fujiX 
           </mask>
         </defs>
 
+        {/* Chemin de la session en cours */}
+        {session && (() => {
+          const d = `M${W / 2 - R} ${HORIZON} A${R} ${R * 0.92} 0 0 1 ${W / 2 + R} ${HORIZON}`
+          return (
+            <>
+              <path d={d} fill="none" stroke={day ? "rgba(42,21,48,0.18)" : "rgba(246,238,244,0.22)"} strokeWidth="1.6" strokeDasharray="1.5 9" strokeLinecap="round" />
+              <path d={d} fill="none" stroke={day ? "#d9487c" : "#f7b6c8"} strokeWidth="2.4" strokeLinecap="round" pathLength={1}
+                strokeDasharray={`${Math.max(0.0001, session.progress)} 1`} opacity=".75" style={{ transition: "stroke-dasharray 1s linear" }} />
+            </>
+          )
+        })()}
+
         {/* Lueur et astre (dessinés avant le Fuji : ils passent derrière) */}
         {day ? (
           <>
-            <circle cx={orb.x} cy={orb.y} r={150 + glow * 90} fill="url(#kzSun)" opacity={(0.55 + glow * 0.35) * (soft ? 0.55 : 1)} />
-            <g opacity={soft ? 0.55 : 1}>
-              <circle cx={orb.x} cy={orb.y} r="46" fill="#ffc98f" />
-              <circle cx={orb.x} cy={orb.y} r="38" fill="#ffdca8" />
+            <circle cx={orb.x} cy={orb.y} r={150 + glow * 90} fill="url(#kzSun)" opacity={(0.55 + glow * 0.35) * (dim ? 0.55 : 1)} style={{ transition: "cx 1s linear, cy 1s linear, r 1s linear" }} />
+            <g opacity={dim ? 0.55 : 1}>
+              <circle cx={orb.x} cy={orb.y} r="46" fill="#ffc98f" style={{ transition: "cx 1s linear, cy 1s linear" }} />
+              <circle cx={orb.x} cy={orb.y} r="38" fill="#ffdca8" style={{ transition: "cx 1s linear, cy 1s linear" }} />
             </g>
           </>
         ) : (
