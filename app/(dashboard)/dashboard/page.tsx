@@ -106,10 +106,10 @@ function WeekGlance({ week, goalH, profile }: { week: number[]; goalH: number; p
       </div>
       <div className="grid gap-6 md:grid-cols-[1.4fr_1fr]">
         <div>
-          <div className="flex h-32 items-end gap-2" role="img" aria-label={`Focus de la semaine : ${fmtMin(total)}`}>
+          <div className="flex items-end gap-2" role="img" aria-label={`Focus de la semaine : ${fmtMin(total)}`}>
             {week.map((m, i) => (
               <div key={i} className="flex flex-1 flex-col items-center gap-1.5" title={`${fmtMin(m)}`}>
-                <div className="flex w-full flex-1 items-end">
+                <div className="flex h-24 w-full items-end">
                   <motion.div className="w-full rounded-t-md"
                     style={{ background: i === today ? "#9887ef" : i < today ? "#5f5f70" : "rgba(255,255,255,0.05)", minHeight: 3 }}
                     initial={{ height: 0 }} animate={{ height: `${(m / max) * 100}%` }} transition={{ duration: 0.6, delay: i * 0.04 }} />
