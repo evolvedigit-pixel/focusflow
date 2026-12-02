@@ -251,7 +251,7 @@ function OneOffTasks() {
   const getProgressMsg = () => {
     if (todos.length===0) return null
     if (progressPct===100) return { msg:"🎉 Toutes les tâches terminées ! Tu es incroyable.", color:"#4ade80" }
-    if (progressPct>=75)   return { msg:"⚡ Presque fini — encore un effort !", color:"#a78bfa" }
+    if (progressPct>=75)   return { msg:"⚡ Presque fini — encore un effort !", color:"var(--brand)" }
     if (progressPct>=50)   return { msg:"🔥 À mi-chemin — continue sur ta lancée !", color:"#f59e0b" }
     if (progressPct>=25)   return { msg:"🌱 Bon début — chaque tâche compte.", color:"#06b6d4" }
     return                        { msg:"💪 Lance-toi — la première tâche est la plus difficile.", color:"color-mix(in srgb, var(--color-white) 30%, transparent)" }
@@ -294,7 +294,7 @@ function OneOffTasks() {
                   whileHover={{ scale:1.05 }} whileTap={{ scale:0.95 }}
                   onClick={() => handleAdd({ title:s.title, category:s.category, priority:s.priority })}
                   className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-all"
-                  style={{ background:"rgba(139,92,246,0.1)", border:"1px solid rgba(139,92,246,0.2)", color:"color-mix(in srgb, var(--color-white) 70%, transparent)" }}>
+                  style={{ background:"color-mix(in srgb, var(--brand) 10%, transparent)", border:"1px solid color-mix(in srgb, var(--brand) 20%, transparent)", color:"color-mix(in srgb, var(--color-white) 70%, transparent)" }}>
                   <span>{s.emoji}</span> {s.title}
                 </motion.button>
               ))}

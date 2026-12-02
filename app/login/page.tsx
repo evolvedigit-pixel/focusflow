@@ -55,7 +55,7 @@ export default function LoginPage() {
 
       {/* Grille décorative */}
       <div className="pointer-events-none fixed inset-0 opacity-[0.02]"
-        style={{ backgroundImage:"linear-gradient(rgba(139,92,246,1) 1px,transparent 1px),linear-gradient(90deg,rgba(139,92,246,1) 1px,transparent 1px)", backgroundSize:"60px 60px" }}/>
+        style={{ backgroundImage:"linear-gradient(color-mix(in srgb, var(--brand) 100%, transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb, var(--brand) 100%, transparent) 1px,transparent 1px)", backgroundSize:"60px 60px" }}/>
 
       <motion.div initial={{ opacity:0, y:24 }} animate={{ opacity:1, y:0 }} transition={{ duration:0.4 }}
         className="w-full max-w-md relative z-10">
@@ -80,7 +80,7 @@ export default function LoginPage() {
 
           {/* Halo intérieur */}
           <div className="absolute -top-20 -right-20 w-40 h-40 rounded-full pointer-events-none"
-            style={{ background:"radial-gradient(circle,rgba(124,58,237,0.12),transparent 70%)", filter:"blur(20px)" }}/>
+            style={{ background:"radial-gradient(circle,color-mix(in srgb, var(--brand) 12%, transparent),transparent 70%)", filter:"blur(20px)" }}/>
 
           {/* Bouton Google en premier */}
           <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}
@@ -153,7 +153,7 @@ export default function LoginPage() {
             <motion.button type="submit" disabled={loading}
               whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}
               className="w-full h-12 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-2 transition-all mt-2"
-              style={{ background:"linear-gradient(135deg,#7c3aed,#6366f1)", boxShadow:"0 8px 24px rgba(124,58,237,0.35)" }}>
+              style={{ background:"var(--brand)", boxShadow:"0 8px 24px color-mix(in srgb, var(--brand) 35%, transparent)" }}>
               {loading ? <Loader2 className="h-4 w-4 animate-spin"/> : <>Se connecter <ArrowRight className="h-4 w-4"/></>}
             </motion.button>
           </form>

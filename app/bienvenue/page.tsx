@@ -115,7 +115,7 @@ export default function Bienvenue() {
   const current = steps[step]
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center px-4 py-10" style={{ background: "radial-gradient(ellipse at top, rgba(124,58,237,0.18), #09090b 60%)" }}>
+    <div className="flex min-h-screen flex-col items-center justify-center px-4 py-10" style={{ background: "radial-gradient(ellipse at top, color-mix(in srgb, var(--brand) 18%, transparent), #09090b 60%)" }}>
       <div className="w-full max-w-xl">
         <div className="mb-8 flex items-center justify-between">
           <Logo size={34} />
@@ -147,7 +147,7 @@ export default function Bienvenue() {
             </button>
           ) : (
             <button onClick={() => finish(true)} disabled={busy}
-              className="flex items-center gap-2 rounded-xl bg-brand px-6 py-3 font-semibold text-on-brand shadow-[0_10px_30px_rgba(124,58,237,0.45)] hover:bg-brand-hover disabled:opacity-60">
+              className="flex items-center gap-2 rounded-xl bg-brand px-6 py-3 font-semibold text-on-brand shadow-[0_10px_30px_color-mix(in srgb, var(--brand) 45%, transparent)] hover:bg-brand-hover disabled:opacity-60">
               <Play className="h-4 w-4 fill-white" /> Lancer ma première session de 10 min
             </button>
           )}

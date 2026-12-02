@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 import { awardXP } from "@/lib/xp"
 
 const CATEGORIES = [
-  { id:"apprentissage", label:"Ce que j'ai appris",   color:"#8b5cf6", emoji:"🧠" },
+  { id:"apprentissage", label:"Ce que j'ai appris",   color:"var(--brand)", emoji:"🧠" },
   { id:"fierté",        label:"Ce dont je suis fier", color:"#06b6d4", emoji:"💪" },
   { id:"amélioration",  label:"Ce que j'améliore",    color:"#22c55e", emoji:"📈" },
   { id:"blocage",       label:"Ce qui m'a bloqué",    color:"#f59e0b", emoji:"🚧" },
@@ -22,7 +22,7 @@ const MOODS = [
   { id:"bien",      label:"Bien",      emoji:"😊", color:"#06b6d4" },
   { id:"moyen",     label:"Moyen",     emoji:"😐", color:"#f59e0b" },
   { id:"difficile", label:"Difficile", emoji:"😔", color:"#ef4444" },
-  { id:"épuisé",    label:"Épuisé",    emoji:"😴", color:"#8b5cf6" },
+  { id:"épuisé",    label:"Épuisé",    emoji:"😴", color:"var(--brand)" },
 ]
 
 const POSTIT_COLORS = [
@@ -186,7 +186,7 @@ export default function JournalPage() {
                   whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}
                   onClick={() => openWithPrompt(p)}
                   className="flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all"
-                  style={{ background:"rgba(139,92,246,0.06)", border:"1px solid rgba(139,92,246,0.12)" }}>
+                  style={{ background:"color-mix(in srgb, var(--brand) 6%, transparent)", border:"1px solid color-mix(in srgb, var(--brand) 12%, transparent)" }}>
                   <span style={{ fontSize:20, flexShrink:0 }}>{p.emoji}</span>
                   <span className="text-sm text-white/60">{p.prompt}</span>
                 </motion.button>

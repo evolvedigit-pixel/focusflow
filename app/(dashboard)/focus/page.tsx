@@ -388,7 +388,7 @@ export default function FocusPage() {
           <div className="relative">
             {isRunning && (
               <motion.div className="absolute inset-0 rounded-lg"
-                animate={{ boxShadow:["0 0 0px rgba(139,92,246,0)","0 0 16px rgba(139,92,246,0.7)","0 0 0px rgba(139,92,246,0)"] }}
+                animate={{ boxShadow:["0 0 0px color-mix(in srgb, var(--brand) 0%, transparent)","0 0 16px color-mix(in srgb, var(--brand) 70%, transparent)","0 0 0px color-mix(in srgb, var(--brand) 0%, transparent)"] }}
                 transition={{ duration:2, repeat:Infinity }}/>
             )}
             <Button variant="outline" size="icon" onClick={toggleFullscreen}
@@ -516,7 +516,7 @@ export default function FocusPage() {
                 <motion.button onClick={handlePlayClick}
                   whileHover={{ scale:1.05 }} whileTap={{ scale:0.95 }}
                   className={cn("h-16 w-16 rounded-full text-on-brand border-0 shadow-lg transition-all flex items-center justify-center",
-                    isRunning ? "bg-gradient-to-r from-orange-500 to-red-500" : "bg-brand")}>
+                    isRunning ? "bg-[var(--gold)]" : "bg-brand")}>
                   {isRunning ? <Pause className="h-6 w-6"/> : <Play className="h-6 w-6 ml-1"/>}
                 </motion.button>
 
@@ -536,7 +536,7 @@ export default function FocusPage() {
                         <button onClick={startHere}
                           className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/[0.05] transition-all text-left">
                           <div className="w-8 h-8 rounded-xl flex items-center justify-center"
-                            style={{ background:"rgba(139,92,246,0.15)", border:"1px solid rgba(139,92,246,0.2)" }}>
+                            style={{ background:"color-mix(in srgb, var(--brand) 15%, transparent)", border:"1px solid color-mix(in srgb, var(--brand) 20%, transparent)" }}>
                             <Play size={14} className="text-purple-400 ml-0.5"/>
                           </div>
                           <div>
@@ -547,7 +547,7 @@ export default function FocusPage() {
                         <button onClick={startFullscreen}
                           className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/[0.05] transition-all text-left border-t border-white/[0.06]">
                           <div className="w-8 h-8 rounded-xl flex items-center justify-center"
-                            style={{ background:"linear-gradient(135deg,rgba(139,92,246,0.3),rgba(99,102,241,0.2))", border:"1px solid rgba(139,92,246,0.3)" }}>
+                            style={{ background:"linear-gradient(135deg,color-mix(in srgb, var(--brand) 30%, transparent),rgba(99,102,241,0.2))", border:"1px solid color-mix(in srgb, var(--brand) 30%, transparent)" }}>
                             <Maximize2 size={14} className="text-purple-300"/>
                           </div>
                           <div>
@@ -575,9 +575,9 @@ export default function FocusPage() {
               <h3 className="mb-4 font-semibold">Progrès du jour</h3>
               <div className="space-y-4">
                 {[
-                  { icon:Target, color:"bg-purple-500/20", iconColor:"text-purple-400", label:"Sessions",    value:todayStats.sessions },
-                  { icon:Zap,    color:"bg-cyan-500/20",   iconColor:"text-cyan-400",   label:"XP gagnés",  value:`+${todayStats.xp}`, green:true },
-                  { icon:Clock,  color:"bg-amber-500/20",  iconColor:"text-amber-400",  label:"Temps focus", value:`${Math.floor(todayStats.minutes/60)}h ${todayStats.minutes%60}min` },
+                  { icon:Target, color:"bg-[color-mix(in_srgb,var(--brand)_15%,transparent)]", iconColor:"text-brand", label:"Sessions",    value:todayStats.sessions },
+                  { icon:Zap,    color:"bg-[color-mix(in_srgb,var(--gold)_18%,transparent)]", iconColor:"text-gold", label:"XP gagnés",  value:`+${todayStats.xp}`, green:true },
+                  { icon:Clock,  color:"bg-[color-mix(in_srgb,var(--brand)_15%,transparent)]", iconColor:"text-brand", label:"Temps focus", value:`${Math.floor(todayStats.minutes/60)}h ${todayStats.minutes%60}min` },
                 ].map((s,i) => (
                   <div key={i} className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -586,7 +586,7 @@ export default function FocusPage() {
                       </div>
                       <span className="text-sm text-muted-foreground">{s.label}</span>
                     </div>
-                    <span className={cn("text-xl font-bold", (s as any).green && "text-emerald-400")}>{s.value}</span>
+                    <span className={cn("text-xl font-bold", (s as any).green && "text-gold")}>{s.value}</span>
                   </div>
                 ))}
               </div>
@@ -612,10 +612,10 @@ export default function FocusPage() {
                     className="flex items-center gap-2 rounded-xl px-4 py-3 text-sm transition-all"
                     style={{
                       background: activeSound===sound.id
-                        ? "linear-gradient(135deg,rgba(139,92,246,0.2),rgba(99,102,241,0.1))"
+                        ? "linear-gradient(135deg,color-mix(in srgb, var(--brand) 20%, transparent),rgba(99,102,241,0.1))"
                         : "color-mix(in srgb, var(--color-white) 3%, transparent)",
                       border: activeSound===sound.id
-                        ? "1px solid rgba(139,92,246,0.4)"
+                        ? "1px solid color-mix(in srgb, var(--brand) 40%, transparent)"
                         : "1px solid color-mix(in srgb, var(--color-white) 6%, transparent)",
                       color: activeSound===sound.id ? "#c4b5fd" : "color-mix(in srgb, var(--color-white) 50%, transparent)",
                     }}>

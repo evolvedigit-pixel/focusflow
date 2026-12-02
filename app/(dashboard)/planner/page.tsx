@@ -549,7 +549,7 @@ function TaskForm({ values, onChange, onSubmit, onCancel, label }: {
 
       {/* ── OPTION RÉPÉTER ── */}
       <div className="rounded-xl p-4 space-y-3"
-        style={{ background:"rgba(139,92,246,0.05)", border:"1px solid rgba(139,92,246,0.15)" }}>
+        style={{ background:"color-mix(in srgb, var(--brand) 5%, transparent)", border:"1px solid color-mix(in srgb, var(--brand) 15%, transparent)" }}>
         <button onClick={() => onChange({ ...values, repeat:!values.repeat, repeatDays:[] })}
           className="flex items-center justify-between w-full">
           <div className="flex items-center gap-2">
@@ -577,9 +577,9 @@ function TaskForm({ values, onChange, onSubmit, onCancel, label }: {
                       className={cn("w-9 h-9 rounded-xl text-xs font-bold transition-all",
                         isMain ? "cursor-not-allowed opacity-60" : "hover:scale-105")}
                       style={isMain ? {
-                        background:"linear-gradient(135deg,#7c3aed,#6366f1)", color:"#fff"
+                        background:"var(--brand)", color:"#fff"
                       } : isSelected ? {
-                        background:"rgba(139,92,246,0.3)", color:"#c4b5fd", border:"1px solid rgba(139,92,246,0.5)"
+                        background:"color-mix(in srgb, var(--brand) 30%, transparent)", color:"var(--brand)", border:"1px solid color-mix(in srgb, var(--brand) 50%, transparent)"
                       } : {
                         background:"color-mix(in srgb, var(--color-white) 5%, transparent)", color:"color-mix(in srgb, var(--color-white) 40%, transparent)", border:"1px solid color-mix(in srgb, var(--color-white) 8%, transparent)"
                       }}>
@@ -593,7 +593,7 @@ function TaskForm({ values, onChange, onSubmit, onCancel, label }: {
               {activeDays.length > 1 && (
                 <motion.div initial={{ opacity:0 }} animate={{ opacity:1 }}
                   className="mt-3 rounded-lg px-3 py-2 text-xs"
-                  style={{ background:"rgba(139,92,246,0.08)", color:"rgba(167,139,250,0.8)" }}>
+                  style={{ background:"color-mix(in srgb, var(--brand) 8%, transparent)", color:"rgba(167,139,250,0.8)" }}>
                   ✓ Créé sur : {activeDays.map(d => DAYS_SHORT[d]).join(", ")}
                 </motion.div>
               )}

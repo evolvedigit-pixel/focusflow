@@ -166,7 +166,7 @@ export default function SettingsPage() {
         <GlassCard className="p-6">
           <div className="flex items-center gap-3 mb-5">
             <div className="w-10 h-10 rounded-xl flex items-center justify-center"
-              style={{ background:"rgba(139,92,246,0.15)", border:"1px solid rgba(139,92,246,0.25)" }}>
+              style={{ background:"color-mix(in srgb, var(--brand) 15%, transparent)", border:"1px solid color-mix(in srgb, var(--brand) 25%, transparent)" }}>
               <Mail className="h-5 w-5 text-violet-400"/>
             </div>
             <div>
@@ -185,7 +185,7 @@ export default function SettingsPage() {
             <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}
               onClick={handleChangeEmail} disabled={savingEmail || !newEmail}
               className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-40 transition-all"
-              style={{ background:"linear-gradient(135deg,#7c3aed,#6366f1)", boxShadow:"0 4px 16px rgba(124,58,237,0.3)" }}>
+              style={{ background:"var(--brand)", boxShadow:"0 4px 16px color-mix(in srgb, var(--brand) 30%, transparent)" }}>
               {savingEmail ? <Loader2 size={14} className="animate-spin"/> : <Check size={14}/>}
               {savingEmail ? "Envoi..." : "Mettre à jour l'email"}
             </motion.button>

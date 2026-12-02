@@ -60,8 +60,8 @@ export function LevelUpPopup({ newLevel, onClose }: LevelUpPopupProps) {
           className="relative rounded-3xl px-12 py-10 text-center overflow-hidden"
           style={{
             background: "linear-gradient(135deg,rgba(12,12,22,0.99),rgba(8,8,16,0.99))",
-            border: "1px solid rgba(168,85,247,0.5)",
-            boxShadow: "0 0 80px rgba(168,85,247,0.35), 0 40px 100px rgba(0,0,0,0.9)",
+            border: "1px solid color-mix(in srgb, var(--brand) 50%, transparent)",
+            boxShadow: "0 0 80px color-mix(in srgb, var(--brand) 35%, transparent), 0 40px 100px rgba(0,0,0,0.9)",
             minWidth: 340,
           }}>
 
@@ -101,7 +101,7 @@ export function LevelUpPopup({ newLevel, onClose }: LevelUpPopupProps) {
           {/* Texte */}
           <div className="relative z-10 space-y-2 mb-6">
             <div className="text-xs font-bold uppercase tracking-[0.3em]"
-              style={{ color: "rgba(168,85,247,0.7)" }}>
+              style={{ color: "color-mix(in srgb, var(--brand) 70%, transparent)" }}>
               Level Up !
             </div>
             <motion.div
@@ -109,7 +109,7 @@ export function LevelUpPopup({ newLevel, onClose }: LevelUpPopupProps) {
               transition={{ type: "spring", stiffness: 400, delay: 0.3 }}
               className="text-5xl font-black text-white"
               style={{ fontFamily: "var(--font-display)", letterSpacing: "-2px",
-                textShadow: "0 0 40px rgba(168,85,247,0.6)" }}>
+                textShadow: "0 0 40px color-mix(in srgb, var(--brand) 60%, transparent)" }}>
               Niveau {newLevel}
             </motion.div>
             <div className="text-white/50 text-sm">
@@ -119,7 +119,7 @@ export function LevelUpPopup({ newLevel, onClose }: LevelUpPopupProps) {
 
           {/* XP prochain niveau */}
           <div className="relative z-10 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold mb-6"
-            style={{ background: "rgba(168,85,247,0.12)", border: "1px solid rgba(168,85,247,0.25)", color: "#c4b5fd" }}>
+            style={{ background: "color-mix(in srgb, var(--brand) 12%, transparent)", border: "1px solid color-mix(in srgb, var(--brand) 25%, transparent)", color: "var(--brand)" }}>
             ⚡ Prochain niveau dans {xpForLevel(newLevel)} XP
           </div>
 
@@ -129,8 +129,8 @@ export function LevelUpPopup({ newLevel, onClose }: LevelUpPopupProps) {
               whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
               onClick={onClose}
               className="px-8 py-3 rounded-xl text-sm font-bold text-white"
-              style={{ background: "linear-gradient(135deg,#7c3aed,#6366f1)",
-                boxShadow: "0 4px 20px rgba(124,58,237,0.5)" }}>
+              style={{ background: "var(--brand)",
+                boxShadow: "0 4px 20px color-mix(in srgb, var(--brand) 50%, transparent)" }}>
               Continuer 🚀
             </motion.button>
           </div>

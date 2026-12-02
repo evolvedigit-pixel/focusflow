@@ -48,7 +48,7 @@ function Avatar({ src, initials, size=40 }: { src:string|null; initials:string; 
   return (
     <div className="flex items-center justify-center rounded-full flex-shrink-0 font-bold text-white"
       style={{ width:size, height:size, fontSize:size*0.3,
-        background:"linear-gradient(135deg,#7c3aed,#6366f1)" }}>
+        background:"var(--brand)" }}>
       {initials}
     </div>
   )

@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { motion } from "framer-motion"
-import { Gift, Check, Loader2, Target } from "lucide-react"
+import { Gift, Check, Loader2, Target, Timer, Flame, ListChecks, Sprout, PenLine } from "lucide-react"
 import { GlassCard } from "@/components/ui/glass-card"
 import { QUESTS, claimQuest, getDailyQuests, XP_EVENT, type QuestId, type QuestState } from "@/lib/xp"
+
+const QUEST_ICONS = { focus_2x25: Timer, focus_90: Flame, tasks_3: ListChecks, habit_1: Sprout, journal_1: PenLine } as const
 
 /** 3 quêtes par jour, choisies selon la date ; le serveur vérifie et donne l'XP */
 function questsOfTheDay(day: string): typeof QUESTS {
@@ -55,7 +57,10 @@ export function DailyQuests() {
           return (
             <div key={q.id} className="flex items-center gap-3 rounded-xl px-3 py-2.5"
               style={{ background: claimed ? "rgba(74,222,128,0.07)" : "color-mix(in srgb, var(--color-white) 3%, transparent)", border: `1px solid ${claimed ? "rgba(74,222,128,0.25)" : "color-mix(in srgb, var(--color-white) 6%, transparent)"}` }}>
-              <span className="text-xl">{q.emoji}</span>
+              <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl"
+                style={{ background: claimed ? "rgba(74,222,128,0.15)" : "color-mix(in srgb, var(--brand) 14%, transparent)" }}>
+                {(() => { const I = QUEST_ICONS[q.id]; return <I className={`h-[18px] w-[18px] ${claimed ? "text-green-400" : "text-brand"}`} /> })()}
+              </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
                   <span className={`truncate text-sm ${claimed ? "text-white/50 line-through" : "text-white/85"}`}>{q.title}</span>
