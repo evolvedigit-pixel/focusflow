@@ -85,7 +85,7 @@ export function SakuraBranches({ items, onOpen, onDelete }: {
   for (let i = 0; i < items.length; i += cols) rows.push(items.slice(i, i + cols))
 
   return (
-    <div ref={ref} className="flex flex-col gap-4">
+    <div ref={ref} className="flex flex-col gap-4 rounded-3xl border border-line bg-panel px-2 pb-4 pt-2 backdrop-blur-xl sm:px-4">
       {rows.map((row, r) => {
         // Branche : courbe douce qui traverse toute la ligne, avec quelques rameaux
         const pts = Array.from({ length: 41 }, (_, i) => [i * 25, branchY(i / 40, r)] as const)
