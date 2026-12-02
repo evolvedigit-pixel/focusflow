@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { createClient } from "@/lib/supabase/client"
+import { ThemeToggle } from "@/components/theme-toggle"
 import { GlassCard } from "@/components/ui/glass-card"
 import { Input } from "@/components/ui/input"
 import { useRouter } from "next/navigation"
@@ -140,7 +141,19 @@ export default function SettingsPage() {
       {/* En-tête */}
       <motion.div initial={{ opacity:0, y:-10 }} animate={{ opacity:1, y:0 }}>
         <h1 className="text-2xl font-bold sm:text-3xl">Paramètres</h1>
-        <p className="text-muted-foreground mt-1">Ton compte et ta sécurité</p>
+        <p className="text-muted-foreground mt-1">Ton ambiance, ton compte et ta sécurité</p>
+      </motion.div>
+
+      {/* ── AMBIANCE ── */}
+      <motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.03 }}>
+        <GlassCard className="p-6">
+          <h2 className="font-semibold text-white">Ambiance</h2>
+          <p className="mb-4 mt-1 text-sm text-white/60">
+            En automatique, Kanzen passe au lever de soleil à 6 h et au crépuscule à Kyoto à 18 h.
+            Le soleil, puis la lune, suivent l'heure réelle dans le ciel.
+          </p>
+          <ThemeToggle />
+        </GlassCard>
       </motion.div>
 
       {/* ── CHANGER L'EMAIL ── */}

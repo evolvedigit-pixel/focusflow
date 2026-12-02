@@ -82,7 +82,7 @@ function NextTask({ todos, onDone }: { todos: Todo[]; onDone: (id: string) => vo
         <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-white/10 p-6 text-center">
           <p className="text-sm text-white/60">Aucune tâche en attente. Qu'est-ce que tu veux accomplir aujourd'hui ?</p>
           <Link href="/tasks">
-            <Button size="sm" className="bg-violet-600 text-white hover:bg-violet-500"><Plus className="mr-1 h-4 w-4" /> Ajouter une tâche</Button>
+            <Button size="sm" className="bg-brand text-on-brand hover:bg-brand-hover"><Plus className="mr-1 h-4 w-4" /> Ajouter une tâche</Button>
           </Link>
         </div>
       )}
@@ -111,7 +111,7 @@ function WeekGlance({ week, goalH, profile }: { week: number[]; goalH: number; p
               <div key={i} className="flex flex-1 flex-col items-center gap-1.5" title={`${fmtMin(m)}`}>
                 <div className="flex h-24 w-full items-end">
                   <motion.div className="w-full rounded-t-md"
-                    style={{ background: i === today ? "#9887ef" : i < today ? "#5f5f70" : "rgba(255,255,255,0.05)", minHeight: 3 }}
+                    style={{ background: i === today ? "#9887ef" : i < today ? "#5f5f70" : "color-mix(in srgb, var(--color-white) 5%, transparent)", minHeight: 3 }}
                     initial={{ height: 0 }} animate={{ height: `${(m / max) * 100}%` }} transition={{ duration: 0.6, delay: i * 0.04 }} />
                 </div>
                 <span className={`text-[11px] ${i === today ? "font-bold text-white" : "text-white/40"}`}>{DAYS[i]}</span>
@@ -122,7 +122,7 @@ function WeekGlance({ week, goalH, profile }: { week: number[]; goalH: number; p
         <div className="space-y-4">
           <div>
             <div className="flex items-baseline justify-between">
-              <span className="text-2xl font-black" style={{ fontFamily: "var(--font-sora),sans-serif" }}>{fmtMin(total)}</span>
+              <span className="text-2xl font-black" style={{ fontFamily: "var(--font-display)" }}>{fmtMin(total)}</span>
               <span className="text-xs text-white/50">objectif {goalH} h</span>
             </div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/[0.06]">
@@ -222,17 +222,17 @@ export default function DashboardPage() {
       {/* ── Bloc 1 : l'action principale, là où l'œil arrive en premier ── */}
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
         <GlassCard className="relative overflow-hidden p-6 sm:p-8">
-          <div className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full bg-violet-600/20 blur-3xl" />
+          <div className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full bg-brand/20 blur-3xl" />
           <div className="relative grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center">
             <div>
               <p className="text-sm text-white/60">Salut {firstName} 👋</p>
-              <h1 className="mt-1 text-2xl font-black sm:text-3xl" style={{ fontFamily: "var(--font-sora),sans-serif" }}>
+              <h1 className="mt-1 text-2xl font-black sm:text-3xl" style={{ fontFamily: "var(--font-display)" }}>
                 {todaySessions.length === 0 ? "Prêt pour ta première session ?" : `${fmtMin(todayMinutes)} de focus aujourd'hui`}
               </h1>
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <Link href="/focus">
                   <motion.span whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
-                    className="flex h-14 items-center gap-3 rounded-2xl bg-violet-600 px-7 text-base font-bold text-white shadow-[0_10px_36px_rgba(124,58,237,0.45)] hover:bg-violet-500">
+                    className="flex h-14 items-center gap-3 rounded-2xl bg-brand px-7 text-base font-bold text-on-brand shadow-[0_10px_36px_rgba(124,58,237,0.45)] hover:bg-brand-hover">
                     <Play className="h-5 w-5 fill-white" /> Lancer une session
                   </motion.span>
                 </Link>

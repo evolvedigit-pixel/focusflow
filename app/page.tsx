@@ -8,6 +8,7 @@ import {
   CheckSquare, Calendar, ChevronDown, Check,
 } from "lucide-react"
 import { Logo } from "@/components/logo"
+import { SkyBackdrop } from "@/components/sky-backdrop"
 
 // ── Contenu ──────────────────────────────────────────────────────────────────
 const highlights = [
@@ -69,12 +70,12 @@ function LiveTimer() {
   return (
     <div className="flex items-center gap-3">
       <svg width="64" height="64" viewBox="0 0 64 64" className="-rotate-90">
-        <circle cx="32" cy="32" r={R} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="6" />
+        <circle cx="32" cy="32" r={R} fill="none" style={{ stroke: "color-mix(in srgb, var(--color-white) 12%, transparent)" }} strokeWidth="6" />
         <circle cx="32" cy="32" r={R} fill="none" stroke="#a78bfa" strokeWidth="6" strokeLinecap="round"
           strokeDasharray={CIRC} strokeDashoffset={CIRC * (left / TOTAL)} style={{ transition: "stroke-dashoffset 1s linear" }} />
       </svg>
       <div>
-        <div className="text-2xl font-black tabular-nums text-white" style={{ fontFamily: "var(--font-sora),sans-serif" }}>
+        <div className="text-2xl font-black tabular-nums text-white" style={{ fontFamily: "var(--font-display)" }}>
           {String(Math.floor(left / 60)).padStart(2, "0")}:{String(left % 60).padStart(2, "0")}
         </div>
         <div className="flex items-center gap-1.5 text-xs text-green-400">
@@ -87,7 +88,7 @@ function LiveTimer() {
 
 function BrowserFrame({ src, alt, priority = false }: { src: string; alt: string; priority?: boolean }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/[0.1] bg-[#111117] shadow-[0_30px_80px_rgba(0,0,0,0.6)]">
+    <div className="overflow-hidden rounded-2xl border border-white/[0.1] bg-surface shadow-[0_30px_80px_rgba(0,0,0,0.6)]">
       <div className="flex items-center gap-1.5 border-b border-white/[0.06] px-4 py-2.5">
         <span className="h-2.5 w-2.5 rounded-full bg-white/15" /><span className="h-2.5 w-2.5 rounded-full bg-white/15" /><span className="h-2.5 w-2.5 rounded-full bg-white/15" />
       </div>
@@ -108,7 +109,7 @@ function StickyMobileCta() {
   return (
     <div className={`fixed inset-x-0 bottom-0 z-50 border-t border-white/[0.08] bg-black/70 p-3 backdrop-blur-xl transition-transform duration-300 sm:hidden ${show ? "translate-y-0" : "translate-y-full"}`}
       style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}>
-      <Link href="/signup" className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-violet-600 font-bold text-white">
+      <Link href="/signup" className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand font-bold text-on-brand">
         Commencer gratuitement <ArrowRight className="h-4 w-4" />
       </Link>
     </div>
@@ -116,14 +117,13 @@ function StickyMobileCta() {
 }
 
 const h2 = "text-3xl font-black tracking-tight text-white sm:text-4xl"
-const sora = { fontFamily: "var(--font-sora),sans-serif" }
+const sora = { fontFamily: "var(--font-display)" }
 
 // ── Page ─────────────────────────────────────────────────────────────────────
 export default function LandingPage() {
   return (
-    <div className="relative min-h-screen overflow-hidden" style={{ background: "#09090b" }}>
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[900px]"
-        style={{ background: "radial-gradient(ellipse 70% 60% at 50% 0%, rgba(124,58,237,0.22), transparent 70%)" }} />
+    <div className="relative isolate min-h-screen overflow-hidden" style={{ background: "var(--background)" }}>
+      <SkyBackdrop className="absolute inset-x-0 top-0 h-[100svh] min-h-[720px]" />
 
       {/* ── MENU ── */}
       <nav className="fixed left-0 right-0 top-0 z-50 border-b border-white/[0.06] bg-black/40 backdrop-blur-xl">
@@ -131,7 +131,7 @@ export default function LandingPage() {
           <Link href="/" aria-label="Kanzen, accueil"><Logo size={34} /></Link>
           <div className="flex items-center gap-3">
             <Link href="/login" className="hidden text-sm text-white/60 transition-colors hover:text-white sm:block">Se connecter</Link>
-            <Link href="/signup" className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-500">
+            <Link href="/signup" className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-on-brand hover:bg-brand-hover">
               <span className="sm:hidden">Commencer</span>
               <span className="hidden sm:inline">Commencer gratuitement</span>
             </Link>
@@ -147,7 +147,7 @@ export default function LandingPage() {
               🎓 L'app de révision gamifiée pour étudiants
             </p>
             <h1 className="font-black tracking-tight text-white" style={{ ...sora, fontSize: "clamp(40px,6.5vw,80px)", lineHeight: 1.02, letterSpacing: "-2px" }}>
-              Révise mieux,<br /><span className="text-violet-300">pas plus.</span>
+              Révise mieux,<br /><span className="text-brand">pas plus.</span>
             </h1>
             <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-white/60">
               Des sessions de focus courtes, des quêtes chaque jour et tes progrès sous les yeux. Pour que réviser devienne une habitude, pas une corvée.
@@ -155,7 +155,7 @@ export default function LandingPage() {
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link href="/signup">
                 <motion.span whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
-                  className="flex h-14 items-center gap-2 rounded-2xl bg-violet-600 px-8 text-base font-bold text-white shadow-[0_10px_40px_rgba(124,58,237,0.45)] hover:bg-violet-500">
+                  className="flex h-14 items-center gap-2 rounded-2xl bg-brand px-8 text-base font-bold text-on-brand shadow-[0_10px_40px_rgba(124,58,237,0.45)] hover:bg-brand-hover">
                   Commencer gratuitement <ArrowRight className="h-5 w-5" />
                 </motion.span>
               </Link>
@@ -173,10 +173,10 @@ export default function LandingPage() {
           <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.7 }}
             className="relative mx-auto mt-16 max-w-5xl">
             <BrowserFrame src="/landing/dashboard.jpg" alt="Le tableau de bord de Kanzen" priority />
-            <div className="absolute -bottom-6 -left-2 rounded-2xl border border-white/[0.1] bg-[#15131f]/95 p-4 shadow-2xl backdrop-blur-xl sm:-left-8">
+            <div className="absolute -bottom-6 -left-2 rounded-2xl border border-white/[0.1] bg-surface/95 p-4 shadow-2xl backdrop-blur-xl sm:-left-8">
               <LiveTimer />
             </div>
-            <div className="absolute -right-2 -top-5 hidden rounded-2xl border border-amber-300/25 bg-[#1d1708]/95 px-4 py-3 text-sm font-bold text-amber-300 shadow-2xl sm:-right-6 sm:block">
+            <div className="absolute -right-2 -top-5 hidden rounded-2xl border border-amber-300/25 bg-surface/95 px-4 py-3 text-sm font-bold text-amber-300 shadow-2xl sm:-right-6 sm:block">
               +40 XP · Quête accomplie
             </div>
           </motion.div>
@@ -262,10 +262,10 @@ export default function LandingPage() {
       {/* ── APPEL FINAL ── */}
       <section className="relative px-5 py-24">
         <div className="reveal mx-auto max-w-3xl rounded-3xl border border-violet-400/20 p-10 text-center sm:p-14"
-          style={{ background: "radial-gradient(ellipse at 50% 0%, rgba(124,58,237,0.25), rgba(255,255,255,0.02) 70%)" }}>
+          style={{ background: "radial-gradient(ellipse at 50% 0%, rgba(124,58,237,0.25), color-mix(in srgb, var(--color-white) 2%, transparent) 70%)" }}>
           <h2 className={h2} style={sora}>Ta prochaine session commence maintenant.</h2>
           <p className="mx-auto mt-4 max-w-lg text-white/60">Crée ton compte en 30 secondes, choisis tes matières et lance 10 minutes de focus.</p>
-          <Link href="/signup" className="mt-8 inline-flex h-14 items-center gap-2 rounded-2xl bg-violet-600 px-8 font-bold text-white shadow-[0_10px_40px_rgba(124,58,237,0.45)] hover:bg-violet-500">
+          <Link href="/signup" className="mt-8 inline-flex h-14 items-center gap-2 rounded-2xl bg-brand px-8 font-bold text-on-brand shadow-[0_10px_40px_rgba(124,58,237,0.45)] hover:bg-brand-hover">
             Commencer gratuitement <ArrowRight className="h-5 w-5" />
           </Link>
           <p className="mt-4 text-xs text-white/40">Aucune carte bancaire · Aucun engagement</p>

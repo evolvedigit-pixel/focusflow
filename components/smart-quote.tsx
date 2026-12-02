@@ -37,7 +37,7 @@ export function SmartQuote({ context, className = "" }: { context: Omit<QuoteCon
               initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.4 }}
               className="text-lg font-semibold leading-snug text-white/85 sm:text-xl"
-              style={{ fontFamily: "var(--font-sora),sans-serif" }}>
+              style={{ fontFamily: "var(--font-display)" }}>
               « {quote.text} »
             </motion.p>
           )}

@@ -75,7 +75,7 @@
 }
 
 @theme inline {
-  --font-sans: 'Geist', 'Geist Fallback', system-ui, sans-serif;
+  --font-sans: var(--font-zen), 'Zen Kaku Gothic New', system-ui, sans-serif;
   --font-mono: 'Geist Mono', 'Geist Mono Fallback', monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -128,14 +128,13 @@
 
 /* Glassmorphism utility classes */
 .glass {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--panel);
   backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--line);
 }
 
 .glass-hover:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.12);
+  background: color-mix(in srgb, var(--color-white) 6%, var(--panel));
 }
 
 /* Gradient glow effects */
@@ -182,3 +181,105 @@
   }
 }
 html { scroll-behavior: smooth; }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Ambiances Kanzen : « Lever de soleil » (jour) et « Crépuscule à Kyoto » (soir)
+   Le thème est posé sur <html data-theme="day|night"> par lib/theme.ts.
+   ════════════════════════════════════════════════════════════════════════════ */
+@theme inline {
+  --font-display: var(--font-mincho), 'Shippori Mincho', Georgia, serif;
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-on-brand: var(--on-brand);
+  --color-gold: var(--gold);
+  --color-panel: var(--panel);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+}
+
+html[data-theme="night"] {
+  --background: #150f1d;
+  --foreground: #f3e9f0;
+  --card: #1f1729;
+  --card-foreground: #f3e9f0;
+  --popover: #1f1729;
+  --popover-foreground: #f3e9f0;
+  --muted-foreground: #b6a3b5;
+  --border: rgba(247, 182, 200, 0.14);
+  --input: rgba(255, 255, 255, 0.06);
+  --sidebar: rgba(18, 12, 25, 0.82);
+  --brand: #f7b6c8;
+  --brand-hover: #fbc9d7;
+  --on-brand: #2a1220;
+  --gold: #e8b86b;
+  --panel: rgba(31, 23, 41, 0.78);
+  --surface: #1f1729;
+  --line: rgba(247, 182, 200, 0.14);
+  color-scheme: dark;
+}
+
+html[data-theme="day"] {
+  --background: #fff6f0;
+  --foreground: #2a1530;
+  --card: rgba(255, 255, 255, 0.82);
+  --card-foreground: #2a1530;
+  --popover: #ffffff;
+  --popover-foreground: #2a1530;
+  --secondary: #fbe9ee;
+  --secondary-foreground: #2a1530;
+  --muted: #f6e7ec;
+  --muted-foreground: #8a6f86;
+  --border: rgba(120, 60, 90, 0.16);
+  --input: rgba(120, 60, 90, 0.06);
+  --sidebar: rgba(255, 250, 247, 0.7);
+  --brand: #d9487c;
+  --brand-hover: #c73a6d;
+  --on-brand: #ffffff;
+  --gold: #b8730e;
+  --panel: rgba(255, 255, 255, 0.76);
+  --surface: #ffffff;
+  --line: rgba(120, 60, 90, 0.16);
+  color-scheme: light;
+
+  /* L'interface a été écrite pour un fond sombre (« text-white », « bg-white/5 »…).
+     En journée, on inverse ces deux couleurs et on assombrit les teintes claires
+     pour garder un bon contraste sur fond clair. */
+  --color-white: #2a1530;
+  --color-black: #fff8f3;
+  --color-violet-200: #6d28d9;
+  --color-violet-300: #7c3aed;
+  --color-violet-400: #7c3aed;
+  --color-purple-300: #7c3aed;
+  --color-purple-400: #7c3aed;
+  --color-pink-300: #be185d;
+  --color-pink-400: #be185d;
+  --color-amber-200: #a16207;
+  --color-amber-300: #b45309;
+  --color-amber-400: #c2710c;
+  --color-yellow-400: #b45309;
+  --color-orange-200: #c2410c;
+  --color-orange-300: #c2410c;
+  --color-orange-400: #c2410c;
+  --color-green-300: #15803d;
+  --color-green-400: #15803d;
+  --color-emerald-400: #047857;
+  --color-cyan-300: #0e7490;
+  --color-cyan-400: #0e7490;
+  --color-red-200: #b91c1c;
+  --color-red-300: #b91c1c;
+  --color-red-400: #b91c1c;
+}
+
+body { --font-display: var(--font-mincho), 'Shippori Mincho', Georgia, serif; }
+body { font-family: var(--font-zen), 'Zen Kaku Gothic New', system-ui, sans-serif; }
+h1, h2, h3, .font-display { font-family: var(--font-display); }
+
+/* Pétales qui tombent dans le décor */
+@keyframes kz-petal-fall {
+  0%   { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+  10%  { opacity: .9; }
+  100% { transform: translate3d(-12vw, 105vh, 0) rotate(540deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kz-petal { display: none; }
+}

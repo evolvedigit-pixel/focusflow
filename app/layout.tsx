@@ -1,17 +1,20 @@
 import type { Metadata, Viewport } from "next"
-import { Geist, Geist_Mono, Sora } from "next/font/google"
+import { Geist_Mono, Shippori_Mincho, Zen_Kaku_Gothic_New } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
+import { themeInitScript } from "@/lib/theme"
 import "./globals.css"
 
-const geist = Geist({
+// Titres : Shippori Mincho (style estampe) · Texte : Zen Kaku Gothic New
+const mincho = Shippori_Mincho({
   subsets: ["latin"],
-  variable: "--font-geist-sans",
+  variable: "--font-mincho",
+  weight: ["500", "700", "800"],
 })
 
-const sora = Sora({
+const zen = Zen_Kaku_Gothic_New({
   subsets: ["latin"],
-  variable: "--font-sora",
-  weight: ["400", "600", "700", "800"],
+  variable: "--font-zen",
+  weight: ["400", "500", "700"],
 })
 
 const geistMono = Geist_Mono({
@@ -48,7 +51,10 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#09090b",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fff6f0" },
+    { media: "(prefers-color-scheme: dark)", color: "#150f1d" },
+  ],
   width: "device-width",
   initialScale: 1,
 }
@@ -59,9 +65,12 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="fr" className="dark bg-background">
+    <html lang="fr" className="dark bg-background" data-theme="night" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body
-        className={`${geist.variable} ${geistMono.variable} ${sora.variable} font-sans antialiased min-h-screen`}
+        className={`${mincho.variable} ${zen.variable} ${geistMono.variable} font-sans antialiased min-h-screen`}
       >
         {children}
         {process.env.NODE_ENV === "production" && <Analytics />}

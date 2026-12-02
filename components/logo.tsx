@@ -71,7 +71,7 @@ export function Logo({ size = 36, textClassName = "text-lg" }: { size?: number; 
   return (
     <span className="inline-flex items-center gap-2.5">
       <LogoMark size={size} />
-      <span className={`font-bold tracking-tight text-white ${textClassName}`} style={{ fontFamily: "var(--font-sora),sans-serif" }}>
+      <span className={`font-bold tracking-tight text-white ${textClassName}`} style={{ fontFamily: "var(--font-display)" }}>
         Kan<span className="text-pink-300">zen</span>
       </span>
     </span>

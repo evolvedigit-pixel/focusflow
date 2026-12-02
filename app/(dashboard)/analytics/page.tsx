@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { motion } from "framer-motion"
 import { createClient } from "@/lib/supabase/client"
+import { useTheme } from "@/lib/theme"
 import { GlassCard } from "@/components/ui/glass-card"
 import { Loader2, TrendingUp, TrendingDown, Clock, Zap, Target, Flame, BarChart2, CalendarDays, BookOpen, Award, Minus } from "lucide-react"
 import {
@@ -11,19 +12,24 @@ import {
 } from "recharts"
 
 // ── Palette des graphiques (validée daltonisme + contraste sur fond sombre) ──
-const C = {
-  primary: "#9887ef",          // série unique (violet de la marque)
-  context: "#5f5f70",          // élément de comparaison (semaine passée, autres heures)
-  goal:    "rgba(255,255,255,0.45)",
-  grid:    "rgba(255,255,255,0.06)",
-  axis:    "rgba(255,255,255,0.45)",
-  // Catégoriel : ordre fixe, jamais réordonné
-  series:  ["#338ced", "#e76624", "#00a888", "#d28e05"],
-  other:   "#5f5f70",
-  // Rampe du calendrier d'activité (peu → beaucoup)
-  ramp:    ["#4b3d9e", "#6652cf", "#8673eb", "#b2a7f6"],
-  empty:   "rgba(255,255,255,0.05)",
+// Palettes validées (daltonisme + contraste) pour chaque ambiance.
+// Les graphiques sont dessinés en SVG, qui ne lit pas les variables CSS : on choisit donc en JS.
+const PALETTES = {
+  night: {
+    primary: "#f7b6c8", context: "#5f5266", goal: "rgba(243,233,240,0.5)",
+    grid: "rgba(243,233,240,0.07)", axis: "rgba(243,233,240,0.5)",
+    series: ["#338ced", "#e76624", "#00a888", "#d28e05"], other: "#5f5266",
+    ramp: ["#7a3356", "#a8476f", "#d26b97", "#f7b6c8"], empty: "rgba(243,233,240,0.06)",
+  },
+  day: {
+    primary: "#d9487c", context: "#cbb7c6", goal: "rgba(42,21,48,0.45)",
+    grid: "rgba(42,21,48,0.08)", axis: "rgba(42,21,48,0.55)",
+    series: ["#257de0", "#f47230", "#00b894", "#f2a600"], other: "#b7a5b3",
+    ramp: ["#e98fb2", "#d9628f", "#bd3d71", "#8c2250"], empty: "rgba(42,21,48,0.07)",
+  },
 }
+// Mis à jour au rendu de la page selon l'ambiance (voir AnalyticsPage)
+const C = { ...PALETTES.night }
 
 const TYPE_ORDER = ["deep-work", "pomodoro", "study", "creative"] as const
 const TYPE_NAMES: Record<string, string> = {
@@ -57,7 +63,7 @@ function ChartTooltip({ active, payload, label, valueFormat = fmtMin }: any) {
   if (!active || !payload?.length) return null
   return (
     <div className="rounded-xl px-3 py-2 text-xs shadow-2xl"
-      style={{ background: "rgba(14,14,22,0.96)", border: "1px solid rgba(255,255,255,0.12)" }}>
+      style={{ background: "var(--surface)", border: "1px solid color-mix(in srgb, var(--color-white) 12%, transparent)" }}>
       <p className="mb-1 text-white/50">{label}</p>
       {payload.map((p: any) => (
         <div key={p.dataKey} className="flex items-center gap-2">
@@ -70,7 +76,7 @@ function ChartTooltip({ active, payload, label, valueFormat = fmtMin }: any) {
   )
 }
 
-const axisProps = { stroke: C.axis, fontSize: 11, tickLine: false, axisLine: false } as const
+const axisProps = () => ({ stroke: C.axis, fontSize: 11, tickLine: false, axisLine: false } as const)
 
 function Section({ icon: Icon, title, subtitle, children, delay = 0, right }: any) {
   return (
@@ -172,7 +178,7 @@ function ActivityCalendar({ byDay }: { byDay: Map<string, number> }) {
       </div>
       {hover && (
         <div className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-full rounded-lg px-2.5 py-1.5 text-xs shadow-xl"
-          style={{ left: hover.x, top: hover.y - 6, background: "rgba(14,14,22,0.96)", border: "1px solid rgba(255,255,255,0.12)" }}>
+          style={{ left: hover.x, top: hover.y - 6, background: "var(--surface)", border: "1px solid color-mix(in srgb, var(--color-white) 12%, transparent)" }}>
           <span className="font-semibold text-white">{hover.min ? fmtMin(hover.min) : "Aucune session"}</span>
           <span className="text-white/50"> · {new Date(hover.key).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })}</span>
         </div>
@@ -183,6 +189,8 @@ function ActivityCalendar({ byDay }: { byDay: Map<string, number> }) {
 
 // ── Page ─────────────────────────────────────────────────────────────────────
 export default function AnalyticsPage() {
+  const { theme } = useTheme()
+  Object.assign(C, PALETTES[theme])
   const [loading, setLoading] = useState(true)
   const [sessions, setSessions] = useState<Session[]>([])
   const [longestStreak, setLongestStreak] = useState(0)
@@ -300,7 +308,7 @@ export default function AnalyticsPage() {
           <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr_1fr_1fr] lg:items-center">
             <div>
               <p className="text-xs uppercase tracking-wider text-white/50">Cette semaine</p>
-              <p className="mt-1 text-4xl font-black" style={{ fontFamily: "var(--font-sora),sans-serif" }}>{fmtMin(a.tw.min)}</p>
+              <p className="mt-1 text-4xl font-black" style={{ fontFamily: "var(--font-display)" }}>{fmtMin(a.tw.min)}</p>
               <Delta now={a.tw.min} before={a.lw.min} />
               <div className="mt-4">
                 <div className="mb-1.5 flex items-center justify-between text-xs text-white/50">
@@ -366,9 +374,9 @@ export default function AnalyticsPage() {
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={a.comparison} barGap={2} barCategoryGap="25%">
               <CartesianGrid vertical={false} stroke={C.grid} />
-              <XAxis dataKey="jour" {...axisProps} />
-              <YAxis {...axisProps} width={48} allowDecimals={false} tickFormatter={v => fmtMin(v)} />
-              <Tooltip cursor={{ fill: "rgba(255,255,255,0.04)" }} content={<ChartTooltip />} />
+              <XAxis dataKey="jour" {...axisProps()} />
+              <YAxis {...axisProps()} width={48} allowDecimals={false} tickFormatter={v => fmtMin(v)} />
+              <Tooltip cursor={{ fill: C.grid }} content={<ChartTooltip />} />
               <ReferenceLine y={(weeklyGoal * 60) / 7} stroke={C.goal} strokeDasharray="4 4" ifOverflow="extendDomain" />
               <Bar dataKey="passee" name="Semaine passée" fill={C.context} radius={[4, 4, 0, 0]} />
               <Bar dataKey="cette" name="Cette semaine" fill={C.primary} radius={[4, 4, 0, 0]} />
@@ -389,13 +397,13 @@ export default function AnalyticsPage() {
                 </linearGradient>
               </defs>
               <CartesianGrid vertical={false} stroke={C.grid} />
-              <XAxis dataKey="label" {...axisProps} interval="preserveStartEnd" />
-              <YAxis {...axisProps} width={36} tickFormatter={v => `${v}h`} />
-              <Tooltip cursor={{ stroke: "rgba(255,255,255,0.25)" }} content={<ChartTooltip valueFormat={(v: number) => fmtMin(v * 60)} />} />
+              <XAxis dataKey="label" {...axisProps()} interval="preserveStartEnd" />
+              <YAxis {...axisProps()} width={36} tickFormatter={v => `${v}h`} />
+              <Tooltip cursor={{ stroke: C.axis }} content={<ChartTooltip valueFormat={(v: number) => fmtMin(v * 60)} />} />
               <ReferenceLine y={weeklyGoal} stroke={C.goal} strokeDasharray="4 4" ifOverflow="extendDomain"
-                label={{ value: `Objectif ${weeklyGoal}h`, position: "insideTopRight", fill: "rgba(255,255,255,0.6)", fontSize: 11 }} />
+                label={{ value: `Objectif ${weeklyGoal}h`, position: "insideTopRight", fill: C.axis, fontSize: 11 }} />
               <Area type="monotone" dataKey="heures" name="Focus" stroke={C.primary} strokeWidth={2}
-                fill="url(#ffArea)" dot={false} activeDot={{ r: 5, stroke: "#121218", strokeWidth: 2 }} />
+                fill="url(#ffArea)" dot={false} activeDot={{ r: 5, stroke: theme === "day" ? "#ffffff" : "#1f1729", strokeWidth: 2 }} />
             </AreaChart>
           </ResponsiveContainer>
         )}
@@ -409,9 +417,9 @@ export default function AnalyticsPage() {
             <ResponsiveContainer width="100%" height={200}>
               <BarChart data={a.hourly} barCategoryGap="15%">
                 <CartesianGrid vertical={false} stroke={C.grid} />
-                <XAxis dataKey="heure" {...axisProps} interval={2} />
-                <YAxis {...axisProps} width={48} allowDecimals={false} tickFormatter={v => fmtMin(v)} />
-                <Tooltip cursor={{ fill: "rgba(255,255,255,0.04)" }} content={<ChartTooltip />} />
+                <XAxis dataKey="heure" {...axisProps()} interval={2} />
+                <YAxis {...axisProps()} width={48} allowDecimals={false} tickFormatter={v => fmtMin(v)} />
+                <Tooltip cursor={{ fill: C.grid }} content={<ChartTooltip />} />
                 <Bar dataKey="min" name="Focus" radius={[4, 4, 0, 0]}>
                   {a.hourly.map(e => <Cell key={e.h} fill={e.h === a.bestHour ? C.primary : C.context} />)}
                 </Bar>

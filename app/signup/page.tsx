@@ -155,7 +155,7 @@ export default function SignupPage() {
             <Button
               type="submit"
               disabled={loading}
-              className="w-full h-11 bg-violet-600 text-white border-0 hover:bg-violet-500 shadow-[0_0_20px_rgba(147,51,234,0.3)]"
+              className="w-full h-11 bg-brand text-on-brand border-0 hover:bg-brand-hover shadow-[0_0_20px_rgba(147,51,234,0.3)]"
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Créer mon compte"}
             </Button>

@@ -54,7 +54,7 @@ export function DailyQuests() {
           const ready = value >= q.target && !claimed
           return (
             <div key={q.id} className="flex items-center gap-3 rounded-xl px-3 py-2.5"
-              style={{ background: claimed ? "rgba(74,222,128,0.07)" : "rgba(255,255,255,0.03)", border: `1px solid ${claimed ? "rgba(74,222,128,0.25)" : "rgba(255,255,255,0.06)"}` }}>
+              style={{ background: claimed ? "rgba(74,222,128,0.07)" : "color-mix(in srgb, var(--color-white) 3%, transparent)", border: `1px solid ${claimed ? "rgba(74,222,128,0.25)" : "color-mix(in srgb, var(--color-white) 6%, transparent)"}` }}>
               <span className="text-xl">{q.emoji}</span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">

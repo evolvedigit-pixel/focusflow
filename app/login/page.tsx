@@ -44,7 +44,7 @@ export default function LoginPage() {
 
   return (
     <div className="relative min-h-screen flex items-center justify-center overflow-hidden px-4"
-      style={{ background:"#09090b" }}>
+      style={{ background:"var(--background)" }}>
 
       {/* Halos fond */}
       <div className="pointer-events-none fixed inset-0">
@@ -64,11 +64,11 @@ export default function LoginPage() {
         <div className="mb-8 text-center">
           <Link href="/" className="inline-flex items-center gap-2.5 mb-7 group">
             <LogoMark size={42}/>
-            <span className="text-2xl font-black text-white" style={{ fontFamily:"var(--font-sora),sans-serif", letterSpacing:"-0.4px" }}>
+            <span className="text-2xl font-black text-white" style={{ fontFamily:"var(--font-display)", letterSpacing:"-0.4px" }}>
               Kanzen
             </span>
           </Link>
-          <h1 className="text-3xl font-black text-white mb-2" style={{ fontFamily:"var(--font-sora),sans-serif", letterSpacing:"-0.5px" }}>
+          <h1 className="text-3xl font-black text-white mb-2" style={{ fontFamily:"var(--font-display)", letterSpacing:"-0.5px" }}>
             Bon retour 👋
           </h1>
           <p className="text-white/40 text-sm">Connecte-toi pour continuer ta progression</p>
@@ -76,7 +76,7 @@ export default function LoginPage() {
 
         {/* Carte */}
         <div className="rounded-2xl p-8 relative overflow-hidden"
-          style={{ background:"rgba(255,255,255,0.03)", border:"1px solid rgba(255,255,255,0.08)", backdropFilter:"blur(20px)", boxShadow:"0 24px 80px rgba(0,0,0,0.4)" }}>
+          style={{ background:"color-mix(in srgb, var(--color-white) 3%, transparent)", border:"1px solid color-mix(in srgb, var(--color-white) 8%, transparent)", backdropFilter:"blur(20px)", boxShadow:"0 24px 80px rgba(0,0,0,0.4)" }}>
 
           {/* Halo intérieur */}
           <div className="absolute -top-20 -right-20 w-40 h-40 rounded-full pointer-events-none"
@@ -86,7 +86,7 @@ export default function LoginPage() {
           <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}
             onClick={handleOAuth} disabled={googleLoading}
             className="w-full flex items-center justify-center gap-3 h-12 rounded-xl text-sm font-semibold text-white transition-all mb-6"
-            style={{ background:"rgba(255,255,255,0.06)", border:"1px solid rgba(255,255,255,0.12)" }}>
+            style={{ background:"color-mix(in srgb, var(--color-white) 6%, transparent)", border:"1px solid color-mix(in srgb, var(--color-white) 12%, transparent)" }}>
             {googleLoading ? <Loader2 className="h-4 w-4 animate-spin"/> : (
               <>
                 <svg className="h-4 w-4" viewBox="0 0 24 24">
@@ -106,7 +106,7 @@ export default function LoginPage() {
               <div className="w-full border-t border-white/[0.06]"/>
             </div>
             <div className="relative flex justify-center">
-              <span className="px-3 text-xs text-white/25" style={{ background:"rgba(255,255,255,0.03)" }}>
+              <span className="px-3 text-xs text-white/25" style={{ background:"color-mix(in srgb, var(--color-white) 3%, transparent)" }}>
                 ou avec ton email
               </span>
             </div>
