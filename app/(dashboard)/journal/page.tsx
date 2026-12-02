@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input"
 import { createClient } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
 import { awardXP } from "@/lib/xp"
+import { SakuraBranches, SakuraFlower, shadeFor, SAKURA_SHADES } from "@/components/sakura-branch"
 
 const CATEGORIES = [
   { id:"apprentissage", label:"Ce que j'ai appris",   color:"var(--brand)", emoji:"🧠" },
@@ -25,9 +26,7 @@ const MOODS = [
   { id:"épuisé",    label:"Épuisé",    emoji:"😴", color:"var(--brand)" },
 ]
 
-const POSTIT_COLORS = [
-  "#fef08a","#bbf7d0","#bfdbfe","#fecaca","#e9d5ff","#fed7aa","#f5d0fe","#a7f3d0",
-]
+const POSTIT_COLORS = SAKURA_SHADES
 
 const JOURNAL_PROMPTS = [
   { prompt:"Qu'est-ce que j'ai appris aujourd'hui ?",     category:"apprentissage", emoji:"🧠" },
@@ -243,57 +242,13 @@ export default function JournalPage() {
           <p className="text-sm">Aucune note trouvée</p>
         </div>
       ) : entries.length>0 ? (
-        <motion.div initial={{ opacity:0 }} animate={{ opacity:1 }} transition={{ delay:0.1 }}
-          className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          <AnimatePresence initial={false}>
-            {filtered.map((entry,i) => {
-              const cat    = getCat(entry.category)
-              const moodObj = getMood(entry.mood)
-              const bgColor = entry.color ?? POSTIT_COLORS[i%POSTIT_COLORS.length]
-              const rotate  = (i%3===0?-1.5:i%3===1?1.2:-0.8)
-              return (
-                <motion.div key={entry.id} layout
-                  initial={{ opacity:0, scale:0.85, y:20 }}
-                  animate={{ opacity:1, scale:1, y:0, rotate }}
-                  exit={{ opacity:0, scale:0.8, y:-10 }}
-                  whileHover={{ scale:1.04, rotate:0, zIndex:10, boxShadow:"0 20px 40px rgba(0,0,0,0.4)" }}
-                  transition={{ type:"spring", stiffness:300, damping:25, delay:i*0.04 }}
-                  onClick={() => setSelectedEntry(entry)}
-                  className="relative cursor-pointer"
-                  style={{ filter:"drop-shadow(0 4px 12px rgba(0,0,0,0.3))" }}>
-                  <div className="rounded-sm pt-8 pb-5 px-4 min-h-[180px] flex flex-col relative"
-                    style={{ backgroundColor:bgColor, backgroundImage:`linear-gradient(135deg,${bgColor} 0%,${bgColor}dd 100%)` }}>
-                    {/* Punaise */}
-                    <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
-                      <div className="w-5 h-5 rounded-full shadow-lg flex items-center justify-center" style={{ backgroundColor:"#dc2626" }}>
-                        <div className="w-2 h-2 rounded-full bg-red-300"/>
-                      </div>
-                      <div className="w-1 h-3 bg-gray-600 mx-auto rounded-b-full" style={{ marginTop:"-2px" }}/>
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-1.5 mb-2">
-                        <span className="text-sm">{cat.emoji}</span>
-                        <span className="text-[10px] font-medium text-gray-600 uppercase tracking-wider truncate">{cat.label}</span>
-                      </div>
-                      <h3 className="font-bold text-gray-800 text-sm mb-2 line-clamp-1">{entry.title}</h3>
-                      <p className="text-gray-700 text-xs leading-relaxed line-clamp-5">{entry.content}</p>
-                    </div>
-                    <div className="flex items-center justify-between mt-3 pt-2 border-t border-black/[0.08]">
-                      <div className="flex items-center gap-1">
-                        <span className="text-sm">{moodObj.emoji}</span>
-                        <span className="text-[10px] text-gray-500">{formatDate(entry.created_at)}</span>
-                      </div>
-                      <button onClick={e => handleDelete(entry.id,e)}
-                        className="w-5 h-5 flex items-center justify-center rounded text-gray-400 hover:text-red-500 transition-colors">
-                        <Trash2 className="h-3 w-3"/>
-                      </button>
-                    </div>
-                  </div>
-                </motion.div>
-              )
-            })}
-          </AnimatePresence>
-        </motion.div>
+        <SakuraBranches
+          items={filtered.map(entry => ({
+            id: entry.id, title: entry.title, date: formatDate(entry.created_at), moodEmoji: getMood(entry.mood).emoji,
+            categoryLabel: getCat(entry.category).label, categoryColor: getCat(entry.category).color,
+          }))}
+          onOpen={id => setSelectedEntry(entries.find(e => e.id === id) ?? null)}
+          onDelete={(id, e) => handleDelete(id, e)} />
       ) : null}
 
       {/* ── MODAL DÉTAIL ── */}
@@ -306,13 +261,10 @@ export default function JournalPage() {
             <motion.div initial={{ scale:0.9, y:20, opacity:0 }} animate={{ scale:1, y:0, opacity:1 }}
               exit={{ scale:0.9, y:10, opacity:0 }} transition={{ type:"spring", stiffness:400, damping:30 }}
               onClick={e => e.stopPropagation()}
-              className="relative w-full max-w-md rounded-sm pt-12 pb-8 px-8 min-h-[300px]"
-              style={{ backgroundColor:selectedEntry.color??"#fef08a", filter:"drop-shadow(0 24px 48px rgba(0,0,0,0.5))" }}>
-              <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10">
-                <div className="w-7 h-7 rounded-full shadow-lg flex items-center justify-center" style={{ backgroundColor:"#dc2626" }}>
-                  <div className="w-3 h-3 rounded-full bg-red-300"/>
-                </div>
-                <div className="w-1.5 h-4 bg-gray-600 mx-auto rounded-b-full" style={{ marginTop:"-2px" }}/>
+              className="relative w-full max-w-md rounded-2xl pt-14 pb-8 px-8 min-h-[300px]"
+              style={{ background:"linear-gradient(180deg,#fffaf6,#fff3f6)", border:`1.5px solid ${shadeFor(selectedEntry.id)}`, filter:"drop-shadow(0 24px 48px rgba(0,0,0,0.45))" }}>
+              <div className="absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2">
+                <SakuraFlower size={72} color={shadeFor(selectedEntry.id)} glow />
               </div>
               <button onClick={() => setSelectedEntry(null)}
                 className="absolute top-3 right-3 w-7 h-7 flex items-center justify-center rounded-full text-gray-500 hover:text-gray-800 hover:bg-black/[0.08] transition-all">
