@@ -247,7 +247,7 @@ export default function AnalyticsPage() {
 
     const weekCurve = Array.from({ length: 12 }, (_, i) => {
       const m = new Date(twelveWeeksAgo); m.setDate(m.getDate() + i * 7)
-      return { label: `${m.getDate()} ${MONTHS[m.getMonth()]}`, heures: Math.round(((weeks[dayKey(m)] ?? 0) / 60) * 10) / 10 }
+      return { label: `${m.getDate()} ${MONTHS[m.getMonth()]}`, min: weeks[dayKey(m)] ?? 0, heures: Math.round(((weeks[dayKey(m)] ?? 0) / 60) * 100) / 100 }
     })
     const bestHour = hours.some(h => h > 0) ? hours.indexOf(Math.max(...hours)) : null
     const bestDay = weekday.some(w => w > 0) ? weekday.indexOf(Math.max(...weekday)) : null
@@ -367,9 +367,9 @@ export default function AnalyticsPage() {
             <BarChart data={a.comparison} barGap={2} barCategoryGap="25%">
               <CartesianGrid vertical={false} stroke={C.grid} />
               <XAxis dataKey="jour" {...axisProps} />
-              <YAxis {...axisProps} width={44} tickFormatter={v => fmtMin(v)} />
+              <YAxis {...axisProps} width={48} allowDecimals={false} tickFormatter={v => fmtMin(v)} />
               <Tooltip cursor={{ fill: "rgba(255,255,255,0.04)" }} content={<ChartTooltip />} />
-              <ReferenceLine y={(weeklyGoal * 60) / 7} stroke={C.goal} strokeDasharray="4 4" />
+              <ReferenceLine y={(weeklyGoal * 60) / 7} stroke={C.goal} strokeDasharray="4 4" ifOverflow="extendDomain" />
               <Bar dataKey="passee" name="Semaine passée" fill={C.context} radius={[4, 4, 0, 0]} />
               <Bar dataKey="cette" name="Cette semaine" fill={C.primary} radius={[4, 4, 0, 0]} />
             </BarChart>
@@ -379,7 +379,7 @@ export default function AnalyticsPage() {
 
       {/* ── COURBE 12 SEMAINES ── */}
       <Section icon={TrendingUp} title="Heures de focus par semaine" subtitle="Les 12 dernières semaines, avec ton objectif en pointillés" delay={0.2}>
-        {a.weekCurve.every(w => w.heures === 0) ? <Empty /> : (
+        {a.weekCurve.every(w => w.min === 0) ? <Empty /> : (
           <ResponsiveContainer width="100%" height={220}>
             <AreaChart data={a.weekCurve}>
               <defs>
@@ -392,7 +392,7 @@ export default function AnalyticsPage() {
               <XAxis dataKey="label" {...axisProps} interval="preserveStartEnd" />
               <YAxis {...axisProps} width={36} tickFormatter={v => `${v}h`} />
               <Tooltip cursor={{ stroke: "rgba(255,255,255,0.25)" }} content={<ChartTooltip valueFormat={(v: number) => fmtMin(v * 60)} />} />
-              <ReferenceLine y={weeklyGoal} stroke={C.goal} strokeDasharray="4 4"
+              <ReferenceLine y={weeklyGoal} stroke={C.goal} strokeDasharray="4 4" ifOverflow="extendDomain"
                 label={{ value: `Objectif ${weeklyGoal}h`, position: "insideTopRight", fill: "rgba(255,255,255,0.6)", fontSize: 11 }} />
               <Area type="monotone" dataKey="heures" name="Focus" stroke={C.primary} strokeWidth={2}
                 fill="url(#ffArea)" dot={false} activeDot={{ r: 5, stroke: "#121218", strokeWidth: 2 }} />
@@ -410,7 +410,7 @@ export default function AnalyticsPage() {
               <BarChart data={a.hourly} barCategoryGap="15%">
                 <CartesianGrid vertical={false} stroke={C.grid} />
                 <XAxis dataKey="heure" {...axisProps} interval={2} />
-                <YAxis {...axisProps} width={44} tickFormatter={v => fmtMin(v)} />
+                <YAxis {...axisProps} width={48} allowDecimals={false} tickFormatter={v => fmtMin(v)} />
                 <Tooltip cursor={{ fill: "rgba(255,255,255,0.04)" }} content={<ChartTooltip />} />
                 <Bar dataKey="min" name="Focus" radius={[4, 4, 0, 0]}>
                   {a.hourly.map(e => <Cell key={e.h} fill={e.h === a.bestHour ? C.primary : C.context} />)}
