@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { motion } from "framer-motion"
-import { Loader2, Play, Share2, Check, ArrowRight, Plus, ListChecks, CalendarDays, Flame, Zap } from "lucide-react"
+import { Loader2, Play, Check, ArrowRight, CalendarDays, Flame, Zap, Layers, Timer, ListChecks, AlertTriangle } from "lucide-react"
 import { GlassCard } from "@/components/ui/glass-card"
 import { Button } from "@/components/ui/button"
 import { SmartQuote } from "@/components/smart-quote"
@@ -13,6 +13,7 @@ import { getTodos, updateTodo, type Todo } from "@/lib/db"
 import { streakMultiplier, localDay, XP_EVENT } from "@/lib/xp"
 import { createClient } from "@/lib/supabase/client"
 import { getStudyProfile, daysUntil } from "@/lib/study"
+import { countDueCards } from "@/lib/flashcards"
 
 // Couleurs avec un sens fixe dans toute l'app
 //   violet = action · orange = série · ambre = XP · vert = réussi
@@ -40,53 +41,52 @@ function mondayOf(d: Date) {
   return m
 }
 
-// ── Bloc 3 : la prochaine tâche, cochable directement ──────────────────────
-function NextTask({ todos, onDone }: { todos: Todo[]; onDone: (id: string) => void }) {
-  const pending = todos.filter(t => !t.completed)
-  const order = { high: 0, medium: 1, low: 2 } as Record<string, number>
-  pending.sort((a, b) => (order[a.priority] ?? 1) - (order[b.priority] ?? 1))
-  const [next, ...rest] = pending
+// ── Le plan du jour : 3 étapes, cochées automatiquement ───────────────────
+type Step = { key: string; icon: typeof Timer; title: string; detail: string; done: boolean; href: string; cta: string; onDone?: () => void }
 
+function DayPlan({ steps }: { steps: Step[] }) {
+  const doneCount = steps.filter(s => s.done).length
+  const next = steps.find(s => !s.done)
   return (
-    <GlassCard className="flex h-full flex-col p-5">
+    <GlassCard className="p-5 sm:p-6" hover={false}>
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="flex items-center gap-2 font-semibold"><ListChecks className="h-5 w-5 text-brand" /> Prochaine tâche</h2>
-        <Link href="/tasks" className="text-xs text-white/50 hover:text-white">Toutes les tâches →</Link>
+        <h2 className="text-lg font-bold">Ton plan du jour</h2>
+        <span className="text-sm font-semibold text-white/70">{doneCount}/{steps.length}</span>
       </div>
-      {next ? (
-        <>
-          <div className="flex items-center gap-4 rounded-xl border border-[color-mix(in_srgb,var(--brand)_30%,transparent)] bg-[color-mix(in_srgb,var(--brand)_10%,transparent)] p-4">
-            <button onClick={() => onDone(next.id)} aria-label={`Terminer « ${next.title} »`}
-              className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border-2 border-[color-mix(in_srgb,var(--brand)_60%,transparent)] transition-colors hover:border-green-400 hover:bg-green-400/20">
-              <Check className="h-4 w-4 text-transparent hover:text-green-300" />
-            </button>
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-semibold text-white">{next.title}</p>
-              <p className="text-xs text-white/50">{PRIORITY_LABEL[next.priority] ?? ""}</p>
-            </div>
-            <span className="text-sm font-bold text-amber-300">+{PRIORITY_XP[next.priority] ?? 25} XP</span>
-          </div>
-          {rest.length > 0 && (
-            <ul className="mt-3 space-y-1.5">
-              {rest.slice(0, 3).map(t => (
-                <li key={t.id} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-white/70 hover:bg-white/[0.03]">
-                  <button onClick={() => onDone(t.id)} aria-label={`Terminer « ${t.title} »`}
-                    className="h-4 w-4 flex-shrink-0 rounded-full border border-white/25 hover:border-green-400" />
-                  <span className="flex-1 truncate">{t.title}</span>
-                  <span className="text-xs text-amber-300/70">+{PRIORITY_XP[t.priority] ?? 25}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
-      ) : (
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-white/10 p-6 text-center">
-          <p className="text-sm text-white/60">Aucune tâche en attente. Qu'est-ce que tu veux accomplir aujourd'hui ?</p>
-          <Link href="/tasks">
-            <Button size="sm" className="bg-brand text-on-brand hover:bg-brand-hover"><Plus className="mr-1 h-4 w-4" /> Ajouter une tâche</Button>
-          </Link>
-        </div>
-      )}
+      <div className="mb-5 flex gap-1.5">
+        {steps.map(s => <div key={s.key} className={`h-1.5 flex-1 rounded-full ${s.done ? "bg-brand" : "bg-white/[0.08]"}`} />)}
+      </div>
+      <ol className="space-y-2.5">
+        {steps.map(s => {
+          const isNext = s === next
+          return (
+            <li key={s.key}
+              className={`flex items-center gap-3 rounded-2xl border p-3.5 transition-colors ${isNext ? "border-[color-mix(in_srgb,var(--brand)_40%,transparent)] bg-[color-mix(in_srgb,var(--brand)_9%,transparent)]" : "border-line bg-white/[0.02]"}`}>
+              {s.onDone && !s.done ? (
+                <button onClick={s.onDone} aria-label={`Terminer : ${s.title}`}
+                  className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-white/25 text-white/50 hover:border-green-400 hover:text-green-400">
+                  <Check className="h-5 w-5" />
+                </button>
+              ) : (
+                <span className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl ${s.done ? "bg-green-500/15 text-green-400" : "bg-white/[0.06] text-white/75"}`}>
+                  {s.done ? <Check className="h-5 w-5" /> : <s.icon className="h-5 w-5" />}
+                </span>
+              )}
+              <div className="min-w-0 flex-1">
+                <p className={`truncate font-semibold ${s.done ? "text-white/55 line-through decoration-white/30" : ""}`}>{s.title}</p>
+                <p className="truncate text-xs text-white/60">{s.detail}</p>
+              </div>
+              {!s.done && (
+                <Link href={s.href}
+                  className={`flex flex-shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold ${isNext ? "bg-brand text-on-brand hover:bg-brand-hover" : "text-white/75 hover:bg-white/[0.06]"}`}>
+                  {s.cta} <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+      {!next && <p className="mt-4 text-center text-sm font-medium text-gold">Journée bouclée. Bravo, tu peux souffler.</p>}
     </GlassCard>
   )
 }
@@ -152,6 +152,10 @@ export default function DashboardPage() {
   const [sessions, setSessions] = useState<SessionLite[]>([])
   const [goalH, setGoalH] = useState(10)
   const [exam, setExam] = useState<{ name: string; days: number } | null>(null)
+  const [cardsDue, setCardsDue] = useState(0)
+  const [reviewedToday, setReviewedToday] = useState(0)
+  const [hasCards, setHasCards] = useState(false)
+  const [tasksToday, setTasksToday] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -160,13 +164,17 @@ export default function DashboardPage() {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) { setLoading(false); return }
     const monday = mondayOf(new Date())
-    const [{ data: p }, t, { data: s }] = await Promise.all([
+    const [{ data: p }, t, { data: s }, due, { count: reviewed }, { count: nCards }, { count: tasksDone }] = await Promise.all([
       supabase.from("profiles")
         .select("name, display_name, level, xp, xp_to_next_level, streak, last_session_date, onboarding_completed")
         .eq("id", user.id).single(),
       getTodos(),
       supabase.from("focus_sessions").select("duration, completed_at")
         .eq("user_id", user.id).gte("completed_at", monday.toISOString()),
+      countDueCards(),
+      supabase.from("xp_events").select("id", { count: "exact", head: true }).eq("source", "review").eq("day", localDay()),
+      supabase.from("cards").select("id", { count: "exact", head: true }),
+      supabase.from("xp_events").select("id", { count: "exact", head: true }).in("source", ["task", "daily"]).eq("day", localDay()),
     ])
     // Nouvel inscrit : parcours d'accueil d'abord
     if (p && !p.onboarding_completed && (s ?? []).length === 0) {
@@ -176,6 +184,7 @@ export default function DashboardPage() {
     setProfile(p as ProfileLite)
     setTodos(t ?? [])
     setSessions(s ?? [])
+    setCardsDue(due); setReviewedToday(reviewed ?? 0); setHasCards((nCards ?? 0) > 0); setTasksToday(tasksDone ?? 0)
     setLoading(false)
   }
 
@@ -195,6 +204,7 @@ export default function DashboardPage() {
 
   async function completeTodo(id: string) {
     setTodos(prev => prev.map(t => (t.id === id ? { ...t, completed: true } : t)))
+    setTasksToday(n => n + 1)
     try { await updateTodo(id, { completed: true }) } catch { load() }
   }
 
@@ -216,65 +226,93 @@ export default function DashboardPage() {
   const multiplier = streakMultiplier(streak)
   const firstName = (profile.display_name ?? profile.name ?? "").split(" ")[0] || "toi"
 
+  const dailyGoal = Math.max(15, Math.round((goalH * 60 / 7) / 5) * 5)
+  const pending = todos.filter(t => !t.completed)
+  const order = { high: 0, medium: 1, low: 2 } as Record<string, number>
+  pending.sort((a, b) => (order[a.priority] ?? 1) - (order[b.priority] ?? 1))
+  const nextTask = pending[0]
+  const doneTodayTasks = tasksToday > 0
+
+  const steps: Step[] = [
+    hasCards ? {
+      key: "cards", icon: Layers, href: "/reviser/session", cta: "Réviser",
+      title: cardsDue > 0 ? `Revoir ${cardsDue} fiche${cardsDue > 1 ? "s" : ""}` : "Fiches à jour",
+      detail: cardsDue > 0 ? `≈ ${Math.max(1, Math.round(cardsDue * 8 / 60))} min · +2 XP par fiche` : `${reviewedToday} révisée${reviewedToday > 1 ? "s" : ""} aujourd'hui`,
+      done: cardsDue === 0,
+    } : {
+      key: "cards", icon: Layers, href: "/reviser", cta: "Créer",
+      title: "Crée tes premières fiches", detail: "Question / réponse : Kanzen te les redemande au bon moment", done: false,
+    },
+    {
+      key: "focus", icon: Timer, href: "/focus", cta: "Lancer",
+      title: todayMinutes >= dailyGoal ? `${fmtMin(todayMinutes)} de focus` : `${fmtMin(dailyGoal)} de focus`,
+      detail: todayMinutes >= dailyGoal ? "Objectif du jour atteint" : todayMinutes > 0 ? `${fmtMin(todayMinutes)} faites · encore ${fmtMin(dailyGoal - todayMinutes)}` : `Ton objectif : ${goalH} h par semaine`,
+      done: todayMinutes >= dailyGoal,
+    },
+    nextTask ? {
+      key: "task", icon: ListChecks, href: "/tasks", cta: "Voir",
+      title: nextTask.title, detail: `${PRIORITY_LABEL[nextTask.priority] ?? "Tâche"} · +${PRIORITY_XP[nextTask.priority] ?? 25} XP`,
+      done: false, onDone: () => completeTodo(nextTask.id),
+    } : {
+      key: "task", icon: ListChecks, href: "/tasks", cta: "Ajouter",
+      title: doneTodayTasks ? "Tâches terminées" : "Note une tâche à faire", detail: doneTodayTasks ? "Plus rien en attente" : "Un devoir, un exposé, un chapitre…",
+      done: doneTodayTasks,
+    },
+  ]
+
+  const hour = new Date().getHours()
+  const streakInDanger = streak > 0 && todaySessions.length === 0 && hour >= 17
+  const rawDate = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })
+  const dateLabel = rawDate.charAt(0).toUpperCase() + rawDate.slice(1)
+
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
-      {/* ── Bloc 1 : l'action principale, là où l'œil arrive en premier ── */}
-      <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-        <GlassCard className="relative overflow-hidden p-6 sm:p-8">
-          <div className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full bg-brand/20 blur-3xl" />
-          <div className="relative grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center">
-            <div>
-              <p className="text-sm text-white/60">Salut {firstName}</p>
-              <h1 className="mt-1 text-2xl font-black sm:text-3xl" style={{ fontFamily: "var(--font-display)" }}>
-                {todaySessions.length === 0 ? "Prêt pour ta première session ?" : `${fmtMin(todayMinutes)} de focus aujourd'hui`}
-              </h1>
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                <Link href="/focus">
-                  <motion.span whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
-                    className="flex h-14 items-center gap-3 rounded-2xl bg-brand px-7 text-base font-bold text-on-brand shadow-[0_10px_36px_color-mix(in_srgb,var(--brand)_45%,transparent)] hover:bg-brand-hover">
-                    <Play className="h-5 w-5 fill-current" /> Lancer une session
-                  </motion.span>
-                </Link>
-                <Link href="/share" className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-white/50 hover:text-white">
-                  <Share2 className="h-4 w-4" /> Partager
-                </Link>
-              </div>
-              <div className="mt-5 flex flex-wrap gap-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--gold)_35%,transparent)] bg-[color-mix(in_srgb,var(--gold)_12%,transparent)] px-3 py-1 text-gold"><Flame className="h-3.5 w-3.5" /> Série : {streak} jour{streak > 1 ? "s" : ""}</span>
-                {exam && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-3 py-1 text-white/75">
-                    <CalendarDays className="h-3.5 w-3.5" /> {exam.name} {exam.days === 0 ? "aujourd'hui" : `dans ${exam.days} jour${exam.days > 1 ? "s" : ""}`}
-                  </span>
-                )}
-                {multiplier > 1 && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--gold)_35%,transparent)] bg-[color-mix(in_srgb,var(--gold)_12%,transparent)] px-3 py-1 text-gold"><Zap className="h-3.5 w-3.5" /> Bonus XP ×{multiplier.toString().replace(".", ",")}</span>
-                )}
-              </div>
-            </div>
-            <SmartQuote context={{ streak, practicedToday: todaySessions.length > 0, sessionsToday: todaySessions.length }} />
-          </div>
-        </GlassCard>
+    <div className="mx-auto max-w-5xl space-y-5 overflow-x-clip">
+      {/* ── En-tête ── */}
+      <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-sm text-white/65">{dateLabel}</p>
+          <h1 className="mt-0.5 text-3xl font-black sm:text-4xl" style={{ fontFamily: "var(--font-display)" }}>Salut {firstName}</h1>
+        </div>
+        <div className="flex flex-wrap gap-2 text-xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--gold)_35%,transparent)] bg-[color-mix(in_srgb,var(--gold)_12%,transparent)] px-3 py-1.5 font-semibold text-gold"><Flame className="h-3.5 w-3.5" /> {streak} jour{streak > 1 ? "s" : ""}</span>
+          {multiplier > 1 && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--gold)_35%,transparent)] bg-[color-mix(in_srgb,var(--gold)_12%,transparent)] px-3 py-1.5 font-semibold text-gold"><Zap className="h-3.5 w-3.5" /> XP ×{multiplier.toString().replace(".", ",")}</span>
+          )}
+          {exam && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-3 py-1.5 font-semibold text-white/80">
+              <CalendarDays className="h-3.5 w-3.5" /> {exam.name} {exam.days === 0 ? "aujourd'hui" : `J-${exam.days}`}
+            </span>
+          )}
+        </div>
       </motion.div>
 
-      {/* ── Blocs 2 et 3 : quêtes + prochaine tâche ── */}
-      <div className="grid gap-5 lg:grid-cols-2">
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
-          <DailyQuests />
+      {/* ── Rappel : série en danger ── */}
+      {streakInDanger && (
+        <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+          className="flex items-center gap-3 rounded-2xl border border-[color-mix(in_srgb,var(--gold)_45%,transparent)] bg-[color-mix(in_srgb,var(--gold)_12%,transparent)] p-4">
+          <AlertTriangle className="h-5 w-5 flex-shrink-0 text-gold" />
+          <p className="flex-1 text-sm"><b>Ta série de {streak} jours est en danger.</b> Une session avant minuit suffit pour la garder.</p>
+          <Link href="/focus" className="flex flex-shrink-0 items-center gap-1.5 rounded-xl bg-brand px-3.5 py-2 text-sm font-semibold text-on-brand"><Play className="h-3.5 w-3.5 fill-current" /> 25 min</Link>
         </motion.div>
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-          <NextTask todos={todos} onDone={completeTodo} />
+      )}
+
+      {/* ── Plan du jour + citation ── */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.35fr_1fr]">
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="min-w-0">
+          <DayPlan steps={steps} />
+        </motion.div>
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="flex min-w-0 flex-col gap-5">
+          <GlassCard className="p-5" hover={false}>
+            <SmartQuote showContext={!streakInDanger} context={{ streak, practicedToday: todaySessions.length > 0, sessionsToday: todaySessions.length }} />
+          </GlassCard>
+          <div className="flex-1"><DailyQuests /></div>
         </motion.div>
       </div>
 
-      {/* ── Bloc 4 : la semaine ── */}
+      {/* ── La semaine ── */}
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
         <WeekGlance week={week} goalH={goalH} profile={profile} />
       </motion.div>
-
-      <p className="pb-4 text-center text-xs text-white/65">
-        Tes habitudes, ton planning et tes stats détaillées sont dans le menu.{" "}
-        <Link href="/analytics" className="inline-flex items-center gap-1 text-violet-300 hover:underline">Analyse <ArrowRight className="h-3 w-3" /></Link>
-      </p>
     </div>
   )
 }

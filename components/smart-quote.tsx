@@ -9,7 +9,7 @@ const TONE_COLORS = { alert: "var(--gold)", praise: "#4ade80", info: "var(--bran
 const TONE_ICONS = { alert: Flame, praise: Trophy, info: Sun } as const
 
 /** Un message lié à ta situation (série en danger, bravo…), puis des citations qui défilent */
-export function SmartQuote({ context, className = "" }: { context: Omit<QuoteContext, "hour">; className?: string }) {
+export function SmartQuote({ context, className = "", showContext = true }: { context: Omit<QuoteContext, "hour">; className?: string; showContext?: boolean }) {
   const [index, setIndex] = useState<number | null>(null)
   const [hour, setHour] = useState(12)
 
@@ -20,7 +20,7 @@ export function SmartQuote({ context, className = "" }: { context: Omit<QuoteCon
     return () => clearInterval(id)
   }, [])
 
-  const ctx = contextualMessage({ ...context, hour })
+  const ctx = showContext ? contextualMessage({ ...context, hour }) : null
   const quote = index === null ? null : QUOTES[index]
 
   return (
