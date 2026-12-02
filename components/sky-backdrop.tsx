@@ -7,6 +7,7 @@
 import { useMemo } from "react"
 import { useNow, useTheme, DAY_START, NIGHT_START } from "@/lib/theme"
 import { useSessionSky } from "@/lib/sky-store"
+import { FujiManga } from "@/components/fuji-manga"
 
 const W = 1000, H = 600
 const HORIZON = 520          // ligne d'horizon (en unités du viewBox)
@@ -112,15 +113,12 @@ export function SkyBackdrop({ className = "fixed inset-0", petals = true, fujiX 
           </>
         )}
 
-        {/* Mont Fuji */}
+        {/* Mont Fuji, dessin manga */}
         <g transform={`translate(${fujiX * W - 500} 0)`}>
-          <path d="M120 600 L410 352 Q440 330 470 328 L530 328 Q560 330 590 352 L880 600 Z" fill="url(#kzFuji)" />
-          <path d="M413 350 Q440 330 470 328 L530 328 Q560 330 587 350 L566 380 L548 362 L526 390 L506 364 L486 390 L462 362 L444 378 Z"
-            fill={day ? "#ffffff" : "#f3e9f0"} opacity={day ? 1 : 0.85} />
+          <FujiManga day={day} uid={`kzFuji${day ? "d" : "n"}`} />
         </g>
         {/* Collines et brume */}
-        <path d="M0 600 L0 520 Q160 480 330 515 T680 512 T1000 500 L1000 600 Z" fill={day ? "#f6dfe8" : "#1d1229"} opacity=".9" />
-        <rect y="430" width={W} height="170" fill="url(#kzMist)" />
+        <rect y="500" width={W} height="100" fill="url(#kzMist)" opacity=".85" />
       </svg>
 
       {/* Pétales de sakura qui tombent */}
