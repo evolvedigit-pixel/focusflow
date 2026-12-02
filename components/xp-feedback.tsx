@@ -38,7 +38,7 @@ export function XpFeedback() {
 
   return (
     <>
-      <div className="pointer-events-none fixed inset-x-0 bottom-6 z-[998] flex flex-col items-center gap-2 px-4" aria-live="polite">
+      <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[998] lg:bottom-6 flex flex-col items-center gap-2 px-4" aria-live="polite">
         <AnimatePresence>
           {toasts.map(t => (
             <motion.div key={t.id}

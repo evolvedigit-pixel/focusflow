@@ -262,14 +262,15 @@ export default function DashboardPage() {
 
   const hour = new Date().getHours()
   const streakInDanger = streak > 0 && todaySessions.length === 0 && hour >= 17
-  const dateLabel = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })
+  const rawDate = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })
+  const dateLabel = rawDate.charAt(0).toUpperCase() + rawDate.slice(1)
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
+    <div className="mx-auto max-w-5xl space-y-5 overflow-x-clip">
       {/* ── En-tête ── */}
       <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm capitalize text-white/65">{dateLabel}</p>
+          <p className="text-sm text-white/65">{dateLabel}</p>
           <h1 className="mt-0.5 text-3xl font-black sm:text-4xl" style={{ fontFamily: "var(--font-display)" }}>Salut {firstName}</h1>
         </div>
         <div className="flex flex-wrap gap-2 text-xs">
@@ -296,15 +297,15 @@ export default function DashboardPage() {
       )}
 
       {/* ── Plan du jour + citation ── */}
-      <div className="grid gap-5 lg:grid-cols-[1.35fr_1fr]">
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.35fr_1fr]">
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="min-w-0">
           <DayPlan steps={steps} />
         </motion.div>
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="space-y-5">
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="flex min-w-0 flex-col gap-5">
           <GlassCard className="p-5" hover={false}>
-            <SmartQuote context={{ streak, practicedToday: todaySessions.length > 0, sessionsToday: todaySessions.length }} />
+            <SmartQuote showContext={!streakInDanger} context={{ streak, practicedToday: todaySessions.length > 0, sessionsToday: todaySessions.length }} />
           </GlassCard>
-          <DailyQuests />
+          <div className="flex-1"><DailyQuests /></div>
         </motion.div>
       </div>
 
