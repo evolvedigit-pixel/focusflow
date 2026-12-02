@@ -85,7 +85,7 @@ export default function SignupPage() {
         <div className="mb-8 text-center">
           <Link href="/" className="inline-flex items-center gap-2 mb-6">
             <LogoMark size={42}/>
-            <span className="text-2xl font-bold">FocusFlow</span>
+            <span className="text-2xl font-bold">Kanzen</span>
           </Link>
           <h1 className="text-3xl font-bold mb-2">Crée ton compte</h1>
           <p className="text-muted-foreground">Gratuit, sans carte bancaire. Prêt en 30 secondes.</p>

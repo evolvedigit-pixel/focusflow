@@ -26,7 +26,7 @@ export default function MentionsLegales() {
       <section>
         <h2>Propriété intellectuelle</h2>
         <p>
-          Les contenus, le nom FocusFlow et l&apos;interface du site sont protégés. Toute reproduction sans autorisation
+          Les contenus, le nom Kanzen et l&apos;interface du site sont protégés. Toute reproduction sans autorisation
           préalable est interdite. Les contenus que tu crées (tâches, journal, objectifs) restent les tiens.
         </p>
       </section>

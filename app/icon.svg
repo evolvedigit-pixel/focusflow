@@ -1,7 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs>
-  <rect width="64" height="64" rx="16" fill="url(#g)"/>
-  <circle cx="32" cy="32" r="17" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="6"/>
-  <circle cx="32" cy="32" r="17" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="80 107" transform="rotate(-90 32 32)"/>
-  <circle cx="32" cy="32" r="4.5" fill="#22d3ee"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 100 100">
+  <clipPath id="c"><rect width="100" height="100" rx="24"/></clipPath>
+  <g clip-path="url(#c)">
+    <rect width="100" height="100" fill="#6d28d9"/>
+    <path d="M14 100 L52 60 Q55.5 56.5 59 56 L71 56 Q74.5 56.5 78 60 L116 100 Z" fill="#2e1065"/>
+    <path d="M52.6 59.3 Q55.5 56.5 59 56 L71 56 Q74.5 56.5 77.4 59.3 L73 66.5 L69.5 62.5 L65 68 L60.5 62.5 L57 66.5 Z" fill="#fff"/>
+    <path d="M22 24 V72 M25 51 L49 27 M34 47 L51 72" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+  </g>
 </svg>

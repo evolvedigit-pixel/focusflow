@@ -164,7 +164,7 @@ export default function FocusPage() {
   useEffect(() => {
     if (!hasStarted) return
     const original = document.title
-    document.title = `${fmt(timeLeft)} · ${isBreak ? "Pause" : "Focus"} — FocusFlow`
+    document.title = `${fmt(timeLeft)} · ${isBreak ? "Pause" : "Focus"} — Kanzen`
     return () => { document.title = original }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timeLeft, hasStarted, isBreak])

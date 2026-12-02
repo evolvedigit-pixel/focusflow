@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og"
+import { kanzenLogoDataUri } from "@/lib/brand-svg"
 
-export const alt = "FocusFlow — Révise mieux, pas plus."
+export const alt = "Kanzen — Révise mieux, pas plus."
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 
@@ -9,31 +10,23 @@ export default function OpengraphImage() {
     (
       <div
         style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
-          padding: "80px",
-          background: "radial-gradient(circle at 20% 0%, #3b1a6e 0%, #09090b 55%), #09090b",
-          color: "white",
-          fontFamily: "sans-serif",
+          width: "100%", height: "100%", display: "flex", alignItems: "center", gap: 70,
+          padding: "80px", color: "white", fontFamily: "sans-serif",
+          background: "radial-gradient(circle at 15% 0%, #4c1d95 0%, #09090b 60%), #09090b",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 20, marginBottom: 48 }}>
-          <svg width="72" height="72" viewBox="0 0 64 64">
-            <rect width="64" height="64" rx="16" fill="#6d28d9" />
-            <circle cx="32" cy="32" r="17" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="6" />
-            <circle cx="32" cy="32" r="17" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeDasharray="80 107" transform="rotate(-90 32 32)" />
-            <circle cx="32" cy="32" r="4.5" fill="#22d3ee" />
-          </svg>
-          <div style={{ fontSize: 44, fontWeight: 800 }}>FocusFlow</div>
+        <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+          <div style={{ display: "flex", fontSize: 44, fontWeight: 800, marginBottom: 40 }}>
+            Kan<span style={{ color: "#f9a8d4" }}>zen</span>
+          </div>
+          <div style={{ display: "flex", fontSize: 92, fontWeight: 900, lineHeight: 1.05, letterSpacing: -3 }}>Révise mieux,</div>
+          <div style={{ display: "flex", fontSize: 92, fontWeight: 900, lineHeight: 1.05, letterSpacing: -3, color: "#c4b5fd" }}>pas plus.</div>
+          <div style={{ marginTop: 36, fontSize: 30, color: "rgba(255,255,255,0.6)" }}>
+            L'app de révision gamifiée pour étudiants · Gratuite
+          </div>
         </div>
-        <div style={{ display: "flex", fontSize: 96, fontWeight: 900, lineHeight: 1.05, letterSpacing: -3 }}>Révise mieux,</div>
-        <div style={{ display: "flex", fontSize: 96, fontWeight: 900, lineHeight: 1.05, letterSpacing: -3, color: "#c4b5fd" }}>pas plus.</div>
-        <div style={{ marginTop: 40, fontSize: 30, color: "rgba(255,255,255,0.6)" }}>
-          L'app de révision gamifiée pour étudiants · Gratuite
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={kanzenLogoDataUri()} width={300} height={300} alt="" />
       </div>
     ),
     size,

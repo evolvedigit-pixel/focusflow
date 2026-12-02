@@ -16,7 +16,7 @@ const highlights = [
     title: "Un timer qui te tient",
     text: "Pomodoro, travail profond ou durée libre, en plein écran avec des sons d'ambiance. Les pauses s'enchaînent toutes seules et le timer reste exact même si tu changes d'onglet.",
     points: ["Choix de la matière avant chaque session", "Pauses automatiques", "Mode plein écran immersif"],
-    img: "/landing/focus.jpg", alt: "Le timer de FocusFlow en plein écran pendant une session de maths",
+    img: "/landing/focus.jpg", alt: "Le timer de Kanzen en plein écran pendant une session de maths",
   },
   {
     icon: Zap, tag: "Motivation", color: "#fbbf24",
@@ -50,11 +50,11 @@ const useCases = [
 ]
 
 const faqs = [
-  { q: "FocusFlow est-il vraiment gratuit ?", a: "Oui. Toutes les fonctionnalités sont gratuites, sans carte bancaire ni période d'essai." },
+  { q: "Kanzen est-il vraiment gratuit ?", a: "Oui. Toutes les fonctionnalités sont gratuites, sans carte bancaire ni période d'essai." },
   { q: "C'est quoi la méthode Pomodoro ?", a: "Tu travailles en blocs de concentration (25 minutes par défaut) séparés de courtes pauses. C'est une méthode simple et reconnue pour rester concentré plus longtemps sans t'épuiser." },
   { q: "Comment je gagne de l'XP ?", a: "Chaque session de focus, tâche terminée, habitude cochée et quête du jour te rapporte de l'XP. Tu montes en niveau et tu peux te comparer aux autres dans le classement." },
   { q: "Mes données sont-elles privées ?", a: "Tes tâches, ton journal et tes habitudes ne sont visibles que par toi. Seuls ton pseudo et ton XP apparaissent dans le classement." },
-  { q: "Ça marche sur téléphone ?", a: "Oui, FocusFlow fonctionne dans le navigateur de ton téléphone, de ta tablette et de ton ordinateur." },
+  { q: "Ça marche sur téléphone ?", a: "Oui, Kanzen fonctionne dans le navigateur de ton téléphone, de ta tablette et de ton ordinateur." },
 ]
 
 // ── Petits composants ────────────────────────────────────────────────────────
@@ -128,7 +128,7 @@ export default function LandingPage() {
       {/* ── MENU ── */}
       <nav className="fixed left-0 right-0 top-0 z-50 border-b border-white/[0.06] bg-black/40 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
-          <Link href="/" aria-label="FocusFlow, accueil"><Logo size={34} /></Link>
+          <Link href="/" aria-label="Kanzen, accueil"><Logo size={34} /></Link>
           <div className="flex items-center gap-3">
             <Link href="/login" className="hidden text-sm text-white/60 transition-colors hover:text-white sm:block">Se connecter</Link>
             <Link href="/signup" className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-500">
@@ -172,7 +172,7 @@ export default function LandingPage() {
 
           <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.7 }}
             className="relative mx-auto mt-16 max-w-5xl">
-            <BrowserFrame src="/landing/dashboard.jpg" alt="Le tableau de bord de FocusFlow" priority />
+            <BrowserFrame src="/landing/dashboard.jpg" alt="Le tableau de bord de Kanzen" priority />
             <div className="absolute -bottom-6 -left-2 rounded-2xl border border-white/[0.1] bg-[#15131f]/95 p-4 shadow-2xl backdrop-blur-xl sm:-left-8">
               <LiveTimer />
             </div>
@@ -227,7 +227,7 @@ export default function LandingPage() {
         <div className="mx-auto max-w-6xl">
           <div className="reveal mb-14 text-center">
             <h2 className={h2} style={sora}>Pensé pour tes <span className="text-orange-300">révisions</span></h2>
-            <p className="mx-auto mt-4 max-w-xl text-white/60">Que tu prépares tes partiels, le bac ou un concours, FocusFlow t'aide à travailler régulièrement.</p>
+            <p className="mx-auto mt-4 max-w-xl text-white/60">Que tu prépares tes partiels, le bac ou un concours, Kanzen t'aide à travailler régulièrement.</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-3">
             {useCases.map(u => (
@@ -284,7 +284,7 @@ export default function LandingPage() {
             <Link href="/mentions-legales" className="transition-colors hover:text-white">Mentions légales</Link>
             <Link href="/confidentialite" className="transition-colors hover:text-white">Confidentialité</Link>
           </nav>
-          <p className="text-sm text-white/40">© {new Date().getFullYear()} FocusFlow</p>
+          <p className="text-sm text-white/40">© {new Date().getFullYear()} Kanzen</p>
         </div>
       </footer>
     </div>

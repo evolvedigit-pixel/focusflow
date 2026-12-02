@@ -27,7 +27,7 @@ export default function NotFound() {
           className="flex items-center justify-center gap-2.5 mb-12">
           <Link href="/" className="flex items-center gap-2.5 group">
             <LogoMark size={36}/>
-            <span className="text-lg font-black text-white" style={{ fontFamily:"var(--font-sora),sans-serif" }}>FocusFlow</span>
+            <span className="text-lg font-black text-white" style={{ fontFamily:"var(--font-sora),sans-serif" }}>Kanzen</span>
           </Link>
         </motion.div>
 

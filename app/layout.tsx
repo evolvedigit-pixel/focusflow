@@ -21,28 +21,28 @@ const geistMono = Geist_Mono({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://focusflow-omega-roan.vercel.app"
 const description =
-  "FocusFlow transforme tes révisions en jeu de progression : timer Pomodoro, XP, séries de jours, habitudes, planning et classement. Gratuit, pensé pour les étudiants."
+  "Kanzen transforme tes révisions en jeu de progression : timer Pomodoro, XP, séries de jours, habitudes, planning et classement. Gratuit, pensé pour les étudiants."
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "FocusFlow — Révise mieux, pas plus",
-    template: "%s · FocusFlow",
+    default: "Kanzen — Révise mieux, pas plus",
+    template: "%s · Kanzen",
   },
   description,
-  applicationName: "FocusFlow",
+  applicationName: "Kanzen",
   keywords: ["pomodoro", "révisions", "étudiant", "concentration", "productivité", "habitudes", "planning"],
   openGraph: {
     type: "website",
     locale: "fr_FR",
     url: "/",
-    siteName: "FocusFlow",
-    title: "FocusFlow — Révise mieux, pas plus",
+    siteName: "Kanzen",
+    title: "Kanzen — Révise mieux, pas plus",
     description,
   },
   twitter: {
     card: "summary_large_image",
-    title: "FocusFlow — Révise mieux, pas plus",
+    title: "Kanzen — Révise mieux, pas plus",
     description,
   },
 }

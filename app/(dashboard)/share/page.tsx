@@ -139,7 +139,7 @@ export default function ShareProgressPage() {
     ctx.fillStyle = "#ffffff"
     ctx.font = "bold 42px 'Arial'"
     ctx.textAlign = "center"
-    ctx.fillText("FocusFlow", W/2, 130)
+    ctx.fillText("Kanzen", W/2, 130)
 
     ctx.fillStyle = "rgba(139,92,246,0.7)"
     ctx.font = "18px 'Arial'"
@@ -257,7 +257,7 @@ export default function ShareProgressPage() {
 
     ctx.fillStyle = "rgba(139,92,246,0.5)"
     ctx.font = "16px 'Arial'"
-    ctx.fillText("#FocusFlow #Productivité #Discipline", W/2, 1005)
+    ctx.fillText("#Kanzen #Productivité #Discipline", W/2, 1005)
 
     setGenerated(true)
   }

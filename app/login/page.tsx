@@ -65,7 +65,7 @@ export default function LoginPage() {
           <Link href="/" className="inline-flex items-center gap-2.5 mb-7 group">
             <LogoMark size={42}/>
             <span className="text-2xl font-black text-white" style={{ fontFamily:"var(--font-sora),sans-serif", letterSpacing:"-0.4px" }}>
-              FocusFlow
+              Kanzen
             </span>
           </Link>
           <h1 className="text-3xl font-black text-white mb-2" style={{ fontFamily:"var(--font-sora),sans-serif", letterSpacing:"-0.5px" }}>
