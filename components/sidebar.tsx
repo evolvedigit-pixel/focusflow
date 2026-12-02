@@ -124,8 +124,8 @@ export function Sidebar() {
                     return (
                       <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)}
                         className={cn("flex items-center gap-3 rounded-xl px-4 py-2.5 transition-all duration-200",
-                          isActive ? "bg-violet-500/15 text-white" : "text-white/60 hover:bg-white/[0.04] hover:text-white")}>
-                        <item.icon className={cn("h-5 w-5", isActive && "text-violet-300")}/>
+                          isActive ? "bg-[color-mix(in_srgb,var(--brand)_14%,transparent)] text-white" : "text-white/60 hover:bg-white/[0.04] hover:text-white")}>
+                        <item.icon className={cn("h-5 w-5", isActive && "text-brand")}/>
                         <span className="font-medium">{item.label}</span>
                       </Link>
                     )
@@ -165,10 +165,10 @@ export function Sidebar() {
                         isActive ? "text-white" : "text-white/60 hover:text-white")}>
                       {isActive && (
                         <motion.div layoutId="activeNav"
-                          className="absolute inset-0 rounded-xl border border-violet-400/20 bg-violet-500/15"
+                          className="absolute inset-0 rounded-xl border border-[color-mix(in_srgb,var(--brand)_30%,transparent)] bg-[color-mix(in_srgb,var(--brand)_14%,transparent)]"
                           transition={{ type:"spring", stiffness:500, damping:30 }}/>
                       )}
-                      <item.icon className={cn("relative z-10 h-[18px] w-[18px]", isActive && "text-violet-300")}/>
+                      <item.icon className={cn("relative z-10 h-[18px] w-[18px]", isActive && "text-brand")}/>
                       <span className="relative z-10 text-[15px] font-medium">{item.label}</span>
                     </Link>
                   )

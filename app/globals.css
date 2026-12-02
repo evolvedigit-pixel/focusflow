@@ -215,6 +215,9 @@ html[data-theme="night"] {
   --panel: rgba(31, 23, 41, 0.78);
   --surface: #1f1729;
   --line: rgba(247, 182, 200, 0.14);
+  --color-violet-500: var(--brand);
+  --color-violet-600: var(--brand);
+  --color-purple-500: var(--brand);
   color-scheme: dark;
 }
 
@@ -239,6 +242,9 @@ html[data-theme="day"] {
   --panel: rgba(255, 255, 255, 0.76);
   --surface: #ffffff;
   --line: rgba(120, 60, 90, 0.16);
+  --color-violet-500: var(--brand);
+  --color-violet-600: var(--brand);
+  --color-purple-500: var(--brand);
   color-scheme: light;
 
   /* L'interface a été écrite pour un fond sombre (« text-white », « bg-white/5 »…).
@@ -283,3 +289,6 @@ h1, h2, h3, .font-display { font-family: var(--font-display); }
 @media (prefers-reduced-motion: reduce) {
   .kz-petal { display: none; }
 }
+
+/* Images propres à une ambiance */
+html[data-theme="day"] .kz-night, html[data-theme="night"] .kz-day { display: none; }

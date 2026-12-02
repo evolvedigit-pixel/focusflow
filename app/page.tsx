@@ -87,13 +87,17 @@ function LiveTimer() {
 }
 
 function BrowserFrame({ src, alt, priority = false }: { src: string; alt: string; priority?: boolean }) {
+  // Deux captures par écran : l'app en journée et le soir, affichées selon l'ambiance du visiteur
+  const day = src.replace(".jpg", "-day.jpg"), night = src.replace(".jpg", "-night.jpg")
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/[0.1] bg-surface shadow-[0_30px_80px_rgba(0,0,0,0.6)]">
-      <div className="flex items-center gap-1.5 border-b border-white/[0.06] px-4 py-2.5">
+    <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_30px_80px_rgba(60,20,50,0.35)]">
+      <div className="flex items-center gap-1.5 border-b border-line px-4 py-2.5">
         <span className="h-2.5 w-2.5 rounded-full bg-white/15" /><span className="h-2.5 w-2.5 rounded-full bg-white/15" /><span className="h-2.5 w-2.5 rounded-full bg-white/15" />
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={alt} width={1440} height={900} loading={priority ? "eager" : "lazy"} className="block h-auto w-full" />
+      <img src={day} alt={alt} width={1440} height={900} loading={priority ? "eager" : "lazy"} className="kz-day block h-auto w-full" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={night} alt={alt} width={1440} height={900} loading={priority ? "eager" : "lazy"} className="kz-night block h-auto w-full" />
     </div>
   )
 }

@@ -19,7 +19,7 @@ function arcProgress(now: Date, theme: "day" | "night") {
   return Math.min(1, Math.max(0, p))
 }
 
-export function SkyBackdrop({ className = "fixed inset-0", petals = true, fujiX = 0.76 }: { className?: string; petals?: boolean; fujiX?: number }) {
+export function SkyBackdrop({ className = "fixed inset-0", petals = true, fujiX = 0.76, soft = false }: { className?: string; petals?: boolean; fujiX?: number; soft?: boolean }) {
   const { theme } = useTheme()
   const now = useNow()
   const day = theme === "day"
@@ -78,9 +78,11 @@ export function SkyBackdrop({ className = "fixed inset-0", petals = true, fujiX 
         {/* Lueur et astre (dessinés avant le Fuji : ils passent derrière) */}
         {day ? (
           <>
-            <circle cx={orb.x} cy={orb.y} r={150 + glow * 90} fill="url(#kzSun)" opacity={0.55 + glow * 0.35} />
-            <circle cx={orb.x} cy={orb.y} r="46" fill="#ffc98f" />
-            <circle cx={orb.x} cy={orb.y} r="38" fill="#ffdca8" />
+            <circle cx={orb.x} cy={orb.y} r={150 + glow * 90} fill="url(#kzSun)" opacity={(0.55 + glow * 0.35) * (soft ? 0.55 : 1)} />
+            <g opacity={soft ? 0.55 : 1}>
+              <circle cx={orb.x} cy={orb.y} r="46" fill="#ffc98f" />
+              <circle cx={orb.x} cy={orb.y} r="38" fill="#ffdca8" />
+            </g>
           </>
         ) : (
           <>

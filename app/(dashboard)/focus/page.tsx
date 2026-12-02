@@ -408,7 +408,7 @@ export default function FocusPage() {
         {sessionTypes.map(s => (
           <button key={s.id} onClick={() => handleSelectSession(s)}
             className={cn("flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-all duration-200",
-              selected.id===s.id ? `bg-gradient-to-r ${s.color} text-white shadow-lg` : "bg-white/[0.03] text-muted-foreground hover:bg-white/[0.06] hover:text-white")}>
+              selected.id===s.id ? "bg-brand text-on-brand shadow-lg" : "bg-white/[0.03] text-muted-foreground hover:bg-white/[0.06] hover:text-white")}>
             <Clock className="h-4 w-4"/>
             {s.name}
             <span className="text-xs opacity-75">{s.id==="creative" ? `${customDuration} min` : `${s.duration} min`}</span>
@@ -647,7 +647,7 @@ export default function FocusPage() {
                 <input type="range" min={0} max={1} step={0.05} value={volume}
                   onChange={e => handleVolumeChange(parseFloat(e.target.value))}
                   className="w-full h-1.5 rounded-full appearance-none cursor-pointer"
-                  style={{ background:`linear-gradient(90deg, #7c3aed ${volume*100}%, color-mix(in srgb, var(--color-white) 10%, transparent) ${volume*100}%)` }}/>
+                  style={{ background:`linear-gradient(90deg, var(--brand) ${volume*100}%, color-mix(in srgb, var(--color-white) 10%, transparent) ${volume*100}%)` }}/>
               </div>
             </GlassCard>
           </motion.div>

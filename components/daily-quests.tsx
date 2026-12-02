@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { motion } from "framer-motion"
-import { Gift, Check, Loader2 } from "lucide-react"
+import { Gift, Check, Loader2, Target } from "lucide-react"
 import { GlassCard } from "@/components/ui/glass-card"
 import { QUESTS, claimQuest, getDailyQuests, XP_EVENT, type QuestId, type QuestState } from "@/lib/xp"
 
@@ -43,7 +43,7 @@ export function DailyQuests() {
   return (
     <GlassCard className="h-full p-5">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="font-semibold">🎯 Quêtes du jour</h2>
+        <h2 className="flex items-center gap-2 font-semibold"><Target className="h-5 w-5 text-brand" /> Quêtes du jour</h2>
         <span className="text-xs text-white/50">{doneCount}/3 terminées</span>
       </div>
       <div className="space-y-2.5">
@@ -63,7 +63,7 @@ export function DailyQuests() {
                 </div>
                 <div className="mt-1.5 flex items-center gap-2">
                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.06]">
-                    <motion.div className="h-full rounded-full" style={{ background: claimed ? "#4ade80" : "linear-gradient(90deg,#7c3aed,#22d3ee)" }}
+                    <motion.div className="h-full rounded-full" style={{ background: claimed ? "#4ade80" : "linear-gradient(90deg,var(--brand),var(--gold))" }}
                       initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.6 }} />
                   </div>
                   <span className="text-[11px] text-white/40">{value}/{q.target} {q.unit}</span>
