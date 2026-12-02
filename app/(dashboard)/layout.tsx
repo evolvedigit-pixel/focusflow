@@ -1,4 +1,5 @@
 import { Sidebar } from "@/components/sidebar"
+import { XpFeedback } from "@/components/xp-feedback"
 
 export default function DashboardLayout({
   children,
@@ -13,6 +14,7 @@ export default function DashboardLayout({
           {children}
         </div>
       </main>
+      <XpFeedback />
     </div>
   )
 }

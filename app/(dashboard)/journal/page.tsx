@@ -6,6 +6,7 @@ import { Plus, Search, X, Loader2, BookOpen, Trash2 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { createClient } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
+import { awardXP } from "@/lib/xp"
 
 const CATEGORIES = [
   { id:"apprentissage", label:"Ce que j'ai appris",   color:"#8b5cf6", emoji:"🧠" },
@@ -86,7 +87,7 @@ export default function JournalPage() {
     const { data } = await supabase.from("journal_entries")
       .insert({ title:title.trim()||formatDate(new Date().toISOString()), content:content.trim(), category, mood, color:randomColor, user_id:user.id })
       .select().single()
-    if (data) setEntries(prev => [data,...prev])
+    if (data) { setEntries(prev => [data,...prev]); awardXP("journal", data.id) }
     setTitle(""); setContent(""); setCategory("libre"); setMood("bien")
     setShowNew(false); setSaving(false)
   }

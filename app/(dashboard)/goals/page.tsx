@@ -10,6 +10,7 @@ import {
   ChevronUp, Target, Calendar, Flag, Sparkles,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { awardXP } from "@/lib/xp"
 
 type Goal = {
   id: string
@@ -284,6 +285,7 @@ export default function GoalsPage() {
 
   const handleToggleStep = useCallback(async (stepId: string, completed: boolean) => {
     await supabase.from("goal_steps").update({ completed }).eq("id", stepId)
+    if (completed) awardXP("goal_step", stepId)
     setGoals(prev => prev.map(g => ({
       ...g,
       steps: g.steps?.map(s => s.id===stepId ? { ...s, completed } : s),

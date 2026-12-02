@@ -15,53 +15,9 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
 import { createClient } from "@/lib/supabase/client"
-
-const QUOTES = [
-  "Réviser les cours du jour, même 20 minutes par matière, installe les infos profondément dans ton cerveau.",
-  "La discipline, c'est choisir entre ce que tu veux maintenant et ce que tu veux le plus.",
-  "Chaque minute de concentration aujourd'hui est une victoire de demain.",
-  "Tu n'as pas besoin d'être parfait. Tu as besoin d'être constant.",
-  "Les petites actions répétées chaque jour créent des résultats extraordinaires.",
-  "Travaille en silence. Laisse ton succès faire le bruit.",
-  "La régularité bat le talent quand le talent ne travaille pas.",
-  "Commence là où tu es. Utilise ce que tu as. Fais ce que tu peux.",
-  "Chaque session de focus est un investissement dans ta future réussite.",
-  "Ce que tu fais aujourd'hui peut améliorer tous tes demains.",
-]
-
-function RotatingQuotes() {
-  const [index, setIndex] = useState(0)
-  useEffect(() => {
-    const id = setInterval(() => setIndex(p => (p + 1) % QUOTES.length), 20000)
-    return () => clearInterval(id)
-  }, [])
-  return (
-    <GlassCard className="p-5 relative overflow-hidden h-full">
-      <div className="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-violet-500/10 blur-3xl pointer-events-none"/>
-      <div className="flex items-start gap-3">
-        <div className="text-2xl flex-shrink-0">💬</div>
-        <div className="flex-1">
-          <div className="text-xs font-semibold text-violet-400 uppercase tracking-wider mb-2">Citation du moment</div>
-          <AnimatePresence mode="wait">
-            <motion.p key={index}
-              initial={{ opacity:0, y:8 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0, y:-8 }}
-              transition={{ duration:0.5 }}
-              className="text-sm leading-relaxed text-white/70 italic">
-              « {QUOTES[index]} »
-            </motion.p>
-          </AnimatePresence>
-          <div className="flex gap-1 mt-3">
-            {QUOTES.map((_,i) => (
-              <button key={i} onClick={() => setIndex(i)}
-                className="h-1 rounded-full transition-all duration-300"
-                style={{ width:i===index?16:6, background:i===index?"#a855f7":"rgba(255,255,255,0.15)" }}/>
-            ))}
-          </div>
-        </div>
-      </div>
-    </GlassCard>
-  )
-}
+import { SmartQuote } from "@/components/smart-quote"
+import { DailyQuests } from "@/components/daily-quests"
+import { streakMultiplier } from "@/lib/xp"
 
 function ProchaineMission({ todos }: { todos: Todo[] }) {
   const next     = todos.find(t => !t.completed)
@@ -300,125 +256,6 @@ function calcProductivityScore(todaySessions: FocusSession[], todos: Todo[], hab
   return Math.round(focusScore+taskScore+habitScore)
 }
 
-// ── Défis hebdomadaires inline ────────────────────────────────────────────────
-function WeeklyChallengesSection() {
-  const [challenges, setChallenges] = useState<any[]>([])
-  const [earnedXP, setEarnedXP]     = useState(0)
-  const [totalXP, setTotalXP]       = useState(0)
-  const [ready, setReady]           = useState(false)
-
-  useEffect(() => {
-    async function load() {
-      const supabase = createClient()
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) return
-      const now = new Date(); const day = now.getDay()
-      const mon = new Date(now); mon.setDate(now.getDate()-(day===0?6:day-1)); mon.setHours(0,0,0,0)
-      const weekStart = mon.toISOString()
-      const weekDate  = weekStart.split("T")[0]
-
-      const [sessRes, todosRes, habitsRes, journalRes] = await Promise.all([
-        supabase.from("focus_sessions").select("duration").eq("user_id",user.id).gte("completed_at",weekStart),
-        supabase.from("todos").select("completed").eq("user_id",user.id).eq("completed",true),
-        supabase.from("habit_entries").select("habit_id,date").eq("user_id",user.id).eq("completed",true).gte("date",weekDate),
-        supabase.from("journal_entries").select("id").eq("user_id",user.id).gte("created_at",weekStart),
-      ])
-
-      const focusMin   = (sessRes.data??[]).reduce((a:number,s:any)=>a+(s.duration||0),0)
-      const focusHours = Math.round(focusMin/60*10)/10
-      const sessions   = sessRes.data?.length??0
-      const tasks      = todosRes.data?.length??0
-      const habits     = new Set((habitsRes.data??[]).map((h:any)=>h.habit_id+h.date)).size
-      const journal    = journalRes.data?.length??0
-
-      const defs = [
-        { id:"focus5h",   label:"Focus 5h cette semaine", icon:Clock,       color:"#8b5cf6", xpReward:100, target:5,  current:focusHours, unit:"h",       done:focusHours>=5  },
-        { id:"focus10h",  label:"Marathon focus (10h)",   icon:Clock,       color:"#a855f7", xpReward:250, target:10, current:focusHours, unit:"h",       done:focusHours>=10 },
-        { id:"tasks5",    label:"Compléter 5 tâches",     icon:CheckSquare, color:"#22c55e", xpReward:75,  target:5,  current:tasks,      unit:"tâches",  done:tasks>=5       },
-        { id:"tasks10",   label:"Compléter 10 tâches",    icon:Target,      color:"#06b6d4", xpReward:150, target:10, current:tasks,      unit:"tâches",  done:tasks>=10      },
-        { id:"sessions5", label:"5 sessions focus",       icon:Timer,       color:"#fbbf24", xpReward:80,  target:5,  current:sessions,   unit:"sessions",done:sessions>=5    },
-        { id:"habits14",  label:"14 entrées d'habitudes", icon:Flame,       color:"#f97316", xpReward:120, target:14, current:habits,     unit:"entrées", done:habits>=14     },
-        { id:"journal3",  label:"3 notes de journal",     icon:BookOpen,    color:"#ec4899", xpReward:60,  target:3,  current:journal,    unit:"notes",   done:journal>=3     },
-      ]
-
-      const total  = defs.reduce((a,c)=>a+c.xpReward,0)
-      const earned = defs.filter(c=>c.done).reduce((a,c)=>a+c.xpReward,0)
-      setChallenges(defs); setTotalXP(total); setEarnedXP(earned); setReady(true)
-    }
-    load()
-  }, [])
-
-  if (!ready) return null
-
-  const done = challenges.filter(c=>c.done).length
-
-  return (
-    <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] backdrop-blur-md overflow-hidden">
-      <div className="px-5 py-4 border-b border-white/[0.06] flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Trophy className="h-4 w-4 text-yellow-400"/>
-          <h2 className="font-semibold text-white">Défis de la semaine</h2>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="text-xs text-white/30">{done}/{challenges.length} accomplis</span>
-          <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold"
-            style={{ background:"rgba(251,191,36,0.1)", border:"1px solid rgba(251,191,36,0.2)", color:"#fbbf24" }}>
-            <Zap className="h-3 w-3"/>+{earnedXP} / {totalXP} XP
-          </div>
-        </div>
-      </div>
-
-      <div className="px-5 pt-3 pb-1">
-        <div className="h-1.5 rounded-full overflow-hidden" style={{ background:"rgba(255,255,255,0.06)" }}>
-          <motion.div className="h-full rounded-full"
-            style={{ background:"linear-gradient(90deg,#7c3aed,#fbbf24)" }}
-            initial={{ width:0 }} animate={{ width:`${totalXP>0?(earnedXP/totalXP)*100:0}%` }}
-            transition={{ duration:1, ease:"easeOut" }}/>
-        </div>
-      </div>
-
-      <div className="p-4 space-y-2">
-        {challenges.map((c,i) => {
-          const pct = Math.min((c.current/c.target)*100,100)
-          const rgb = parseInt(c.color.slice(1,3),16)+","+parseInt(c.color.slice(3,5),16)+","+parseInt(c.color.slice(5,7),16)
-          return (
-            <motion.div key={c.id}
-              initial={{ opacity:0, x:-10 }} animate={{ opacity:1, x:0 }} transition={{ delay:i*0.04 }}
-              className="flex items-center gap-3 rounded-xl px-4 py-3"
-              style={{ background:c.done?`rgba(${rgb},0.08)`:"rgba(255,255,255,0.02)", border:`1px solid ${c.done?c.color+"30":"rgba(255,255,255,0.05)"}` }}>
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
-                style={{ background:`${c.color}15`, border:`1px solid ${c.color}25` }}>
-                <c.icon size={16} style={{ color:c.color }}/>
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between mb-1">
-                  <span className={`text-sm font-medium ${c.done?"text-white/50 line-through":"text-white/80"}`}>{c.label}</span>
-                  <span className="text-[10px] font-bold ml-2 flex-shrink-0"
-                    style={{ color:c.done?c.color:"rgba(251,191,36,0.6)" }}>+{c.xpReward} XP</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="flex-1 h-1 rounded-full overflow-hidden" style={{ background:"rgba(255,255,255,0.06)" }}>
-                    <motion.div className="h-full rounded-full"
-                      style={{ background:c.done?c.color:`linear-gradient(90deg,${c.color}80,${c.color})` }}
-                      initial={{ width:0 }} animate={{ width:`${pct}%` }} transition={{ duration:0.8 }}/>
-                  </div>
-                  <span className="text-[10px] text-white/30 flex-shrink-0">
-                    {c.unit==="h"?`${c.current}h/${c.target}h`:`${c.current}/${c.target}`}
-                  </span>
-                </div>
-              </div>
-              {c.done && (
-                <motion.div initial={{ scale:0 }} animate={{ scale:1 }} transition={{ type:"spring", stiffness:500 }}
-                  className="text-lg flex-shrink-0">✅</motion.div>
-              )}
-            </motion.div>
-          )
-        })}
-      </div>
-    </div>
-  )
-}
-
 export default function DashboardPage() {
   const [profile, setProfile]             = useState<Profile|null>(null)
   const [sessions, setSessions]           = useState<FocusSession[]>([])
@@ -475,63 +312,74 @@ export default function DashboardPage() {
     { title:"Score de productivité", value:productivityScore, suffix:"%",      icon:Target, color:"from-purple-500 to-purple-600", description:"Aujourd'hui"         },
     { title:"Heures de focus",       value:Math.round(p?.total_focus_hours??0), suffix:"h", icon:Clock,  color:"from-cyan-500 to-cyan-600",    description:"Total"                },
     { title:"Série en cours",        value:p?.streak??0,      suffix:" jours", icon:Flame,  color:"from-orange-500 to-red-500",   description:"Continuez !"          },
-    { title:"XP total",              value:xp,                suffix:"",       icon:Zap,    color:"from-yellow-500 to-amber-500",  description:`Niveau ${p?.level??1}` },
+    { title:"XP total",              value:(p as any)?.total_xp ?? xp,                suffix:"",       icon:Zap,    color:"from-yellow-500 to-amber-500",  description:`Niveau ${p?.level??1}` },
   ]
+
+  const streak     = p?.streak ?? 0
+  const multiplier = streakMultiplier(streak)
+  const todayMinutes = todaySessions.reduce((a,s)=>a+(s.duration||0),0)
 
   return (
     <div className="space-y-5">
+      {/* ── HÉROS : l'action principale là où l'œil arrive en premier ── */}
       <motion.div initial={{ opacity:0, y:-10 }} animate={{ opacity:1, y:0 }}>
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold sm:text-3xl">Bon retour, {displayName.split(" ")[0]} 👋</h1>
-            <p className="text-muted-foreground mt-1">Votre aperçu de productivité</p>
+        <GlassCard className="relative overflow-hidden p-6 sm:p-8" glow="purple">
+          <div className="pointer-events-none absolute -left-10 -top-10 h-56 w-56 rounded-full bg-purple-500/20 blur-3xl"/>
+          <div className="pointer-events-none absolute -bottom-16 right-10 h-56 w-56 rounded-full bg-cyan-500/10 blur-3xl"/>
+          <div className="relative grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+            <div>
+              <p className="text-sm text-white/50">Bon retour, {displayName.split(" ")[0]} 👋</p>
+              <h1 className="mt-1 text-2xl font-black sm:text-3xl" style={{ fontFamily:"var(--font-sora),sans-serif" }}>
+                {todaySessions.length === 0 ? "Prêt pour ta première session ?" : `${todayMinutes} min de focus aujourd'hui`}
+              </h1>
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <Link href="/focus">
+                  <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
+                    className="flex h-14 items-center gap-3 rounded-2xl px-7 text-base font-bold text-white"
+                    style={{ background:"linear-gradient(135deg,#7c3aed,#6366f1)", boxShadow:"0 10px 36px rgba(124,58,237,0.45)" }}>
+                    <Play className="h-5 w-5 fill-white"/> Lancer une session
+                  </motion.button>
+                </Link>
+                <Link href="/share">
+                  <Button variant="ghost" className="text-white/50 hover:text-white">
+                    <Share2 className="mr-2 h-4 w-4"/> Partager
+                  </Button>
+                </Link>
+              </div>
+              <div className="mt-5 flex flex-wrap gap-2 text-xs">
+                <span className="rounded-full border border-orange-400/25 bg-orange-400/10 px-3 py-1 text-orange-300">🔥 Série : {streak} jour{streak>1?"s":""}</span>
+                {multiplier > 1 && (
+                  <span className="rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1 text-amber-200">⚡ Bonus XP ×{multiplier.toString().replace(".",",")}</span>
+                )}
+                <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-white/60">Niveau {p?.level??1}</span>
+              </div>
+            </div>
+            <SmartQuote context={{ streak, practicedToday: todaySessions.length > 0, sessionsToday: todaySessions.length }}/>
           </div>
-          <div className="flex items-center gap-2">
-            <Link href="/share">
-              <Button variant="outline" className="border-white/[0.1] bg-white/[0.03] hover:bg-white/[0.06]">
-                <Share2 className="mr-2 h-4 w-4"/> Partager
-              </Button>
-            </Link>
-            <Link href="/focus">
-              <Button className="bg-gradient-to-r from-purple-500 to-cyan-500 text-white border-0 hover:opacity-90">
-                <Timer className="mr-2 h-4 w-4"/> Démarrer le focus
-              </Button>
-            </Link>
-          </div>
-        </div>
+        </GlassCard>
       </motion.div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.03 }}>
-          <GlassCard className="p-5 relative overflow-hidden h-full">
-            <div className="absolute -left-6 -bottom-6 w-28 h-28 rounded-full bg-cyan-500/8 blur-3xl pointer-events-none"/>
-            <div className="flex items-start gap-3">
-              <div className="text-2xl flex-shrink-0">📝</div>
-              <div>
-                <div className="text-xs font-semibold text-cyan-400 uppercase tracking-wider mb-2">Rappel important</div>
-                <p className="text-sm leading-relaxed text-white/70">
-                  <span className="text-white font-semibold">Révise tes cours du jour</span> — même 20 minutes sur chaque matière.
-                  La révision régulière installe les informations profondément dans ton cerveau et te fera{" "}
-                  <span className="text-cyan-400 font-semibold">gagner énormément de temps</span> sur le long terme.
-                </p>
-              </div>
+        <motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.05 }}>
+          <DailyQuests/>
+        </motion.div>
+        <motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.08 }}>
+          <GlassCard className="flex h-full flex-col justify-center p-5">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">Niveau {p?.level??1} → {(p?.level??1)+1}</span>
+              <span className="text-sm font-medium">{xp.toLocaleString("fr-FR")} / {xpToNext.toLocaleString("fr-FR")} XP</span>
+            </div>
+            <Progress value={xpProgress} className="h-2.5"/>
+            <p className="mt-3 text-xs text-white/50">
+              Encore <span className="font-semibold text-amber-300">{Math.max(0, xpToNext - xp).toLocaleString("fr-FR")} XP</span> avant le niveau suivant
+              {" "}— soit environ {Math.ceil(Math.max(0, xpToNext - xp) / (25 * multiplier))} sessions de 25 min.
+            </p>
+            <div className="mt-4 rounded-xl border border-cyan-400/15 bg-cyan-400/[0.05] p-3 text-xs leading-relaxed text-white/60">
+              📝 <span className="font-semibold text-white/80">Révise tes cours du jour</span>, même 20 min par matière : c'est ce qui fait gagner le plus de temps avant les examens.
             </div>
           </GlassCard>
         </motion.div>
-        <motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.06 }}>
-          <RotatingQuotes/>
-        </motion.div>
       </div>
-
-      <motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.08 }}>
-        <GlassCard className="p-4">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-muted-foreground">Niveau {p?.level??1} → {(p?.level??1)+1}</span>
-            <span className="text-sm font-medium">{xp.toLocaleString()} / {xpToNext.toLocaleString()} XP</span>
-          </div>
-          <Progress value={xpProgress} className="h-2"/>
-        </GlassCard>
-      </motion.div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {statCards.map((card,i) => (
@@ -632,10 +480,6 @@ export default function DashboardPage() {
         </motion.div>
       </div>
 
-      {/* ── DÉFIS DE LA SEMAINE ── */}
-      <motion.div initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.4 }}>
-        <WeeklyChallengesSection/>
-      </motion.div>
     </div>
   )
 }

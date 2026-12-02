@@ -9,6 +9,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { createClient } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
+import { awardXP, localDay } from "@/lib/xp"
 
 const DAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"]
 const COLORS = [
@@ -204,11 +205,13 @@ export default function HabitsPage() {
       const newCompleted = !existing.completed
       await supabase.from("habit_entries").update({completed:newCompleted}).eq("id",existing.id)
       setEntries(prev => prev.map(e => e.id===existing.id ? {...e,completed:newCompleted} : e))
+      if (newCompleted && dateStr === localDay()) awardXP("habit", habitId)
     } else {
       const { data } = await supabase.from("habit_entries")
         .insert({habit_id:habitId, user_id:user.id, date:dateStr, completed:true})
         .select().single()
       if (data) setEntries(prev => [...prev, data])
+      if (data && dateStr === localDay()) awardXP("habit", habitId)
     }
   }
 

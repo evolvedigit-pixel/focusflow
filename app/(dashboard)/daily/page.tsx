@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client"
 import { Plus, X, Loader2, ChevronLeft, ChevronRight, Trash2, TrendingUp } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
+import { awardXP, localDay } from "@/lib/xp"
 
 type DailyTask = {
   id: string
@@ -35,7 +36,7 @@ function getWeekDates(weekOffset: number) {
   })
 }
 
-function dateStr(d: Date) { return d.toISOString().split("T")[0] }
+function dateStr(d: Date) { return localDay(d) }
 function isToday(d: Date) { return dateStr(d) === dateStr(new Date()) }
 
 export default function DailyTasksPage() {
@@ -83,6 +84,7 @@ export default function DailyTasksPage() {
     } else {
       await supabase.from("daily_task_completions").upsert({ task_id:taskId, user_id:user.id, completed_date:d })
       setCompletions(prev => [...prev, { task_id:taskId, completed_date:d }])
+      if (d === localDay()) awardXP("daily", taskId)
     }
   }
 
