@@ -1,5 +1,6 @@
 import Link from "next/link"
-import { ArrowLeft, Sparkles } from "lucide-react"
+import { LogoMark } from "@/components/logo"
+import { ArrowLeft } from "lucide-react"
 
 export function LegalPage({ title, updated, children }: { title: string; updated: string; children: React.ReactNode }) {
   return (
@@ -9,9 +10,7 @@ export function LegalPage({ title, updated, children }: { title: string; updated
           <ArrowLeft className="h-4 w-4" /> Retour à l&apos;accueil
         </Link>
         <div className="mb-10 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl" style={{ background: "linear-gradient(135deg,#7c3aed,#6366f1)" }}>
-            <Sparkles className="h-5 w-5 text-white" />
-          </div>
+          <LogoMark size={42}/>
           <h1 className="text-3xl font-black text-white sm:text-4xl" style={{ fontFamily: "var(--font-sora),sans-serif" }}>{title}</h1>
         </div>
         <p className="mb-10 text-sm text-white/40">Dernière mise à jour : {updated}</p>

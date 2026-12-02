@@ -196,7 +196,7 @@ export default function LeaderboardPage() {
           <button key={t.id} onClick={() => setTab(t.id as typeof tab)}
             className={cn("flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-all",
               tab===t.id
-                ? "bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-900/40"
+                ? "bg-violet-600 hover:bg-violet-500 text-white shadow-lg shadow-violet-900/40"
                 : "bg-white/[0.03] text-white/40 border border-white/[0.07] hover:text-white hover:bg-white/[0.06]")}>
             <t.icon className="h-3.5 w-3.5"/>{t.label}
           </button>
@@ -233,7 +233,7 @@ export default function LeaderboardPage() {
                     {lg.emoji} {lg.name}
                   </div>
                 )})()}
-                {isMe && <div className="text-[10px] text-violet-400 font-semibold">Vous</div>}
+                {isMe && <div className="text-[10px] text-violet-400 font-semibold">Toi</div>}
 
                 <div className="font-black text-white" style={{ fontFamily:"var(--font-sora),sans-serif", fontSize:18 }}>
                   {tab==="xp" ? `${user.xp.toLocaleString()} XP`
@@ -291,7 +291,7 @@ export default function LeaderboardPage() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <p className="font-medium truncate text-sm text-white/90">{userName(user)}</p>
-                        {isMe && <span className="text-[10px] text-purple-400 font-semibold flex-shrink-0">Vous</span>}
+                        {isMe && <span className="text-[10px] text-purple-400 font-semibold flex-shrink-0">Toi</span>}
                       </div>
                       <div className="flex items-center gap-1.5">
                         {(() => { const lg = getLeague(getTotalXP(user.level, user.xp)); return (

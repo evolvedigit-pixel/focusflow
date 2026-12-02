@@ -1,8 +1,9 @@
 "use client"
 
 import Link from "next/link"
+import { LogoMark } from "@/components/logo"
 import { motion } from "framer-motion"
-import { Sparkles, Home, ArrowLeft } from "lucide-react"
+import { Home, ArrowLeft } from "lucide-react"
 
 export default function NotFound() {
   return (
@@ -25,10 +26,7 @@ export default function NotFound() {
         <motion.div initial={{ opacity:0, y:-16 }} animate={{ opacity:1, y:0 }}
           className="flex items-center justify-center gap-2.5 mb-12">
           <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl transition-all group-hover:scale-105"
-              style={{ background:"linear-gradient(135deg,#7c3aed,#6366f1)", boxShadow:"0 0 20px rgba(124,58,237,0.4)" }}>
-              <Sparkles className="h-4 w-4 text-white"/>
-            </div>
+            <LogoMark size={36}/>
             <span className="text-lg font-black text-white" style={{ fontFamily:"var(--font-sora),sans-serif" }}>FocusFlow</span>
           </Link>
         </motion.div>

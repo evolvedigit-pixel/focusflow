@@ -66,7 +66,7 @@ export default function FocusPage() {
   const [todayStats, setTodayStats]       = useState({ sessions:0, xp:0, minutes:0 })
   const [lastXp, setLastXp]               = useState<number | null>(null)
   const [subjects, setSubjects]           = useState<string[]>([])
-  const [bgTheme, setBgTheme]             = useState(BG_THEMES[0])
+  const [bgTheme, setBgTheme]             = useState(BG_THEMES.find(t => t.id === "night") ?? BG_THEMES[0])
   const [showColorPicker, setShowColorPicker] = useState(false)
   const [showModeChoice, setShowModeChoice]   = useState(false)
   const [justFinished, setJustFinished]       = useState<null | "focus" | "break">(null)
@@ -96,7 +96,7 @@ export default function FocusPage() {
     if (!prefs.current.notifEnabled) return
     playCompletionSound()
     if ("Notification" in window && Notification.permission === "granted") {
-      try { new Notification(title, { body, icon:"/icon.svg" }) } catch {}
+      try { new Notification(title, { body, icon:"/apple-icon" }) } catch {}
     }
   }
 
@@ -355,7 +355,7 @@ export default function FocusPage() {
         className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold sm:text-3xl">Session Focus</h1>
-          <p className="text-muted-foreground">Restez concentré et gagnez des XP</p>
+          <p className="text-muted-foreground">Reste concentré, gagne de l'XP</p>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="icon" onClick={() => setNotifEnabled(!notifEnabled)}
@@ -520,7 +520,7 @@ export default function FocusPage() {
                 <motion.button onClick={handlePlayClick}
                   whileHover={{ scale:1.05 }} whileTap={{ scale:0.95 }}
                   className={cn("h-16 w-16 rounded-full text-white border-0 shadow-lg transition-all flex items-center justify-center",
-                    isRunning ? "bg-gradient-to-r from-orange-500 to-red-500" : "bg-gradient-to-r from-purple-500 to-cyan-500")}>
+                    isRunning ? "bg-gradient-to-r from-orange-500 to-red-500" : "bg-violet-600")}>
                   {isRunning ? <Pause className="h-6 w-6"/> : <Play className="h-6 w-6 ml-1"/>}
                 </motion.button>
 
