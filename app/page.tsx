@@ -47,7 +47,7 @@ const highlights = [
     title: "Un timer qui te tient",
     text: "Pomodoro, travail profond ou durée libre, en plein écran avec des sons d'ambiance. Les pauses s'enchaînent toutes seules et le timer reste exact même si tu changes d'onglet.",
     points: ["Choix de la matière avant chaque session", "Pauses automatiques", "Mode plein écran immersif"],
-    img: "/landing/focus.jpg", alt: "Le timer de Kanzen en plein écran pendant une session de maths",
+    img: "/landing/focus.jpg", alt: "Le timer Alchimie de Kanzen pendant une session Pomodoro de maths, devant le mont Fuji",
   },
   {
     icon: Layers, tag: "Mémoriser", color: "var(--brand)",
@@ -59,9 +59,9 @@ const highlights = [
   {
     icon: Zap, tag: "Motivation", color: "var(--gold)",
     title: "De l'XP pour chaque effort",
-    text: "Sessions, tâches, habitudes, journal : tout rapporte de l'XP. Trois quêtes par jour te donnent un objectif clair, et ta série de jours multiplie tes gains jusqu'à ×1,5.",
+    text: "Sessions, fiches, tâches, habitudes, journal : tout rapporte de l'XP. Trois quêtes par jour te donnent un objectif clair, et ta série de jours multiplie tes gains jusqu'à ×1,5.",
     points: ["Quêtes du jour", "Niveaux et classement", "Bonus de série"],
-    img: "/landing/dashboard.jpg", alt: "Le tableau de bord avec le bouton Lancer une session et les quêtes du jour",
+    img: "/landing/dashboard.jpg", alt: "La page Aujourd'hui avec le plan du jour et les quêtes",
   },
   {
     icon: BarChart3, tag: "Progression", color: "var(--brand)",
@@ -103,21 +103,27 @@ function LiveTimer() {
     const id = setInterval(() => setLeft(l => (l <= 1 ? TOTAL : l - 1)), 1000)
     return () => clearInterval(id)
   }, [TOTAL])
-  const R = 26, CIRC = 2 * Math.PI * R
+  // Même style que le timer « Alchimie » : arc pointillé, soleil qui avance, chiffres creusés
+  const progress = 1 - left / TOTAL
+  const angle = Math.PI * (1 - progress)
+  const sx = 60 + 50 * Math.cos(angle), sy = 58 - 50 * Math.sin(angle)
+  const time = `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`
   return (
-    <div className="flex items-center gap-3">
-      <svg width="64" height="64" viewBox="0 0 64 64" className="-rotate-90">
-        <circle cx="32" cy="32" r={R} fill="none" style={{ stroke: "color-mix(in srgb, var(--color-white) 12%, transparent)" }} strokeWidth="6" />
-        <circle cx="32" cy="32" r={R} fill="none" stroke="#a78bfa" strokeWidth="6" strokeLinecap="round"
-          strokeDasharray={CIRC} strokeDashoffset={CIRC * (left / TOTAL)} style={{ transition: "stroke-dashoffset 1s linear" }} />
+    <div className="relative w-[150px]">
+      <svg width="150" height="70" viewBox="0 0 120 64" className="absolute inset-x-0 top-0" aria-hidden>
+        <path d="M10 58 A50 50 0 0 1 110 58" fill="none" strokeDasharray="1.5 4" strokeLinecap="round"
+          style={{ stroke: "color-mix(in srgb, var(--color-white) 35%, transparent)" }} strokeWidth="1.5" />
+        <circle cx={sx} cy={sy} r="9" fill="var(--gold)" opacity="0.25" />
+        <circle cx={sx} cy={sy} r="4.5" fill="var(--gold)" />
       </svg>
-      <div>
-        <div className="text-2xl font-black tabular-nums text-white" style={{ fontFamily: "var(--font-display)" }}>
-          {String(Math.floor(left / 60)).padStart(2, "0")}:{String(left % 60).padStart(2, "0")}
+      <div className="relative pt-7 text-center">
+        <div className="text-4xl font-bold tabular-nums leading-none"
+          style={{ fontFamily: "var(--font-display)", color: "transparent", WebkitTextStroke: "1px color-mix(in srgb, var(--color-white) 75%, transparent)",
+            backgroundImage: "linear-gradient(180deg, color-mix(in srgb, var(--color-white) 55%, transparent), color-mix(in srgb, var(--brand) 35%, transparent))",
+            WebkitBackgroundClip: "text", backgroundClip: "text" }}>
+          {time}
         </div>
-        <div className="flex items-center gap-1.5 text-xs text-green-400">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-green-400" /> Maths · en cours
-        </div>
+        <div className="mt-1.5 text-xs text-white/70">Pomodoro · <span className="font-semibold text-brand">Maths</span></div>
       </div>
     </div>
   )
@@ -213,7 +219,7 @@ export default function LandingPage() {
 
           <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.7 }}
             className="relative mx-auto mt-16 max-w-5xl">
-            <BrowserFrame src="/landing/dashboard.jpg" alt="Le tableau de bord de Kanzen" priority />
+            <BrowserFrame src="/landing/dashboard.jpg" alt="La page Aujourd'hui de Kanzen : plan du jour, quêtes et semaine" priority />
             <div className="absolute -bottom-6 -left-2 rounded-2xl border border-white/[0.1] bg-surface/95 p-4 shadow-2xl backdrop-blur-xl sm:-left-8">
               <LiveTimer />
             </div>
