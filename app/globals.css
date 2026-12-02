@@ -292,3 +292,15 @@ h1, h2, h3, .font-display { font-family: var(--font-display); }
 
 /* Images propres à une ambiance */
 html[data-theme="day"] .kz-night, html[data-theme="night"] .kz-day { display: none; }
+
+/* Le temps du timer Focus : translucide, comme gravé dans le ciel */
+.kz-glass-time {
+  color: transparent;
+  -webkit-text-stroke: 2px color-mix(in srgb, var(--color-white) 70%, transparent);
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--color-white) 55%, transparent),
+    color-mix(in srgb, var(--color-white) 12%, transparent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 28px color-mix(in srgb, var(--brand) 28%, transparent));
+}
