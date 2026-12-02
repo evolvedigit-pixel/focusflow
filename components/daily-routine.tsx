@@ -132,7 +132,7 @@ export function DailyRoutine() {
 
       {/* ── TABLEAU PRINCIPAL ── */}
       <div className="rounded-xl overflow-hidden"
-        style={{ border:"1px solid color-mix(in srgb, var(--color-white) 7%, transparent)", background:"color-mix(in srgb, var(--color-white) 1.5%, transparent)" }}>
+        style={{ border:"1px solid color-mix(in srgb, var(--color-white) 7%, transparent)", background:"var(--panel)", backdropFilter:"blur(16px)" }}>
 
         {/* Barre navigation */}
         <div className="flex items-center justify-between px-4 py-2.5 border-b"
@@ -389,7 +389,7 @@ function Stats30Days({ tasks }: { tasks: DailyTask[] }) {
 
   return (
     <div className="rounded-xl overflow-hidden"
-      style={{ border:"1px solid color-mix(in srgb, var(--color-white) 7%, transparent)", background:"color-mix(in srgb, var(--color-white) 1.5%, transparent)" }}>
+      style={{ border:"1px solid color-mix(in srgb, var(--color-white) 7%, transparent)", background:"var(--panel)", backdropFilter:"blur(16px)" }}>
 
       {/* En-tête */}
       <div className="flex items-center justify-between px-4 py-3 border-b"

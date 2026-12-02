@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { SkyBackdrop } from "@/components/sky-backdrop"
 import { LogoMark } from "@/components/logo"
 import { createClient } from "@/lib/supabase/client"
 import { useRouter } from "next/navigation"
@@ -43,8 +44,8 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center overflow-hidden px-4"
-      style={{ background:"var(--background)" }}>
+    <div className="relative isolate min-h-screen flex items-center justify-center overflow-hidden px-4">
+      <SkyBackdrop soft />
 
       {/* Halos fond */}
       <div className="pointer-events-none fixed inset-0">

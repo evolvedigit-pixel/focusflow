@@ -241,7 +241,7 @@ export default function PlannerPage() {
 
       {/* Grille */}
       <motion.div initial={{ opacity:0, y:16 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.1 }}
-        className="rounded-2xl border border-white/[0.07] bg-white/[0.02] backdrop-blur-md overflow-hidden">
+        className="rounded-2xl border border-line bg-panel backdrop-blur-xl overflow-hidden">
         <div className="grid border-b border-white/[0.06]" style={{ gridTemplateColumns:"52px repeat(7,1fr)" }}>
           <div className="border-r border-white/[0.06]"/>
           {DAYS_SHORT.map((day,i) => {
@@ -304,7 +304,7 @@ export default function PlannerPage() {
 
       {/* Liste tâches */}
       <motion.div initial={{ opacity:0, y:16 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.18 }}
-        className="rounded-2xl border border-white/[0.07] bg-white/[0.02] backdrop-blur-md overflow-hidden">
+        className="rounded-2xl border border-line bg-panel backdrop-blur-xl overflow-hidden">
         <div className="px-5 py-4 border-b border-white/[0.06] flex items-center justify-between flex-wrap gap-3">
           <div>
             <h2 className="font-semibold text-white text-sm">Liste de tâches</h2>

@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { SkyBackdrop } from "@/components/sky-backdrop"
 import { useRouter } from "next/navigation"
 import { AnimatePresence, motion } from "framer-motion"
 import { ArrowLeft, ArrowRight, Play, X } from "lucide-react"
@@ -115,7 +116,8 @@ export default function Bienvenue() {
   const current = steps[step]
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center px-4 py-10" style={{ background: "radial-gradient(ellipse at top, color-mix(in srgb, var(--brand) 18%, transparent), #09090b 60%)" }}>
+    <div className="relative isolate flex min-h-screen flex-col items-center justify-center px-4 py-10">
+      <SkyBackdrop soft />
       <div className="w-full max-w-xl">
         <div className="mb-8 flex items-center justify-between">
           <Logo size={34} />
@@ -128,7 +130,7 @@ export default function Bienvenue() {
         </div>
         <AnimatePresence mode="wait">
           <motion.div key={step} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.25 }}
-            className="rounded-3xl border border-white/[0.08] bg-white/[0.03] p-6 backdrop-blur-xl sm:p-8">
+            className="rounded-3xl border border-line bg-panel p-6 backdrop-blur-xl sm:p-8">
             <p className="text-xs font-semibold uppercase tracking-wider text-violet-300">Étape {step + 1} sur 3</p>
             <h1 className="mt-2 text-2xl font-black text-white sm:text-3xl" style={{ fontFamily: "var(--font-display)" }}>{current.title}</h1>
             <p className="mb-6 mt-2 text-sm text-white/60">{current.sub}</p>

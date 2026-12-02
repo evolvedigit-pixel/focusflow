@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
+import { createPortal } from "react-dom"
 import { AnimatePresence, motion } from "framer-motion"
 import { CalendarClock, Plus, Sparkles, Trash2, X, Loader2 } from "lucide-react"
 import { GlassCard } from "@/components/ui/glass-card"
@@ -102,8 +103,8 @@ export function ExamPlanner({ weekStart, tasks, onCreated }: {
         })}
       </div>
 
-      {/* Aperçu du planning proposé */}
-      <AnimatePresence>
+      {/* Aperçu du planning proposé, rendu au niveau de la page pour ne pas être rogné par la carte */}
+      {typeof document !== "undefined" && createPortal(<AnimatePresence>
         {preview && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" onClick={() => setPreview(null)}>
@@ -134,7 +135,7 @@ export function ExamPlanner({ weekStart, tasks, onCreated }: {
             </motion.div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>, document.body)}
     </GlassCard>
   )
 }

@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { SkyBackdrop } from "@/components/sky-backdrop"
 import { LogoMark } from "@/components/logo"
 import { createClient } from "@/lib/supabase/client"
 import { useRouter } from "next/navigation"
@@ -49,10 +50,8 @@ export default function SignupPage() {
 
   if (success) {
     return (
-      <div className="relative min-h-screen flex items-center justify-center px-4">
-        <div className="pointer-events-none fixed inset-0">
-          <div className="absolute top-0 left-1/4 h-[500px] w-[500px] rounded-full bg-purple-500/20 blur-[120px]" />
-        </div>
+      <div className="relative isolate min-h-screen flex items-center justify-center px-4">
+        <SkyBackdrop soft />
         <GlassCard className="p-10 max-w-md w-full text-center" glow="cyan">
           <div className="flex justify-center"><LogoMark size={64}/></div>
           <h2 className="mb-2 mt-4 text-2xl font-bold">Vérifie ta boîte mail 📬</h2>
@@ -70,11 +69,8 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center overflow-hidden px-4">
-      <div className="pointer-events-none fixed inset-0">
-        <div className="absolute top-0 left-1/4 h-[500px] w-[500px] rounded-full bg-purple-500/20 blur-[120px]" />
-        <div className="absolute bottom-0 right-1/4 h-[400px] w-[400px] rounded-full bg-cyan-500/20 blur-[120px]" />
-      </div>
+    <div className="relative isolate min-h-screen flex items-center justify-center overflow-hidden px-4">
+      <SkyBackdrop soft />
 
       <motion.div
         initial={{ opacity: 0, y: 24 }}
