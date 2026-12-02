@@ -103,7 +103,7 @@ export default function LeaderboardPage() {
           <motion.div key={i} initial={{ opacity:0, scale:0.9 }} animate={{ opacity:1, scale:1 }} transition={{ delay:0.08+i*0.04 }}>
             <GlassCard className="p-4 text-center">
               <div className="text-xl mb-1">{s.emoji}</div>
-              <div className="font-black text-lg" style={{ color:s.color, fontFamily:"'Sora',sans-serif" }}>{s.value}</div>
+              <div className="font-black text-lg" style={{ color:s.color, fontFamily:"var(--font-sora),sans-serif" }}>{s.value}</div>
               <div className="text-[10px] text-white/30 mt-0.5">{s.label}</div>
             </GlassCard>
           </motion.div>
@@ -235,7 +235,7 @@ export default function LeaderboardPage() {
                 )})()}
                 {isMe && <div className="text-[10px] text-violet-400 font-semibold">Vous</div>}
 
-                <div className="font-black text-white" style={{ fontFamily:"'Sora',sans-serif", fontSize:18 }}>
+                <div className="font-black text-white" style={{ fontFamily:"var(--font-sora),sans-serif", fontSize:18 }}>
                   {tab==="xp" ? `${user.xp.toLocaleString()} XP`
                    : tab==="heures" ? `${Math.round(user.total_focus_hours)}h`
                    : `${user.streak}j`}

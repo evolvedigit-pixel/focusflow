@@ -66,11 +66,11 @@ export default function LoginPage() {
               style={{ background:"linear-gradient(135deg,#7c3aed,#6366f1)", boxShadow:"0 0 24px rgba(124,58,237,0.45)" }}>
               <Sparkles className="h-5 w-5 text-white"/>
             </div>
-            <span className="text-2xl font-black text-white" style={{ fontFamily:"'Sora',sans-serif", letterSpacing:"-0.4px" }}>
+            <span className="text-2xl font-black text-white" style={{ fontFamily:"var(--font-sora),sans-serif", letterSpacing:"-0.4px" }}>
               FocusFlow
             </span>
           </Link>
-          <h1 className="text-3xl font-black text-white mb-2" style={{ fontFamily:"'Sora',sans-serif", letterSpacing:"-0.5px" }}>
+          <h1 className="text-3xl font-black text-white mb-2" style={{ fontFamily:"var(--font-sora),sans-serif", letterSpacing:"-0.5px" }}>
             Bon retour 👋
           </h1>
           <p className="text-white/40 text-sm">Connecte-toi pour continuer ta progression</p>

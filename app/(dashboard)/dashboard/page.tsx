@@ -264,7 +264,7 @@ function ChainesDiscipline() {
               </defs>
             </svg>
             <div className="relative z-10 text-center">
-              <div className="font-black text-white" style={{ fontFamily:"'Sora',sans-serif", fontSize:20, lineHeight:1 }}>{streak}</div>
+              <div className="font-black text-white" style={{ fontFamily:"var(--font-sora),sans-serif", fontSize:20, lineHeight:1 }}>{streak}</div>
               <div className="text-[8px]" style={{ color:"rgba(255,255,255,0.4)", lineHeight:1.2 }}>jours</div>
             </div>
           </div>

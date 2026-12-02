@@ -198,7 +198,7 @@ export default function FocusPage() {
               className="absolute inset-0 flex flex-col items-center justify-center z-20"
               style={{ background:"rgba(0,0,0,0.5)", backdropFilter:"blur(4px)" }}>
               <motion.div animate={{ scale:[1,1.15,1] }} transition={{ duration:0.6, repeat:2 }} className="text-8xl mb-4">🎉</motion.div>
-              <div className="text-4xl font-black text-white mb-2" style={{ fontFamily:"'Sora',sans-serif" }}>Session terminée !</div>
+              <div className="text-4xl font-black text-white mb-2" style={{ fontFamily:"var(--font-sora),sans-serif" }}>Session terminée !</div>
               <div className="text-white/60 text-lg">+{activeDuration} XP gagnés</div>
             </motion.div>
           )}
@@ -215,7 +215,7 @@ export default function FocusPage() {
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               <motion.div key={timeLeft} initial={{ scale:1.02 }} animate={{ scale:1 }}
                 className="font-black text-white tracking-tight select-none"
-                style={{ fontSize:88, fontFamily:"'Sora',sans-serif", lineHeight:1, textShadow:"0 0 60px rgba(255,255,255,0.3)" }}>
+                style={{ fontSize:88, fontFamily:"var(--font-sora),sans-serif", lineHeight:1, textShadow:"0 0 60px rgba(255,255,255,0.3)" }}>
                 {fmt(timeLeft)}
               </motion.div>
               <div className="mt-3 text-sm font-medium uppercase tracking-widest" style={{ color:"rgba(255,255,255,0.4)" }}>
@@ -383,7 +383,7 @@ export default function FocusPage() {
                   className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center z-20"
                   style={{ background:"rgba(0,0,0,0.75)", backdropFilter:"blur(4px)" }}>
                   <motion.div animate={{ scale:[1,1.2,1] }} transition={{ duration:0.5, repeat:2 }} className="text-5xl mb-3">🎉</motion.div>
-                  <div className="text-xl font-black text-white mb-1" style={{ fontFamily:"'Sora',sans-serif" }}>Session terminée !</div>
+                  <div className="text-xl font-black text-white mb-1" style={{ fontFamily:"var(--font-sora),sans-serif" }}>Session terminée !</div>
                   <div className="text-sm text-yellow-400 font-semibold">+{activeDuration} XP gagnés</div>
                 </motion.div>
               )}

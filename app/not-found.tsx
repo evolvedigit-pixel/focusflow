@@ -29,7 +29,7 @@ export default function NotFound() {
               style={{ background:"linear-gradient(135deg,#7c3aed,#6366f1)", boxShadow:"0 0 20px rgba(124,58,237,0.4)" }}>
               <Sparkles className="h-4 w-4 text-white"/>
             </div>
-            <span className="text-lg font-black text-white" style={{ fontFamily:"'Sora',sans-serif" }}>FocusFlow</span>
+            <span className="text-lg font-black text-white" style={{ fontFamily:"var(--font-sora),sans-serif" }}>FocusFlow</span>
           </Link>
         </motion.div>
 
@@ -38,7 +38,7 @@ export default function NotFound() {
           transition={{ type:"spring", stiffness:300, damping:24 }}
           className="relative mb-6">
           <div className="font-black text-center select-none"
-            style={{ fontSize:"clamp(100px,20vw,180px)", lineHeight:1, fontFamily:"'Sora',sans-serif",
+            style={{ fontSize:"clamp(100px,20vw,180px)", lineHeight:1, fontFamily:"var(--font-sora),sans-serif",
               background:"linear-gradient(135deg,rgba(139,92,246,0.3),rgba(99,102,241,0.1))",
               WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent",
               filter:"drop-shadow(0 0 40px rgba(139,92,246,0.2))" }}>
@@ -56,7 +56,7 @@ export default function NotFound() {
 
         {/* Texte */}
         <motion.div initial={{ opacity:0, y:16 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.15 }}>
-          <h1 className="text-2xl font-black text-white mb-3" style={{ fontFamily:"'Sora',sans-serif", letterSpacing:"-0.3px" }}>
+          <h1 className="text-2xl font-black text-white mb-3" style={{ fontFamily:"var(--font-sora),sans-serif", letterSpacing:"-0.3px" }}>
             Page introuvable
           </h1>
           <p className="text-white/40 text-sm leading-relaxed mb-8 max-w-sm mx-auto">
