@@ -140,7 +140,7 @@ export default function SettingsPage() {
       {/* En-tête */}
       <motion.div initial={{ opacity:0, y:-10 }} animate={{ opacity:1, y:0 }}>
         <h1 className="text-2xl font-bold sm:text-3xl">Paramètres</h1>
-        <p className="text-muted-foreground mt-1">Gérez votre compte et votre sécurité</p>
+        <p className="text-muted-foreground mt-1">Ton compte et ta sécurité</p>
       </motion.div>
 
       {/* ── CHANGER L'EMAIL ── */}
@@ -265,7 +265,7 @@ export default function SettingsPage() {
                 <div>
                   <p className="text-sm font-medium text-white/80">Supprimer mon compte</p>
                   <p className="text-xs text-white/40 mt-0.5">
-                    Cette action est irréversible. Toutes vos données seront supprimées.
+                    Cette action est irréversible. Toutes tes données seront supprimées.
                   </p>
                 </div>
                 <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
@@ -281,7 +281,7 @@ export default function SettingsPage() {
                   style={{ background:"rgba(239,68,68,0.08)", border:"1px solid rgba(239,68,68,0.2)" }}>
                   <p className="text-sm font-semibold text-red-400 mb-1">⚠️ Action irréversible</p>
                   <p className="text-xs text-white/50">
-                    Toutes vos tâches, habitudes, sessions focus, notes de journal et votre progression seront définitivement supprimées.
+                    Toutes tes tâches, habitudes, sessions de focus, notes de journal et ta progression seront définitivement supprimées.
                   </p>
                 </div>
                 <div className="space-y-1.5">

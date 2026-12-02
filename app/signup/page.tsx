@@ -1,11 +1,12 @@
 "use client"
 
 import { useState } from "react"
+import { LogoMark } from "@/components/logo"
 import { createClient } from "@/lib/supabase/client"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { motion } from "framer-motion"
-import { Sparkles, Mail, Lock, User, Eye, EyeOff, Loader2 } from "lucide-react"
+import { Mail, Lock, User, Eye, EyeOff, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { GlassCard } from "@/components/ui/glass-card"
@@ -36,7 +37,9 @@ export default function SignupPage() {
     })
 
     if (error) {
-      setError(error.message)
+      setError(error.message.includes("registered") ? "Un compte existe déjà avec cet e-mail."
+        : error.message.includes("Password") ? "Le mot de passe doit faire au moins 8 caractères."
+        : "Inscription impossible. Vérifie tes informations et réessaie.")
       setLoading(false)
     } else {
       setSuccess(true)
@@ -51,16 +54,14 @@ export default function SignupPage() {
           <div className="absolute top-0 left-1/4 h-[500px] w-[500px] rounded-full bg-purple-500/20 blur-[120px]" />
         </div>
         <GlassCard className="p-10 max-w-md w-full text-center" glow="cyan">
-          <div className="mb-4 flex h-16 w-16 mx-auto items-center justify-center rounded-2xl bg-gradient-to-br from-purple-500 to-cyan-500 shadow-[0_0_20px_rgba(147,51,234,0.4)]">
-            <Sparkles className="h-8 w-8 text-white" />
-          </div>
-          <h2 className="text-2xl font-bold mb-2">Check your email!</h2>
+          <div className="flex justify-center"><LogoMark size={64}/></div>
+          <h2 className="mb-2 mt-4 text-2xl font-bold">Vérifie ta boîte mail 📬</h2>
           <p className="text-muted-foreground mb-6">
-            We sent a confirmation link to <span className="text-white font-medium">{email}</span>. Click it to activate your account and start focusing.
+            On t'a envoyé un lien de confirmation à <span className="text-white font-medium">{email}</span>. Clique dessus pour activer ton compte et lancer ta première session.
           </p>
           <Link href="/login">
             <Button variant="outline" className="border-white/[0.1] bg-white/[0.03] hover:bg-white/[0.06]">
-              Back to login
+              Retour à la connexion
             </Button>
           </Link>
         </GlassCard>
@@ -83,13 +84,11 @@ export default function SignupPage() {
       >
         <div className="mb-8 text-center">
           <Link href="/" className="inline-flex items-center gap-2 mb-6">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 to-cyan-500 shadow-[0_0_20px_rgba(147,51,234,0.4)]">
-              <Sparkles className="h-5 w-5 text-white" />
-            </div>
+            <LogoMark size={42}/>
             <span className="text-2xl font-bold">FocusFlow</span>
           </Link>
-          <h1 className="text-3xl font-bold mb-2">Create account</h1>
-          <p className="text-muted-foreground">Start your focus journey today — it&apos;s free</p>
+          <h1 className="text-3xl font-bold mb-2">Crée ton compte</h1>
+          <p className="text-muted-foreground">Gratuit, sans carte bancaire. Prêt en 30 secondes.</p>
         </div>
 
         <GlassCard className="p-8" glow="purple">
@@ -101,12 +100,12 @@ export default function SignupPage() {
             )}
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-muted-foreground">Name</label>
+              <label className="text-sm font-medium text-muted-foreground">Prénom</label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   type="text"
-                  placeholder="Your name"
+                  placeholder="Ton prénom"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="pl-10 bg-white/[0.03] border-white/[0.1] focus:border-purple-500/50"
@@ -121,7 +120,7 @@ export default function SignupPage() {
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   type="email"
-                  placeholder="you@example.com"
+                  placeholder="toi@exemple.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="pl-10 bg-white/[0.03] border-white/[0.1] focus:border-purple-500/50"
@@ -131,12 +130,12 @@ export default function SignupPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-muted-foreground">Password</label>
+              <label className="text-sm font-medium text-muted-foreground">Mot de passe</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   type={showPassword ? "text" : "password"}
-                  placeholder="Min. 8 characters"
+                  placeholder="8 caractères minimum"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="pl-10 pr-10 bg-white/[0.03] border-white/[0.1] focus:border-purple-500/50"
@@ -156,16 +155,16 @@ export default function SignupPage() {
             <Button
               type="submit"
               disabled={loading}
-              className="w-full h-11 bg-gradient-to-r from-purple-500 to-cyan-500 text-white border-0 hover:opacity-90 shadow-[0_0_20px_rgba(147,51,234,0.3)]"
+              className="w-full h-11 bg-violet-600 text-white border-0 hover:bg-violet-500 shadow-[0_0_20px_rgba(147,51,234,0.3)]"
             >
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Create Account"}
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Créer mon compte"}
             </Button>
           </form>
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
-            Already have an account?{" "}
+            Déjà un compte ?{" "}
             <Link href="/login" className="text-purple-400 hover:text-purple-300 font-medium transition-colors">
-              Sign in
+              Se connecter
             </Link>
           </p>
         </GlassCard>

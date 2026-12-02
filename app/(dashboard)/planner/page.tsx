@@ -187,7 +187,7 @@ export default function PlannerPage() {
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl bg-gradient-to-r from-white to-white/60 bg-clip-text text-transparent">
             Planificateur
           </h1>
-          <p className="text-sm text-white/40 mt-0.5">Votre semaine, parfaitement organisée</p>
+          <p className="text-sm text-white/40 mt-0.5">Ta semaine, créneau par créneau</p>
         </div>
 
         {/* Note planification */}
@@ -206,7 +206,7 @@ export default function PlannerPage() {
         <div className="flex gap-2">
           <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
             onClick={() => setShowAddTask(true)}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 shadow-lg shadow-violet-900/40 transition-all">
+            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white bg-violet-600 hover:bg-violet-500 shadow-lg shadow-violet-900/40 transition-all">
             <Calendar className="h-4 w-4"/> Ajouter un événement
           </motion.button>
           <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
@@ -613,7 +613,7 @@ function TaskForm({ values, onChange, onSubmit, onCancel, label }: {
 
       <div className="flex gap-3 pt-2">
         <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }} onClick={onSubmit}
-          className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 shadow-lg shadow-violet-900/40 transition-all">
+          className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-violet-600 hover:bg-violet-500 shadow-lg shadow-violet-900/40 transition-all">
           {label}{values.repeat && values.repeatDays.length > 0 ? ` (${activeDays.length} jours)` : ""}
         </motion.button>
         <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }} onClick={onCancel}

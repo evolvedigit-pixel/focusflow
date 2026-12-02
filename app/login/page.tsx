@@ -1,11 +1,12 @@
 "use client"
 
 import { useState } from "react"
+import { LogoMark } from "@/components/logo"
 import { createClient } from "@/lib/supabase/client"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { motion } from "framer-motion"
-import { Sparkles, Mail, Lock, Eye, EyeOff, Loader2, ArrowRight } from "lucide-react"
+import { Mail, Lock, Eye, EyeOff, Loader2, ArrowRight } from "lucide-react"
 import { Input } from "@/components/ui/input"
 
 export default function LoginPage() {
@@ -62,10 +63,7 @@ export default function LoginPage() {
         {/* Logo + titre */}
         <div className="mb-8 text-center">
           <Link href="/" className="inline-flex items-center gap-2.5 mb-7 group">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl transition-all group-hover:scale-105"
-              style={{ background:"linear-gradient(135deg,#7c3aed,#6366f1)", boxShadow:"0 0 24px rgba(124,58,237,0.45)" }}>
-              <Sparkles className="h-5 w-5 text-white"/>
-            </div>
+            <LogoMark size={42}/>
             <span className="text-2xl font-black text-white" style={{ fontFamily:"var(--font-sora),sans-serif", letterSpacing:"-0.4px" }}>
               FocusFlow
             </span>

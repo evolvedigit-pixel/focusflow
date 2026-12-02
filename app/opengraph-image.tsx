@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og"
 
-export const alt = "FocusFlow — Maîtrise ta concentration. Construis ta discipline."
+export const alt = "FocusFlow — Révise mieux, pas plus."
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 
@@ -21,31 +21,18 @@ export default function OpengraphImage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 20, marginBottom: 48 }}>
-          <div
-            style={{
-              width: 72,
-              height: 72,
-              borderRadius: 20,
-              background: "linear-gradient(135deg,#7c3aed,#6366f1)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 40,
-              fontWeight: 900,
-            }}
-          >
-            F
-          </div>
+          <svg width="72" height="72" viewBox="0 0 64 64">
+            <rect width="64" height="64" rx="16" fill="#6d28d9" />
+            <circle cx="32" cy="32" r="17" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="6" />
+            <circle cx="32" cy="32" r="17" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeDasharray="80 107" transform="rotate(-90 32 32)" />
+            <circle cx="32" cy="32" r="4.5" fill="#22d3ee" />
+          </svg>
           <div style={{ fontSize: 44, fontWeight: 800 }}>FocusFlow</div>
         </div>
-        <div style={{ display: "flex", fontSize: 76, fontWeight: 900, lineHeight: 1.1, letterSpacing: -2 }}>
-          Maîtrise ta&nbsp;<span style={{ color: "#a78bfa" }}>concentration.</span>
-        </div>
-        <div style={{ display: "flex", fontSize: 76, fontWeight: 900, lineHeight: 1.1, letterSpacing: -2 }}>
-          Construis ta&nbsp;<span style={{ color: "#fb923c" }}>discipline.</span>
-        </div>
+        <div style={{ display: "flex", fontSize: 96, fontWeight: 900, lineHeight: 1.05, letterSpacing: -3 }}>Révise mieux,</div>
+        <div style={{ display: "flex", fontSize: 96, fontWeight: 900, lineHeight: 1.05, letterSpacing: -3, color: "#c4b5fd" }}>pas plus.</div>
         <div style={{ marginTop: 40, fontSize: 30, color: "rgba(255,255,255,0.6)" }}>
-          Pomodoro · XP et niveaux · Séries de jours · 100 % gratuit
+          L'app de révision gamifiée pour étudiants · Gratuite
         </div>
       </div>
     ),

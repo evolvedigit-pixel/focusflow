@@ -293,7 +293,7 @@ export default function HabitsPage() {
           )}
           <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
             onClick={() => setShowAdd(true)}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 shadow-lg shadow-violet-900/40 transition-all">
+            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white bg-violet-600 hover:bg-violet-500 shadow-lg shadow-violet-900/40 transition-all">
             <Plus className="h-4 w-4"/> Nouvelle habitude
           </motion.button>
         </div>
@@ -404,7 +404,7 @@ export default function HabitsPage() {
           </div>
           <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
             onClick={() => setShowAdd(true)}
-            className="mt-6 flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white mx-auto bg-gradient-to-r from-violet-600 to-indigo-600 shadow-lg shadow-violet-900/40">
+            className="mt-6 flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white mx-auto bg-violet-600 hover:bg-violet-500 shadow-lg shadow-violet-900/40">
             <Plus className="h-4 w-4"/> Créer une habitude personnalisée
           </motion.button>
         </motion.div>
@@ -570,7 +570,7 @@ export default function HabitsPage() {
                 <div className="flex gap-3 pt-2">
                   <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}
                     onClick={() => addHabit()} disabled={saving || !newHabitName.trim()}
-                    className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 shadow-lg transition-all disabled:opacity-50">
+                    className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-violet-600 hover:bg-violet-500 shadow-lg transition-all disabled:opacity-50">
                     {saving ? "Ajout..." : "Créer l'habitude"}
                   </motion.button>
                   <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}

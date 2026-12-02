@@ -137,7 +137,7 @@ export default function JournalPage() {
         </div>
         <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
           onClick={() => setShowNew(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 shadow-lg shadow-violet-900/40 transition-all">
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white bg-violet-600 hover:bg-violet-500 shadow-lg shadow-violet-900/40 transition-all">
           <Plus className="h-4 w-4"/> Nouvelle note
         </motion.button>
       </motion.div>
@@ -197,7 +197,7 @@ export default function JournalPage() {
           <div className="flex justify-center mt-6">
             <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
               onClick={() => setShowNew(true)}
-              className="flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-violet-600 to-indigo-600 shadow-lg shadow-violet-900/40">
+              className="flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white bg-violet-600 hover:bg-violet-500 shadow-lg shadow-violet-900/40">
               <Plus className="h-4 w-4"/> Note libre
             </motion.button>
           </div>
@@ -355,7 +355,7 @@ export default function JournalPage() {
               <div className="p-6 space-y-4">
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-white/40 uppercase tracking-wider">Titre (optionnel)</label>
-                  <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="Titre de votre note..."
+                  <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="Titre de ta note…"
                     className="bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl" autoFocus/>
                 </div>
                 <div className="space-y-1.5">
@@ -394,7 +394,7 @@ export default function JournalPage() {
                 <div className="flex gap-3 pt-2">
                   <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}
                     onClick={handleSave} disabled={saving||!content.trim()}
-                    className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 shadow-lg transition-all disabled:opacity-50">
+                    className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-violet-600 hover:bg-violet-500 shadow-lg transition-all disabled:opacity-50">
                     {saving ? "Enregistrement..." : "📌 Épingler la note"}
                   </motion.button>
                   <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}

@@ -403,7 +403,7 @@ export default function ProfilePage() {
           </div>
           {monthlyData.every(d => d.xp===0) ? (
             <div className="flex h-40 items-center justify-center text-muted-foreground text-sm">
-              Complétez des sessions focus pour voir vos progrès.
+              Termine des sessions de focus pour voir tes progrès.
             </div>
           ) : (
             <ResponsiveContainer width="100%" height={200}>

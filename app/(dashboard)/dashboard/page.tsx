@@ -1,485 +1,281 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { motion, AnimatePresence } from "framer-motion"
-import { GlassCard } from "@/components/ui/glass-card"
-import { Progress } from "@/components/ui/progress"
-import { AnimatedCounter } from "@/components/animated-counter"
-import {
-  getProfile, getRecentSessions, getWeeklyActivity, getTodos,
-  getSessionName,
-  type Profile, type FocusSession, type Todo,
-} from "@/lib/db"
-import { Flame, Target, Clock, Zap, TrendingUp, Timer, ChevronRight, Loader2, Play, Share2, Trophy, CheckSquare, BookOpen } from "lucide-react"
+import { useRouter } from "next/navigation"
 import Link from "next/link"
+import { motion } from "framer-motion"
+import { Loader2, Play, Share2, Check, ArrowRight, Plus } from "lucide-react"
+import { GlassCard } from "@/components/ui/glass-card"
 import { Button } from "@/components/ui/button"
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
-import { createClient } from "@/lib/supabase/client"
 import { SmartQuote } from "@/components/smart-quote"
 import { DailyQuests } from "@/components/daily-quests"
-import { streakMultiplier } from "@/lib/xp"
+import { getTodos, updateTodo, type Todo } from "@/lib/db"
+import { streakMultiplier, localDay, XP_EVENT } from "@/lib/xp"
+import { createClient } from "@/lib/supabase/client"
 
-function ProchaineMission({ todos }: { todos: Todo[] }) {
-  const next     = todos.find(t => !t.completed)
-  const upcoming = todos.filter(t => !t.completed).slice(1, 4)
-  const catColors: Record<string,string> = {
-    study:"#8b5cf6", work:"#06b6d4", fitness:"#22c55e",
-    personal:"#f59e0b", meeting:"#ec4899", creative:"#ef4444",
-  }
-  const catNames: Record<string,string> = {
-    study:"Étude", work:"Travail", fitness:"Sport",
-    personal:"Personnel", meeting:"Réunion", creative:"Créatif",
-  }
+// Couleurs avec un sens fixe dans toute l'app
+//   violet = action · orange = série · ambre = XP · vert = réussi
+
+type ProfileLite = {
+  name: string | null; display_name: string | null; level: number; xp: number
+  xp_to_next_level: number; streak: number; last_session_date: string | null; onboarding_completed: boolean | null
+}
+type SessionLite = { duration: number; completed_at: string }
+
+const DAYS = ["L", "M", "M", "J", "V", "S", "D"]
+const PRIORITY_XP: Record<string, number> = { high: 50, medium: 25, low: 10 }
+const PRIORITY_LABEL: Record<string, string> = { high: "Priorité haute", medium: "Priorité moyenne", low: "Priorité basse" }
+
+function fmtMin(min: number) {
+  const m = Math.round(min)
+  if (m < 60) return `${m} min`
+  const h = Math.floor(m / 60), r = m % 60
+  return r ? `${h}h${String(r).padStart(2, "0")}` : `${h}h`
+}
+
+function mondayOf(d: Date) {
+  const m = new Date(d); m.setHours(0, 0, 0, 0)
+  m.setDate(m.getDate() - ((m.getDay() + 6) % 7))
+  return m
+}
+
+// ── Bloc 3 : la prochaine tâche, cochable directement ──────────────────────
+function NextTask({ todos, onDone }: { todos: Todo[]; onDone: (id: string) => void }) {
+  const pending = todos.filter(t => !t.completed)
+  const order = { high: 0, medium: 1, low: 2 } as Record<string, number>
+  pending.sort((a, b) => (order[a.priority] ?? 1) - (order[b.priority] ?? 1))
+  const [next, ...rest] = pending
+
   return (
-    <div className="rounded-2xl p-5 h-full flex flex-col gap-4"
-      style={{ background:"rgba(255,255,255,0.03)", border:"1px solid rgba(255,255,255,0.07)" }}>
-      <div className="flex items-center gap-2">
-        <span className="text-base">🎯</span>
-        <span className="text-sm font-bold text-white">Ta prochaine mission</span>
+    <GlassCard className="flex h-full flex-col p-5">
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="font-semibold">✅ Prochaine tâche</h2>
+        <Link href="/tasks" className="text-xs text-white/50 hover:text-white">Toutes les tâches →</Link>
       </div>
       {next ? (
-        <div className="rounded-xl p-4 flex items-center gap-4"
-          style={{ background:"rgba(139,92,246,0.1)", border:"1px solid rgba(139,92,246,0.2)" }}>
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-            style={{ background:`${catColors[next.category]||"#8b5cf6"}20` }}>
-            <span className="text-lg">📚</span>
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="font-bold text-white text-sm truncate">{next.title}</div>
-            <div className="flex items-center gap-2 mt-1">
-              <span className="text-xs" style={{ color:"rgba(255,255,255,0.4)" }}>
-                {catNames[next.category]||next.category}
-              </span>
-              <span className="text-xs font-semibold" style={{ color:"#a78bfa" }}>
-                +{next.xp_reward||25} XP
-              </span>
-            </div>
-          </div>
-          <Link href="/tasks">
-            <button className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-white transition-all hover:scale-105"
-              style={{ background:"linear-gradient(135deg,#7c3aed,#6366f1)", boxShadow:"0 4px 12px rgba(124,58,237,0.4)" }}>
-              <Play size={11}/> Commencer
+        <>
+          <div className="flex items-center gap-4 rounded-xl border border-violet-400/20 bg-violet-500/10 p-4">
+            <button onClick={() => onDone(next.id)} aria-label={`Terminer « ${next.title} »`}
+              className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border-2 border-violet-300/60 transition-colors hover:border-green-400 hover:bg-green-400/20">
+              <Check className="h-4 w-4 text-transparent hover:text-green-300" />
             </button>
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-semibold text-white">{next.title}</p>
+              <p className="text-xs text-white/50">{PRIORITY_LABEL[next.priority] ?? ""}</p>
+            </div>
+            <span className="text-sm font-bold text-amber-300">+{PRIORITY_XP[next.priority] ?? 25} XP</span>
+          </div>
+          {rest.length > 0 && (
+            <ul className="mt-3 space-y-1.5">
+              {rest.slice(0, 3).map(t => (
+                <li key={t.id} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-white/70 hover:bg-white/[0.03]">
+                  <button onClick={() => onDone(t.id)} aria-label={`Terminer « ${t.title} »`}
+                    className="h-4 w-4 flex-shrink-0 rounded-full border border-white/25 hover:border-green-400" />
+                  <span className="flex-1 truncate">{t.title}</span>
+                  <span className="text-xs text-amber-300/70">+{PRIORITY_XP[t.priority] ?? 25}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      ) : (
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-white/10 p-6 text-center">
+          <p className="text-sm text-white/60">Aucune tâche en attente. Qu'est-ce que tu veux accomplir aujourd'hui ?</p>
+          <Link href="/tasks">
+            <Button size="sm" className="bg-violet-600 text-white hover:bg-violet-500"><Plus className="mr-1 h-4 w-4" /> Ajouter une tâche</Button>
           </Link>
         </div>
-      ) : (
-        <div className="rounded-xl p-4 text-center" style={{ background:"rgba(255,255,255,0.02)" }}>
-          <p className="text-sm text-white/30">Aucune tâche en attente 🎉</p>
-        </div>
       )}
-      <div>
-        <div className="text-xs font-semibold mb-2" style={{ color:"rgba(255,255,255,0.35)" }}>À venir aujourd'hui</div>
-        <div className="space-y-2">
-          {upcoming.length===0 ? (
-            <p className="text-xs" style={{ color:"rgba(255,255,255,0.2)" }}>Aucune autre tâche</p>
-          ) : upcoming.map((todo,i) => (
-            <motion.div key={todo.id}
-              initial={{ opacity:0, x:-8 }} animate={{ opacity:1, x:0 }} transition={{ delay:i*0.05 }}
-              className="flex items-center gap-3 rounded-xl px-3 py-2.5"
-              style={{ background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.05)" }}>
-              <div className="w-4 h-4 rounded-full border flex-shrink-0" style={{ borderColor:"rgba(255,255,255,0.15)" }}/>
-              <span className="flex-1 text-xs truncate" style={{ color:"rgba(255,255,255,0.6)" }}>{todo.title}</span>
-              <span className="text-xs font-semibold flex-shrink-0" style={{ color:"#a78bfa" }}>+{todo.xp_reward||25} XP</span>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </div>
+    </GlassCard>
   )
 }
 
-type DayData = { date: string; minutes: number }
-
-function getColor(minutes: number) {
-  if (minutes === 0)  return "rgba(255,255,255,0.06)"
-  if (minutes < 30)  return "rgba(139,92,246,0.3)"
-  if (minutes < 60)  return "rgba(139,92,246,0.55)"
-  if (minutes < 120) return "rgba(139,92,246,0.8)"
-  return "#8b5cf6"
-}
-
-function ChainesDiscipline() {
-  const [days, setDays]             = useState<DayData[]>([])
-  const [streak, setStreak]         = useState(0)
-  const [bestStreak, setBestStreak] = useState(0)
-  const [activeDays, setActiveDays] = useState(0)
-  const [tooltip, setTooltip]       = useState<string|null>(null)
-
-  useEffect(() => {
-    async function load() {
-      const supabase = createClient()
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) return
-      const today = new Date()
-      const start = new Date(today); start.setDate(today.getDate()-27)
-      const { data: sessions } = await supabase
-        .from("focus_sessions").select("duration, completed_at")
-        .eq("user_id", user.id).gte("completed_at", start.toISOString())
-      const map: Record<string,number> = {}
-      for (const s of sessions??[]) {
-        const key = s.completed_at.split("T")[0]
-        map[key] = (map[key]??0) + (s.duration??0)
-      }
-      const arr: DayData[] = []
-      for (let i=27; i>=0; i--) {
-        const d = new Date(today); d.setDate(today.getDate()-i)
-        const key = d.toISOString().split("T")[0]
-        arr.push({ date:key, minutes:map[key]??0 })
-      }
-      setDays(arr)
-      let cur=0
-      for (let i=arr.length-1; i>=0; i--) { if (arr[i].minutes>0) cur++; else break }
-      setStreak(cur)
-      let best=0, tmp=0
-      for (const d of arr) { if (d.minutes>0) { tmp++; best=Math.max(best,tmp) } else tmp=0 }
-      setBestStreak(best)
-      setActiveDays(arr.filter(d=>d.minutes>0).length)
-    }
-    load()
-  }, [])
-
-  const todayKey = new Date().toISOString().split("T")[0]
-  const weeks: DayData[][] = []
-  for (let i=0; i<days.length; i+=7) weeks.push(days.slice(i,i+7))
-  const DAY_LABELS = ["L","M","M","J","V","S","D"]
+// ── Bloc 4 : la semaine en un coup d'œil ───────────────────────────────────
+function WeekGlance({ week, goalH, profile }: { week: number[]; goalH: number; profile: ProfileLite }) {
+  const total = week.reduce((a, b) => a + b, 0)
+  const max = Math.max(goalH * 60 / 7, ...week, 1)
+  const today = (new Date().getDay() + 6) % 7
+  const goalPct = Math.min(100, Math.round((total / 60 / goalH) * 100))
+  const xpPct = profile.xp_to_next_level > 0 ? Math.min(100, (profile.xp / profile.xp_to_next_level) * 100) : 0
 
   return (
-    <div className="rounded-2xl p-5 flex flex-col gap-4"
-      style={{ background:"rgba(255,255,255,0.03)", border:"1px solid rgba(255,255,255,0.07)" }}>
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Flame size={16} className="text-orange-400"/>
+    <GlassCard className="p-5 sm:p-6">
+      <div className="mb-5 flex items-center justify-between">
+        <h2 className="font-semibold">📅 Ta semaine</h2>
+        <Link href="/analytics" className="text-xs text-white/50 hover:text-white">Voir l'analyse →</Link>
+      </div>
+      <div className="grid gap-6 md:grid-cols-[1.4fr_1fr]">
+        <div>
+          <div className="flex h-32 items-end gap-2" role="img" aria-label={`Focus de la semaine : ${fmtMin(total)}`}>
+            {week.map((m, i) => (
+              <div key={i} className="flex flex-1 flex-col items-center gap-1.5" title={`${fmtMin(m)}`}>
+                <div className="flex w-full flex-1 items-end">
+                  <motion.div className="w-full rounded-t-md"
+                    style={{ background: i === today ? "#9887ef" : i < today ? "#5f5f70" : "rgba(255,255,255,0.05)", minHeight: 3 }}
+                    initial={{ height: 0 }} animate={{ height: `${(m / max) * 100}%` }} transition={{ duration: 0.6, delay: i * 0.04 }} />
+                </div>
+                <span className={`text-[11px] ${i === today ? "font-bold text-white" : "text-white/40"}`}>{DAYS[i]}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="space-y-4">
           <div>
-            <div className="font-bold text-white text-sm">Chaîne de discipline</div>
-            <div className="text-xs" style={{ color:"rgba(255,255,255,0.3)" }}>{activeDays} jours actifs ce mois-ci</div>
-          </div>
-        </div>
-        <div className="text-right">
-          <div className="text-xs" style={{ color:"rgba(255,255,255,0.3)" }}>Meilleur record :</div>
-          <div className="text-sm font-bold" style={{ color:"#a855f7" }}>{bestStreak} jours</div>
-        </div>
-      </div>
-      <div className="flex gap-4 items-start">
-        <div className="flex-1 relative">
-          <div className="grid grid-cols-7 gap-1 mb-1">
-            {DAY_LABELS.map((d,i) => (
-              <div key={i} className="text-center text-[9px]" style={{ color:"rgba(255,255,255,0.2)" }}>{d}</div>
-            ))}
-          </div>
-          <div className="flex flex-col gap-1 relative">
-            {weeks.map((week,wi) => (
-              <div key={wi} className="grid grid-cols-7 gap-1">
-                {week.map((day,di) => {
-                  const isToday = day.date===todayKey
-                  const label   = new Date(day.date).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})
-                  return (
-                    <motion.div key={di} className="cursor-pointer"
-                      style={{
-                        height:16, background:getColor(day.minutes), borderRadius:2,
-                        border:isToday?"1.5px solid rgba(168,85,247,0.9)":"1px solid rgba(255,255,255,0.05)",
-                        boxShadow:day.minutes>0?"0 0 4px rgba(139,92,246,0.15)":"none",
-                      }}
-                      whileHover={{ scale:1.3, zIndex:10 }}
-                      onMouseEnter={() => setTooltip(day.minutes===0?`${label} — aucune session`:`${label} — ${day.minutes} min`)}
-                      onMouseLeave={() => setTooltip(null)}
-                      initial={{ opacity:0, scale:0.5 }} animate={{ opacity:1, scale:1 }}
-                      transition={{ delay:(wi*7+di)*0.012 }}/>
-                  )
-                })}
-              </div>
-            ))}
-            {tooltip && (
-              <div className="absolute -top-8 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-lg text-xs text-white whitespace-nowrap z-20 pointer-events-none"
-                style={{ background:"rgba(0,0,0,0.9)", border:"1px solid rgba(255,255,255,0.1)" }}>
-                {tooltip}
-              </div>
-            )}
-          </div>
-          <div className="flex items-center gap-2 mt-3">
-            <div className="w-3 h-3" style={{ background:getColor(0), borderRadius:2, border:"1px solid rgba(255,255,255,0.06)" }}/>
-            <span className="text-[9px]" style={{ color:"rgba(255,255,255,0.25)" }}>Jour inactif</span>
-            <div className="w-3 h-3 ml-2" style={{ background:getColor(120), borderRadius:2, border:"1px solid rgba(255,255,255,0.06)" }}/>
-            <span className="text-[9px]" style={{ color:"rgba(255,255,255,0.25)" }}>Jour actif</span>
-          </div>
-        </div>
-        <div className="flex flex-col items-center gap-2 flex-shrink-0">
-          <div className="relative flex items-center justify-center" style={{ width:72, height:72 }}>
-            <svg width="72" height="72" style={{ transform:"rotate(-90deg)", position:"absolute" }}>
-              <circle cx="36" cy="36" r="30" fill="none" stroke="rgba(139,92,246,0.1)" strokeWidth="5"/>
-              <motion.circle cx="36" cy="36" r="30" fill="none"
-                stroke="url(#streakGrad2)" strokeWidth="5" strokeLinecap="round"
-                strokeDasharray={188.5}
-                initial={{ strokeDashoffset:188.5 }}
-                animate={{ strokeDashoffset:188.5-Math.min(streak/30,1)*188.5 }}
-                transition={{ duration:1.2, ease:"easeOut" }}/>
-              <defs>
-                <linearGradient id="streakGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#f97316"/>
-                  <stop offset="100%" stopColor="#ef4444"/>
-                </linearGradient>
-              </defs>
-            </svg>
-            <div className="relative z-10 text-center">
-              <div className="font-black text-white" style={{ fontFamily:"var(--font-sora),sans-serif", fontSize:20, lineHeight:1 }}>{streak}</div>
-              <div className="text-[8px]" style={{ color:"rgba(255,255,255,0.4)", lineHeight:1.2 }}>jours</div>
+            <div className="flex items-baseline justify-between">
+              <span className="text-2xl font-black" style={{ fontFamily: "var(--font-sora),sans-serif" }}>{fmtMin(total)}</span>
+              <span className="text-xs text-white/50">objectif {goalH} h</span>
+            </div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/[0.06]">
+              <motion.div className="h-full rounded-full bg-violet-400" initial={{ width: 0 }} animate={{ width: `${goalPct}%` }} transition={{ duration: 0.8 }} />
             </div>
           </div>
-          <div className="text-center text-[9px]" style={{ color:"rgba(255,255,255,0.25)" }}>
-            {streak===0?"Lance ta chaîne\naujourd'hui!":`${streak} jours\nconsécutifs`}
-          </div>
-          {streak>=7 && (
-            <div className="text-center rounded-lg px-2 py-1" style={{ background:"rgba(139,92,246,0.1)", border:"1px solid rgba(139,92,246,0.2)" }}>
-              <div className="text-[9px] font-bold" style={{ color:"#a78bfa" }}>→ +{streak*5} XP bonus</div>
+          <div>
+            <div className="flex items-baseline justify-between text-sm">
+              <span className="text-white/70">Niveau {profile.level}</span>
+              <span className="text-xs text-amber-300/90">{profile.xp.toLocaleString("fr-FR")} / {profile.xp_to_next_level.toLocaleString("fr-FR")} XP</span>
             </div>
-          )}
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/[0.06]">
+              <motion.div className="h-full rounded-full bg-amber-400" initial={{ width: 0 }} animate={{ width: `${xpPct}%` }} transition={{ duration: 0.8 }} />
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+    </GlassCard>
   )
-}
-
-function formatTimeAgo(dateString: string) {
-  try {
-    const diff = Math.floor((Date.now()-new Date(dateString).getTime())/60000)
-    if (diff<60) return `il y a ${diff} min`
-    if (diff<1440) return `il y a ${Math.floor(diff/60)}h`
-    return `il y a ${Math.floor(diff/1440)}j`
-  } catch { return "" }
-}
-
-function calcProductivityScore(todaySessions: FocusSession[], todos: Todo[], habitsDone: number, habitsTotal: number): number {
-  const focusMin   = todaySessions.reduce((a,s) => a+(s.duration||0), 0)
-  const focusScore = Math.min(focusMin/120,1)*40
-  const completed  = todos.filter(t=>t.completed).length
-  const taskScore  = todos.length>0?(completed/todos.length)*40:0
-  const habitScore = habitsTotal>0?(habitsDone/habitsTotal)*20:0
-  return Math.round(focusScore+taskScore+habitScore)
 }
 
 export default function DashboardPage() {
-  const [profile, setProfile]             = useState<Profile|null>(null)
-  const [sessions, setSessions]           = useState<FocusSession[]>([])
-  const [todaySessions, setTodaySessions] = useState<FocusSession[]>([])
-  const [weeklyData, setWeeklyData]       = useState<{day:string;hours:number;sessions:number}[]>([])
-  const [todos, setTodos]                 = useState<Todo[]>([])
-  const [habitsDone, setHabitsDone]       = useState(0)
-  const [habitsTotal, setHabitsTotal]     = useState(0)
-  const [loading, setLoading]             = useState(true)
-  const [error, setError]                 = useState<string|null>(null)
+  const router = useRouter()
+  const [profile, setProfile] = useState<ProfileLite | null>(null)
+  const [todos, setTodos] = useState<Todo[]>([])
+  const [sessions, setSessions] = useState<SessionLite[]>([])
+  const [goalH, setGoalH] = useState(10)
+  const [exam, setExam] = useState<{ name: string; days: number } | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  async function load() {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) { setLoading(false); return }
+    const monday = mondayOf(new Date())
+    const [{ data: p }, t, { data: s }] = await Promise.all([
+      supabase.from("profiles")
+        .select("name, display_name, level, xp, xp_to_next_level, streak, last_session_date, onboarding_completed")
+        .eq("id", user.id).single(),
+      getTodos(),
+      supabase.from("focus_sessions").select("duration, completed_at")
+        .eq("user_id", user.id).gte("completed_at", monday.toISOString()),
+    ])
+    // Nouvel inscrit : parcours d'accueil d'abord
+    if (p && !p.onboarding_completed && (s ?? []).length === 0) {
+      router.replace("/bienvenue")
+      return
+    }
+    setProfile(p as ProfileLite)
+    setTodos(t ?? [])
+    setSessions(s ?? [])
+    setLoading(false)
+  }
 
   useEffect(() => {
-    const timeout = setTimeout(() => setLoading(false), 5000)
-    async function load() {
-      const supabase = createClient()
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) { clearTimeout(timeout); setLoading(false); return }
-      const todayStart = new Date(); todayStart.setHours(0,0,0,0)
-      const todayStr   = todayStart.toISOString()
-      // Charger display_name depuis profiles
-      const { data: extraProfile } = await supabase.from("profiles")
-        .select("display_name").eq("id", user.id).single()
-
-      const [p,s,w,t,habitsRes,logsRes,todaySessionsRes] = await Promise.all([
-        getProfile(), getRecentSessions(5), getWeeklyActivity(), getTodos(),
-        supabase.from("habits").select("id").eq("user_id",user.id),
-        supabase.from("habit_entries").select("habit_id").eq("user_id",user.id).eq("completed",true).gte("date",todayStart.toISOString().split("T")[0]),
-        supabase.from("focus_sessions").select("id,duration,xp_earned,session_type,completed_at").eq("user_id",user.id).gte("completed_at",todayStr),
-      ])
-      clearTimeout(timeout)
-      if (p && extraProfile?.display_name) {
-        (p as any).display_name = extraProfile.display_name
+    try {
+      const g = Number(localStorage.getItem("ff-weekly-goal")); if (g > 0) setGoalH(g)
+      const e = JSON.parse(localStorage.getItem("ff-exam") ?? "null")
+      if (e?.date) {
+        const days = Math.ceil((new Date(e.date + "T00:00:00").getTime() - new Date().setHours(0, 0, 0, 0)) / 86400000)
+        if (days >= 0) setExam({ name: e.name, days })
       }
-      setProfile(p); setSessions(s??[]); setTodaySessions(todaySessionsRes.data??[])
-      setWeeklyData((w??[]).map(d=>({...d,hours:Math.round(d.hours*10)/10})))
-      setTodos(t??[]); setHabitsTotal(habitsRes.data?.length??0)
-      setHabitsDone(new Set((logsRes.data??[]).map((l:any)=>l.habit_id)).size)
-      setLoading(false)
-    }
-    load().catch(()=>{ clearTimeout(timeout); setError("Erreur de chargement"); setLoading(false) })
+    } catch {}
+    load().catch(() => { setError("Impossible de charger tes données."); setLoading(false) })
+    const refresh = () => { load().catch(() => {}) }
+    window.addEventListener(XP_EVENT, refresh)
+    return () => window.removeEventListener(XP_EVENT, refresh)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  if (loading) return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-purple-400"/></div>
-  if (error)   return <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4"><p className="text-muted-foreground">{error}</p><Button onClick={()=>window.location.reload()}>Réessayer</Button></div>
+  async function completeTodo(id: string) {
+    setTodos(prev => prev.map(t => (t.id === id ? { ...t, completed: true } : t)))
+    try { await updateTodo(id, { completed: true }) } catch { load() }
+  }
 
-  const p           = profile
-  const xp          = p?.xp??0
-  const xpToNext    = p?.xp_to_next_level??100
-  const xpProgress  = xpToNext>0?Math.min((xp/xpToNext)*100,100):0
-  const displayName = (p as any)?.display_name ?? p?.name ?? p?.full_name ?? "là"
-  const productivityScore = calcProductivityScore(todaySessions,todos,habitsDone,habitsTotal)
+  if (loading) return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-violet-400" /></div>
+  if (error || !profile) return (
+    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
+      <p className="text-white/60">{error ?? "Profil introuvable."}</p>
+      <Button onClick={() => window.location.reload()}>Réessayer</Button>
+    </div>
+  )
 
-  const statCards = [
-    { title:"Score de productivité", value:productivityScore, suffix:"%",      icon:Target, color:"from-purple-500 to-purple-600", description:"Aujourd'hui"         },
-    { title:"Heures de focus",       value:Math.round(p?.total_focus_hours??0), suffix:"h", icon:Clock,  color:"from-cyan-500 to-cyan-600",    description:"Total"                },
-    { title:"Série en cours",        value:p?.streak??0,      suffix:" jours", icon:Flame,  color:"from-orange-500 to-red-500",   description:"Continuez !"          },
-    { title:"XP total",              value:(p as any)?.total_xp ?? xp,                suffix:"",       icon:Zap,    color:"from-yellow-500 to-amber-500",  description:`Niveau ${p?.level??1}` },
-  ]
-
-  const streak     = p?.streak ?? 0
+  const today = localDay()
+  const todaySessions = sessions.filter(s => localDay(new Date(s.completed_at)) === today)
+  const todayMinutes = todaySessions.reduce((a, s) => a + s.duration, 0)
+  const week = Array(7).fill(0)
+  for (const s of sessions) week[(new Date(s.completed_at).getDay() + 6) % 7] += s.duration
+  const streak = profile.last_session_date && (profile.last_session_date === today ||
+    profile.last_session_date === localDay(new Date(Date.now() - 86400000))) ? profile.streak : 0
   const multiplier = streakMultiplier(streak)
-  const todayMinutes = todaySessions.reduce((a,s)=>a+(s.duration||0),0)
+  const firstName = (profile.display_name ?? profile.name ?? "").split(" ")[0] || "toi"
 
   return (
-    <div className="space-y-5">
-      {/* ── HÉROS : l'action principale là où l'œil arrive en premier ── */}
-      <motion.div initial={{ opacity:0, y:-10 }} animate={{ opacity:1, y:0 }}>
-        <GlassCard className="relative overflow-hidden p-6 sm:p-8" glow="purple">
-          <div className="pointer-events-none absolute -left-10 -top-10 h-56 w-56 rounded-full bg-purple-500/20 blur-3xl"/>
-          <div className="pointer-events-none absolute -bottom-16 right-10 h-56 w-56 rounded-full bg-cyan-500/10 blur-3xl"/>
+    <div className="mx-auto max-w-6xl space-y-5">
+      {/* ── Bloc 1 : l'action principale, là où l'œil arrive en premier ── */}
+      <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
+        <GlassCard className="relative overflow-hidden p-6 sm:p-8">
+          <div className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full bg-violet-600/20 blur-3xl" />
           <div className="relative grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center">
             <div>
-              <p className="text-sm text-white/50">Bon retour, {displayName.split(" ")[0]} 👋</p>
-              <h1 className="mt-1 text-2xl font-black sm:text-3xl" style={{ fontFamily:"var(--font-sora),sans-serif" }}>
-                {todaySessions.length === 0 ? "Prêt pour ta première session ?" : `${todayMinutes} min de focus aujourd'hui`}
+              <p className="text-sm text-white/60">Salut {firstName} 👋</p>
+              <h1 className="mt-1 text-2xl font-black sm:text-3xl" style={{ fontFamily: "var(--font-sora),sans-serif" }}>
+                {todaySessions.length === 0 ? "Prêt pour ta première session ?" : `${fmtMin(todayMinutes)} de focus aujourd'hui`}
               </h1>
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <Link href="/focus">
-                  <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
-                    className="flex h-14 items-center gap-3 rounded-2xl px-7 text-base font-bold text-white"
-                    style={{ background:"linear-gradient(135deg,#7c3aed,#6366f1)", boxShadow:"0 10px 36px rgba(124,58,237,0.45)" }}>
-                    <Play className="h-5 w-5 fill-white"/> Lancer une session
-                  </motion.button>
+                  <motion.span whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
+                    className="flex h-14 items-center gap-3 rounded-2xl bg-violet-600 px-7 text-base font-bold text-white shadow-[0_10px_36px_rgba(124,58,237,0.45)] hover:bg-violet-500">
+                    <Play className="h-5 w-5 fill-white" /> Lancer une session
+                  </motion.span>
                 </Link>
-                <Link href="/share">
-                  <Button variant="ghost" className="text-white/50 hover:text-white">
-                    <Share2 className="mr-2 h-4 w-4"/> Partager
-                  </Button>
+                <Link href="/share" className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-white/50 hover:text-white">
+                  <Share2 className="h-4 w-4" /> Partager
                 </Link>
               </div>
               <div className="mt-5 flex flex-wrap gap-2 text-xs">
-                <span className="rounded-full border border-orange-400/25 bg-orange-400/10 px-3 py-1 text-orange-300">🔥 Série : {streak} jour{streak>1?"s":""}</span>
-                {multiplier > 1 && (
-                  <span className="rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1 text-amber-200">⚡ Bonus XP ×{multiplier.toString().replace(".",",")}</span>
+                <span className="rounded-full border border-orange-400/25 bg-orange-400/10 px-3 py-1 text-orange-300">🔥 Série : {streak} jour{streak > 1 ? "s" : ""}</span>
+                {exam && (
+                  <span className="rounded-full border border-violet-300/25 bg-violet-400/10 px-3 py-1 text-violet-200">
+                    📅 {exam.name} {exam.days === 0 ? "aujourd'hui" : `dans ${exam.days} jour${exam.days > 1 ? "s" : ""}`}
+                  </span>
                 )}
-                <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-white/60">Niveau {p?.level??1}</span>
+                {multiplier > 1 && (
+                  <span className="rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1 text-amber-200">⚡ Bonus XP ×{multiplier.toString().replace(".", ",")}</span>
+                )}
               </div>
             </div>
-            <SmartQuote context={{ streak, practicedToday: todaySessions.length > 0, sessionsToday: todaySessions.length }}/>
+            <SmartQuote context={{ streak, practicedToday: todaySessions.length > 0, sessionsToday: todaySessions.length }} />
           </div>
         </GlassCard>
       </motion.div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.05 }}>
-          <DailyQuests/>
+      {/* ── Blocs 2 et 3 : quêtes + prochaine tâche ── */}
+      <div className="grid gap-5 lg:grid-cols-2">
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
+          <DailyQuests />
         </motion.div>
-        <motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.08 }}>
-          <GlassCard className="flex h-full flex-col justify-center p-5">
-            <div className="mb-2 flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">Niveau {p?.level??1} → {(p?.level??1)+1}</span>
-              <span className="text-sm font-medium">{xp.toLocaleString("fr-FR")} / {xpToNext.toLocaleString("fr-FR")} XP</span>
-            </div>
-            <Progress value={xpProgress} className="h-2.5"/>
-            <p className="mt-3 text-xs text-white/50">
-              Encore <span className="font-semibold text-amber-300">{Math.max(0, xpToNext - xp).toLocaleString("fr-FR")} XP</span> avant le niveau suivant
-              {" "}— soit environ {Math.ceil(Math.max(0, xpToNext - xp) / (25 * multiplier))} sessions de 25 min.
-            </p>
-            <div className="mt-4 rounded-xl border border-cyan-400/15 bg-cyan-400/[0.05] p-3 text-xs leading-relaxed text-white/60">
-              📝 <span className="font-semibold text-white/80">Révise tes cours du jour</span>, même 20 min par matière : c'est ce qui fait gagner le plus de temps avant les examens.
-            </div>
-          </GlassCard>
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+          <NextTask todos={todos} onDone={completeTodo} />
         </motion.div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {statCards.map((card,i) => (
-          <motion.div key={card.title} initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.1+i*0.05 }}>
-            <GlassCard className="p-5">
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-sm text-muted-foreground">{card.title}</p>
-                  <p className="mt-1 text-2xl font-bold"><AnimatedCounter value={card.value}/>{card.suffix}</p>
-                  <p className="text-xs text-muted-foreground mt-1">{card.description}</p>
-                </div>
-                <div className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${card.color} opacity-80`}>
-                  <card.icon className="h-5 w-5 text-white"/>
-                </div>
-              </div>
-            </GlassCard>
-          </motion.div>
-        ))}
-      </div>
+      {/* ── Bloc 4 : la semaine ── */}
+      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
+        <WeekGlance week={week} goalH={goalH} profile={profile} />
+      </motion.div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <motion.div initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.2 }}>
-          <ProchaineMission todos={todos}/>
-        </motion.div>
-        <motion.div initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.25 }}>
-          <ChainesDiscipline/>
-        </motion.div>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <motion.div initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.3 }}>
-          <GlassCard className="p-6">
-            <div className="flex items-center gap-2 mb-4">
-              <TrendingUp className="h-5 w-5 text-purple-400"/>
-              <h2 className="font-semibold">Activité de la semaine</h2>
-            </div>
-            {weeklyData.every(d=>d.hours===0) ? (
-              <div className="flex h-40 items-center justify-center text-muted-foreground text-sm">
-                Aucune session cette semaine.{" "}
-                <Link href="/focus" className="ml-1 text-purple-400 hover:underline">Commencez !</Link>
-              </div>
-            ) : (
-              <ResponsiveContainer width="100%" height={200}>
-                <AreaChart data={weeklyData}>
-                  <defs>
-                    <linearGradient id="colorHours" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%"  stopColor="#a855f7" stopOpacity={0.3}/>
-                      <stop offset="95%" stopColor="#a855f7" stopOpacity={0}/>
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)"/>
-                  <XAxis dataKey="day" stroke="rgba(255,255,255,0.4)" fontSize={12}/>
-                  <YAxis stroke="rgba(255,255,255,0.4)" fontSize={12} tickFormatter={(v)=>`${v}h`}/>
-                  <Tooltip contentStyle={{ background:"rgba(0,0,0,0.8)", border:"1px solid rgba(255,255,255,0.1)", borderRadius:"8px" }} labelStyle={{ color:"white" }} formatter={(v:number)=>[`${v}h`,"Focus"]}/>
-                  <Area type="monotone" dataKey="hours" stroke="#a855f7" strokeWidth={2} fill="url(#colorHours)" name="Heures"/>
-                </AreaChart>
-              </ResponsiveContainer>
-            )}
-          </GlassCard>
-        </motion.div>
-
-        <motion.div initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.35 }}>
-          <GlassCard className="p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <Timer className="h-5 w-5 text-cyan-400"/>
-                <h2 className="font-semibold">Sessions récentes</h2>
-              </div>
-              <Link href="/focus">
-                <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-white">
-                  Nouvelle <ChevronRight className="h-4 w-4 ml-1"/>
-                </Button>
-              </Link>
-            </div>
-            {sessions.length===0 ? (
-              <div className="flex h-40 flex-col items-center justify-center text-muted-foreground text-sm gap-2">
-                <Timer className="h-8 w-8 opacity-30"/>
-                <p>Aucune session pour l'instant.</p>
-                <Link href="/focus" className="text-purple-400 hover:underline text-xs">Commencez votre première session →</Link>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {sessions.map(session => (
-                  <div key={session.id} className="flex items-center justify-between rounded-xl bg-white/[0.03] px-4 py-3">
-                    <div>
-                      <p className="font-medium capitalize">{getSessionName(session.session_type)}</p>
-                      <p className="text-xs text-muted-foreground">{formatTimeAgo(session.completed_at)}</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-medium">{session.duration} min</p>
-                      <p className="text-xs text-yellow-400">+{session.xp_earned} XP</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </GlassCard>
-        </motion.div>
-      </div>
-
+      <p className="pb-4 text-center text-xs text-white/40">
+        Tes habitudes, ton planning et tes stats détaillées sont dans le menu.{" "}
+        <Link href="/analytics" className="inline-flex items-center gap-1 text-violet-300 hover:underline">Analyse <ArrowRight className="h-3 w-3" /></Link>
+      </p>
     </div>
   )
 }

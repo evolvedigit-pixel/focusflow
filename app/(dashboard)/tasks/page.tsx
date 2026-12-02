@@ -1,5 +1,7 @@
 "use client"
 
+import { DailyRoutine } from "@/components/daily-routine"
+
 import { useState, useEffect, useCallback, useRef } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
@@ -161,7 +163,7 @@ function SortableTodoRow({
 }
 
 // ── Page principale ───────────────────────────────────────────────────────────
-export default function TasksPage() {
+function OneOffTasks() {
   const [todos, setTodos]                   = useState<Todo[]>([])
   const [loading, setLoading]               = useState(true)
   const [showAdd, setShowAdd]               = useState(false)
@@ -263,15 +265,10 @@ export default function TasksPage() {
       {/* EN-TÊTE */}
       <motion.div initial={{ opacity:0, y:-12 }} animate={{ opacity:1, y:0 }}
         className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl bg-gradient-to-r from-white to-white/60 bg-clip-text text-transparent">
-            Tâches
-          </h1>
-          <p className="text-sm text-white/40 mt-0.5">Gérez vos tâches et restez productif</p>
-        </div>
+        <p className="text-sm text-white/50">Tes tâches ponctuelles, classées par priorité.</p>
         <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
           onClick={() => setShowAdd(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 shadow-lg shadow-violet-900/40 transition-all">
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white bg-violet-600 hover:bg-violet-500 shadow-lg shadow-violet-900/40 transition-all">
           <Plus className="h-4 w-4"/> Nouvelle tâche
         </motion.button>
       </motion.div>
@@ -305,7 +302,7 @@ export default function TasksPage() {
           </div>
           <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
             onClick={() => setShowAdd(true)}
-            className="mt-6 flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white mx-auto bg-gradient-to-r from-violet-600 to-indigo-600 shadow-lg shadow-violet-900/40">
+            className="mt-6 flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white mx-auto bg-violet-600 hover:bg-violet-500 shadow-lg shadow-violet-900/40">
             <Plus className="h-4 w-4"/> Créer une tâche personnalisée
           </motion.button>
         </motion.div>
@@ -556,7 +553,7 @@ function TodoForm({ values, onChange, onSubmit, onCancel, label }: {
       </div>
       <div className="flex gap-3 pt-2">
         <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }} onClick={onSubmit}
-          className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 shadow-lg transition-all">
+          className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-violet-600 hover:bg-violet-500 shadow-lg transition-all">
           {label}
         </motion.button>
         <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }} onClick={onCancel}
@@ -564,6 +561,37 @@ function TodoForm({ values, onChange, onSubmit, onCancel, label }: {
           Annuler
         </motion.button>
       </div>
+    </div>
+  )
+}
+
+
+// ── Page : tâches ponctuelles + routine quotidienne ─────────────────────────
+export default function TasksPage() {
+  const [tab, setTab] = useState<"taches" | "routine">("taches")
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("vue") === "routine") setTab("routine")
+  }, [])
+  function choose(t: "taches" | "routine") {
+    setTab(t)
+    const url = t === "routine" ? "/tasks?vue=routine" : "/tasks"
+    window.history.replaceState(null, "", url)
+  }
+  return (
+    <div className="mx-auto flex max-w-5xl flex-col gap-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h1 className="text-2xl font-bold sm:text-3xl" style={{ fontFamily:"var(--font-sora),sans-serif" }}>Tâches</h1>
+        <div className="flex rounded-xl border border-white/[0.08] bg-white/[0.03] p-1" role="tablist">
+          {([["taches","À faire"],["routine","Routine quotidienne"]] as const).map(([id,label]) => (
+            <button key={id} role="tab" aria-selected={tab===id} onClick={() => choose(id)}
+              className={cn("rounded-lg px-4 py-1.5 text-sm font-medium transition-colors",
+                tab===id ? "bg-violet-600 text-white" : "text-white/60 hover:text-white")}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      {tab === "taches" ? <OneOffTasks/> : <DailyRoutine/>}
     </div>
   )
 }
