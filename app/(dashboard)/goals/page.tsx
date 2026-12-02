@@ -361,7 +361,7 @@ export default function GoalsPage() {
             <motion.div key={i} initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:i*0.05 }}>
               <div className="rounded-2xl px-4 py-3 text-center"
                 style={{ background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.07)" }}>
-                <div className="text-xl font-black" style={{ color:s.color, fontFamily:"'Sora',sans-serif" }}>
+                <div className="text-xl font-black" style={{ color:s.color, fontFamily:"var(--font-sora),sans-serif" }}>
                   {s.value}
                 </div>
                 <div className="text-[10px] text-white/30 mt-0.5">{s.label}</div>

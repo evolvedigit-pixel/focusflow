@@ -4,13 +4,13 @@ import Link from "next/link"
 import { motion } from "framer-motion"
 import {
   Sparkles, ArrowRight, Timer, Trophy, BarChart3,
-  Zap, Target, Flame, BookOpen, CheckSquare, Calendar,
+  Zap, Target, Flame, BookOpen, CheckSquare, Calendar, ChevronDown,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { GlassCard } from "@/components/ui/glass-card"
 
 const features = [
-  { icon:Timer,       title:"Focus Timer",          description:"Timer Pomodoro avec grand écran aesthetic et ambiances sonores. Change les couleurs selon ton humeur.", color:"from-purple-500 to-blue-500"   },
+  { icon:Timer,       title:"Focus Timer",          description:"Timer Pomodoro en plein écran immersif, avec ambiances sonores et couleurs selon ton humeur.", color:"from-purple-500 to-blue-500"   },
   { icon:Zap,         title:"Système XP",            description:"Gagne de l'XP à chaque session, tâche complétée et habitude cochée. Monte en niveau et progresse.", color:"from-yellow-500 to-amber-500"   },
   { icon:Flame,       title:"Chaîne de discipline",  description:"Ne brise jamais ta chaîne. Visualise tes jours actifs comme GitHub et maintiens ta régularité.",    color:"from-orange-500 to-red-500"     },
   { icon:CheckSquare, title:"Tâches intelligentes",  description:"Organise tes intentions du jour par priorité. Chaque tâche complétée te rapporte des XP.",          color:"from-green-500 to-emerald-500"  },
@@ -18,13 +18,21 @@ const features = [
   { icon:BookOpen,    title:"Journal de bord",        description:"Écris tes apprentissages quotidiens. Des prompts guidés t'aident à réfléchir et progresser.",       color:"from-pink-500 to-rose-500"      },
   { icon:Trophy,      title:"Classement",             description:"Compare ta progression avec d'autres utilisateurs. Grimpe dans le classement semaine après semaine.", color:"from-amber-500 to-yellow-500"   },
   { icon:BarChart3,   title:"Analytics",              description:"Suis tes habitudes avec des graphiques clairs. Identifie tes meilleurs jours et optimise ta routine.", color:"from-indigo-500 to-purple-500"  },
-  { icon:Target,      title:"Objectifs",              description:"Fixe des objectifs quotidiens, hebdomadaires et mensuels. Reste accountable envers toi-même.",      color:"from-violet-500 to-purple-500"  },
+  { icon:Target,      title:"Objectifs",              description:"Fixe des objectifs quotidiens, hebdomadaires et mensuels, et garde le cap jusqu'aux examens.",      color:"from-violet-500 to-purple-500"  },
 ]
 
-const testimonials = [
-  { name:"Alexandre M.", role:"Étudiant en médecine",    text:"FocusFlow m'a aidé à tenir 4h de révision par jour. La chaîne de discipline est addictive — je ne veux pas la briser !", emoji:"🎓" },
-  { name:"Sarah K.",     role:"Développeuse web",        text:"Le grand écran aesthetic change tout. Je me mets en mode focus violet et je ne lève plus les yeux pendant 90 min.", emoji:"💻" },
-  { name:"Lucas D.",     role:"Entrepreneur",            text:"Niveau 12 en 3 mois. Le système XP m'a redonné l'envie de travailler. C'est comme un jeu mais avec de vrais résultats.", emoji:"🚀" },
+const useCases = [
+  { emoji:"🎓", title:"Partiels & examens", text:"Planifie tes révisions semaine par semaine, découpe chaque matière en sessions courtes et vois ta progression jusqu'au jour J." },
+  { emoji:"📚", title:"Bac, concours & prépa", text:"Tiens le rythme sur des mois grâce aux séries de jours et aux habitudes : la régularité bat les nuits blanches." },
+  { emoji:"💡", title:"Projets & mémoire", text:"Transforme un gros projet en tâches du jour concrètes, note ce que tu apprends dans ton journal et avance sans procrastiner." },
+]
+
+const faqs = [
+  { q:"FocusFlow est-il vraiment gratuit ?", a:"Oui. Toutes les fonctionnalités sont gratuites, sans carte bancaire ni période d'essai." },
+  { q:"C'est quoi la méthode Pomodoro ?", a:"Tu travailles en blocs de concentration (25 minutes par défaut) séparés de courtes pauses. C'est une méthode simple et reconnue pour rester concentré plus longtemps et éviter la fatigue." },
+  { q:"Comment je gagne de l'XP ?", a:"Chaque session de focus, tâche terminée et habitude cochée te rapporte de l'XP. Tu montes en niveau et tu peux te comparer aux autres dans le classement." },
+  { q:"Mes données sont-elles privées ?", a:"Tes tâches, ton journal et tes habitudes ne sont visibles que par toi. Seuls ton pseudo et ton XP apparaissent dans le classement." },
+  { q:"Ça marche sur téléphone ?", a:"Oui, FocusFlow fonctionne dans le navigateur de ton téléphone, de ta tablette et de ton ordinateur." },
 ]
 
 const steps = [
@@ -55,7 +63,7 @@ export default function LandingPage() {
               <Sparkles className="h-4 w-4 text-white"/>
             </div>
             <div>
-              <span className="text-lg font-bold text-white" style={{ fontFamily:"'Sora',sans-serif", letterSpacing:"-0.3px" }}>FocusFlow</span>
+              <span className="text-lg font-bold text-white" style={{ fontFamily:"var(--font-sora),sans-serif", letterSpacing:"-0.3px" }}>FocusFlow</span>
             </div>
           </Link>
           <div className="flex items-center gap-3">
@@ -81,11 +89,11 @@ export default function LandingPage() {
             <motion.div initial={{ opacity:0, scale:0.9 }} animate={{ opacity:1, scale:1 }} transition={{ delay:0.05 }}
               className="mb-8 inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.04] px-4 py-2 text-sm text-white/60 backdrop-blur-sm">
               <Flame className="h-4 w-4 text-orange-400"/>
-              <span>Transforme ta productivité en jeu de progression</span>
+              <span>Tes révisions, version jeu de progression</span>
             </motion.div>
 
             <h1 className="mb-6 font-black tracking-tight text-balance"
-              style={{ fontFamily:"'Sora',sans-serif", fontSize:"clamp(38px,6vw,76px)", lineHeight:1.1, letterSpacing:"-1.5px" }}>
+              style={{ fontFamily:"var(--font-sora),sans-serif", fontSize:"clamp(36px,5.2vw,68px)", lineHeight:1.1, letterSpacing:"-1.5px" }}>
               Maîtrise ta{" "}
               <span className="bg-gradient-to-r from-purple-400 via-cyan-400 to-purple-400 bg-clip-text text-transparent">
                 concentration.
@@ -110,10 +118,10 @@ export default function LandingPage() {
                   <ArrowRight className="h-5 w-5"/>
                 </motion.button>
               </Link>
-              <Link href="/login">
+              <Link href="#fonctionnalites">
                 <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.97 }}
                   className="flex items-center gap-2 h-14 px-8 rounded-xl text-white/60 font-medium text-base transition-all border border-white/[0.1] bg-white/[0.03] hover:bg-white/[0.06] hover:text-white">
-                  Voir le classement
+                  Voir les fonctionnalités
                 </motion.button>
               </Link>
             </div>
@@ -126,8 +134,8 @@ export default function LandingPage() {
                 { value:"0",    label:"Carte bancaire" },
               ].map((s,i) => (
                 <div key={i} className="text-center">
-                  <div className="text-2xl font-black text-white" style={{ fontFamily:"'Sora',sans-serif" }}>{s.value}</div>
-                  <div className="text-xs text-white/30 mt-0.5">{s.label}</div>
+                  <div className="text-2xl font-black text-white" style={{ fontFamily:"var(--font-sora),sans-serif" }}>{s.value}</div>
+                  <div className="text-xs text-white/50 mt-0.5">{s.label}</div>
                 </div>
               ))}
             </div>
@@ -155,7 +163,7 @@ export default function LandingPage() {
                           </linearGradient>
                         </defs>
                       </svg>
-                      <span className="text-3xl font-black text-white" style={{ fontFamily:"'Sora',sans-serif" }}>32:18</span>
+                      <span className="text-3xl font-black text-white" style={{ fontFamily:"var(--font-sora),sans-serif" }}>32:18</span>
                     </div>
                     <p className="text-sm text-white/40">Session Focus</p>
                     <div className="mt-3 flex items-center gap-1.5 rounded-full px-3 py-1"
@@ -174,20 +182,20 @@ export default function LandingPage() {
                     ].map((s,i) => (
                       <div key={i} className="rounded-2xl bg-white/[0.03] px-4 py-3">
                         <p className="text-xs text-white/30">{s.label}</p>
-                        <p className="text-xl font-black" style={{ fontFamily:"'Sora',sans-serif", color:s.color }}>{s.value}</p>
-                        <p className="text-[10px] text-white/20 mt-0.5">{s.sub}</p>
+                        <p className="text-xl font-black" style={{ fontFamily:"var(--font-sora),sans-serif", color:s.color }}>{s.value}</p>
+                        <p className="text-[10px] text-white/40 mt-0.5">{s.sub}</p>
                       </div>
                     ))}
                   </div>
 
                   {/* Classement */}
                   <div className="rounded-2xl bg-white/[0.03] p-4">
-                    <p className="mb-3 text-sm font-semibold text-white/70">🏆 Top joueurs</p>
+                    <p className="mb-3 text-sm font-semibold text-white/70">🏆 Classement de la semaine</p>
                     <div className="space-y-2.5">
                       {[
-                        { name:"Alexandre", xp:"2 840 XP", w:"85%" },
-                        { name:"Sarah",     xp:"2 210 XP", w:"65%" },
-                        { name:"Lucas",     xp:"1 950 XP", w:"55%" },
+                        { name:"Inès", xp:"2 840 XP", w:"85%" },
+                        { name:"Toi",  xp:"2 210 XP", w:"65%" },
+                        { name:"Hugo", xp:"1 950 XP", w:"55%" },
                       ].map((u,i) => (
                         <div key={i} className="flex items-center gap-2">
                           <div className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold text-white flex-shrink-0"
@@ -210,6 +218,7 @@ export default function LandingPage() {
                 </div>
               </div>
             </GlassCard>
+            <p className="mt-4 text-center text-xs text-white/40">Aperçu de l'interface</p>
           </motion.div>
         </div>
       </section>
@@ -217,47 +226,44 @@ export default function LandingPage() {
       {/* ── COMMENT ÇA MARCHE ── */}
       <section className="relative py-24 px-6">
         <div className="mx-auto max-w-7xl">
-          <motion.div initial={{ opacity:0, y:20 }} whileInView={{ opacity:1, y:0 }} viewport={{ once:true }}
-            className="mb-16 text-center">
+          <div className="reveal mb-16 text-center">
             <h2 className="text-3xl font-black sm:text-4xl text-white mb-4"
-              style={{ fontFamily:"'Sora',sans-serif", letterSpacing:"-0.5px" }}>
+              style={{ fontFamily:"var(--font-sora),sans-serif", letterSpacing:"-0.5px" }}>
               Commence en{" "}
               <span className="bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">
                 4 étapes simples
               </span>
             </h2>
             <p className="text-white/40 max-w-xl mx-auto">Pas besoin de configuration complexe. Lance-toi maintenant.</p>
-          </motion.div>
+          </div>
 
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((step,i) => (
-              <motion.div key={i} initial={{ opacity:0, y:20 }} whileInView={{ opacity:1, y:0 }}
-                viewport={{ once:true }} transition={{ delay:i*0.1 }}>
+              <div key={i} className="reveal">
                 <div className="relative rounded-2xl p-6 h-full"
                   style={{ background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.06)" }}>
                   <div className="text-4xl mb-4">{step.emoji}</div>
-                  <div className="text-xs font-bold text-white/20 mb-2 tracking-widest">{step.num}</div>
+                  <div className="text-xs font-bold text-white/40 mb-2 tracking-widest">{step.num}</div>
                   <h3 className="font-bold text-white text-base mb-2">{step.title}</h3>
-                  <p className="text-sm text-white/40 leading-relaxed">{step.desc}</p>
+                  <p className="text-sm text-white/55 leading-relaxed">{step.desc}</p>
                   {i < steps.length-1 && (
                     <div className="hidden lg:block absolute -right-3 top-1/2 -translate-y-1/2 text-white/20 z-10">
                       <ArrowRight size={20}/>
                     </div>
                   )}
                 </div>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
       {/* ── FEATURES ── */}
-      <section className="relative py-24 px-6">
+      <section id="fonctionnalites" className="relative py-24 px-6 scroll-mt-20">
         <div className="mx-auto max-w-7xl">
-          <motion.div initial={{ opacity:0, y:20 }} whileInView={{ opacity:1, y:0 }} viewport={{ once:true }}
-            className="mb-16 text-center">
+          <div className="reveal mb-16 text-center">
             <h2 className="text-3xl font-black sm:text-4xl text-white mb-4"
-              style={{ fontFamily:"'Sora',sans-serif", letterSpacing:"-0.5px" }}>
+              style={{ fontFamily:"var(--font-sora),sans-serif", letterSpacing:"-0.5px" }}>
               Tout ce qu'il te faut pour{" "}
               <span className="bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">
                 rester focalisé
@@ -266,52 +272,70 @@ export default function LandingPage() {
             <p className="text-white/40 max-w-2xl mx-auto">
               Des fonctionnalités puissantes pour construire de meilleures habitudes et atteindre tes objectifs.
             </p>
-          </motion.div>
+          </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {features.map((feature,i) => (
-              <motion.div key={feature.title} initial={{ opacity:0, y:20 }} whileInView={{ opacity:1, y:0 }}
-                viewport={{ once:true }} transition={{ delay:i*0.06 }}>
+              <div key={feature.title} className="reveal">
                 <GlassCard className="h-full p-6 group hover:border-white/[0.12] transition-all">
                   <div className={`mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${feature.color} opacity-80 group-hover:opacity-100 transition-opacity`}>
                     <feature.icon className="h-6 w-6 text-white"/>
                   </div>
                   <h3 className="mb-2 text-base font-bold text-white">{feature.title}</h3>
-                  <p className="text-sm text-white/40 leading-relaxed">{feature.description}</p>
+                  <p className="text-sm text-white/55 leading-relaxed">{feature.description}</p>
                 </GlassCard>
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── TÉMOIGNAGES ── */}
+      {/* ── POUR LES ÉTUDIANTS ── */}
       <section className="relative py-24 px-6">
         <div className="mx-auto max-w-7xl">
-          <motion.div initial={{ opacity:0, y:20 }} whileInView={{ opacity:1, y:0 }} viewport={{ once:true }}
-            className="mb-16 text-center">
+          <div className="reveal mb-16 text-center">
             <h2 className="text-3xl font-black sm:text-4xl text-white mb-4"
-              style={{ fontFamily:"'Sora',sans-serif", letterSpacing:"-0.5px" }}>
-              Ils ont transformé leur{" "}
+              style={{ fontFamily:"var(--font-sora),sans-serif", letterSpacing:"-0.5px" }}>
+              Pensé pour tes{" "}
               <span className="bg-gradient-to-r from-orange-400 to-pink-400 bg-clip-text text-transparent">
-                productivité
+                révisions
               </span>
             </h2>
-          </motion.div>
+            <p className="text-white/50 max-w-xl mx-auto">Que tu prépares tes partiels, le bac ou un concours, FocusFlow t'aide à travailler mieux, pas plus.</p>
+          </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
-            {testimonials.map((t,i) => (
-              <motion.div key={i} initial={{ opacity:0, y:20 }} whileInView={{ opacity:1, y:0 }}
-                viewport={{ once:true }} transition={{ delay:i*0.1 }}>
+            {useCases.map((u) => (
+              <div key={u.title} className="reveal">
                 <GlassCard className="p-6 h-full">
-                  <div className="text-3xl mb-4">{t.emoji}</div>
-                  <p className="text-sm text-white/60 leading-relaxed mb-4 italic">« {t.text} »</p>
-                  <div>
-                    <div className="font-semibold text-white text-sm">{t.name}</div>
-                    <div className="text-xs text-white/30">{t.role}</div>
-                  </div>
+                  <div className="text-3xl mb-4">{u.emoji}</div>
+                  <h3 className="mb-2 text-base font-bold text-white">{u.title}</h3>
+                  <p className="text-sm text-white/50 leading-relaxed">{u.text}</p>
                 </GlassCard>
-              </motion.div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── FAQ ── */}
+      <section id="faq" className="relative py-24 px-6">
+        <div className="mx-auto max-w-3xl">
+          <div className="reveal mb-12 text-center">
+            <h2 className="text-3xl font-black sm:text-4xl text-white mb-4"
+              style={{ fontFamily:"var(--font-sora),sans-serif", letterSpacing:"-0.5px" }}>
+              Questions fréquentes
+            </h2>
+          </div>
+          <div className="space-y-3">
+            {faqs.map((f) => (
+              <details key={f.q} className="reveal group rounded-2xl border border-white/[0.08] bg-white/[0.03] px-6 py-4 open:bg-white/[0.05]">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-white [&::-webkit-details-marker]:hidden">
+                  {f.q}
+                  <ChevronDown className="h-5 w-5 flex-shrink-0 text-white/40 transition-transform group-open:rotate-180"/>
+                </summary>
+                <p className="mt-3 text-sm text-white/60 leading-relaxed">{f.a}</p>
+              </details>
             ))}
           </div>
         </div>
@@ -320,16 +344,16 @@ export default function LandingPage() {
       {/* ── CTA FINAL ── */}
       <section className="relative py-24 px-6">
         <div className="mx-auto max-w-3xl text-center">
-          <motion.div initial={{ opacity:0, y:20 }} whileInView={{ opacity:1, y:0 }} viewport={{ once:true }}>
+          <div className="reveal">
             <GlassCard className="p-12" glow="purple">
               <div className="absolute inset-0 rounded-2xl pointer-events-none"
                 style={{ background:"radial-gradient(ellipse at 50% 0%,rgba(124,58,237,0.15),transparent 70%)" }}/>
               <h2 className="mb-4 text-3xl font-black text-white sm:text-4xl relative"
-                style={{ fontFamily:"'Sora',sans-serif", letterSpacing:"-0.5px" }}>
-                Prêt à transformer ta productivité ?
+                style={{ fontFamily:"var(--font-sora),sans-serif", letterSpacing:"-0.5px" }}>
+                Prêt à transformer tes révisions ?
               </h2>
               <p className="mb-8 text-white/40 relative max-w-lg mx-auto leading-relaxed">
-                Rejoins des milliers d'utilisateurs qui ont déjà amélioré leur concentration et atteint leurs objectifs avec FocusFlow.
+                Crée ton compte en 30 secondes et lance ta première session de focus dès maintenant.
               </p>
               <Link href="/login">
                 <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
@@ -339,23 +363,29 @@ export default function LandingPage() {
                   <ArrowRight className="h-5 w-5"/>
                 </motion.button>
               </Link>
-              <p className="mt-4 text-xs text-white/20 relative">Aucune carte bancaire · Aucun engagement · 100% gratuit</p>
+              <p className="mt-4 text-xs text-white/40 relative">Aucune carte bancaire · Aucun engagement · 100% gratuit</p>
             </GlassCard>
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* ── FOOTER ── */}
-      <footer className="border-t border-white/[0.06] py-8 px-6">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 sm:flex-row">
+      <footer className="border-t border-white/[0.06] py-10 px-6">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-xl"
               style={{ background:"linear-gradient(135deg,#7c3aed,#6366f1)" }}>
               <Sparkles className="h-4 w-4 text-white"/>
             </div>
-            <span className="font-bold text-white" style={{ fontFamily:"'Sora',sans-serif" }}>FocusFlow</span>
+            <span className="font-bold text-white" style={{ fontFamily:"var(--font-sora),sans-serif" }}>FocusFlow</span>
           </div>
-          <p className="text-sm text-white/20">Conçu pour les esprits focalisés. Tous droits réservés.</p>
+          <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/50">
+            <Link href="#fonctionnalites" className="hover:text-white transition-colors">Fonctionnalités</Link>
+            <Link href="#faq" className="hover:text-white transition-colors">FAQ</Link>
+            <Link href="/mentions-legales" className="hover:text-white transition-colors">Mentions légales</Link>
+            <Link href="/confidentialite" className="hover:text-white transition-colors">Confidentialité</Link>
+          </nav>
+          <p className="text-sm text-white/40">© {new Date().getFullYear()} FocusFlow</p>
         </div>
       </footer>
 
