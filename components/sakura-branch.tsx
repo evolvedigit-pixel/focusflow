@@ -124,7 +124,18 @@ export function SakuraBranches({ items, onOpen, onDelete }: {
                         transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut", delay }}
                         whileHover={{ scale: 1.12, rotate: 0 }} whileTap={{ scale: 0.95 }}
                         className="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]">
-                        <SakuraFlower size={92} color={shadeFor(it.id)} />
+                        <span className="relative block">
+                          {/* Le soir, chaque fleur luit comme une petite lanterne */}
+                          {!day && (
+                            <motion.span aria-hidden="true" className="pointer-events-none absolute inset-[-34px] rounded-full"
+                              style={{ background: "radial-gradient(circle, rgba(255,200,220,0.9) 0%, rgba(255,160,200,0.45) 30%, rgba(247,130,180,0.15) 52%, transparent 70%)", mixBlendMode: "screen" }}
+                              animate={{ opacity: [0.55, 1, 0.55], scale: [0.95, 1.05, 0.95] }}
+                              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay }} />
+                          )}
+                          <span className="relative block" style={!day ? { filter: "brightness(1.08) drop-shadow(0 0 6px rgba(255,220,235,0.95)) drop-shadow(0 0 16px rgba(255,150,195,0.7))" } : undefined}>
+                            <SakuraFlower size={92} color={shadeFor(it.id)} />
+                          </span>
+                        </span>
                       </motion.button>
                       <button onClick={() => onOpen(it.id)} className="mt-1 max-w-[160px] px-1 text-center">
                         <span className="block truncate text-sm font-semibold text-white">{it.title}</span>
