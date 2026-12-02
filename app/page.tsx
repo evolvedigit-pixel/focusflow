@@ -127,7 +127,8 @@ export default function LandingPage() {
             </Link>
             <Link href="/login">
               <Button className="bg-gradient-to-r from-purple-500 to-cyan-500 text-white border-0 hover:opacity-90 shadow-lg">
-                Commencer gratuitement
+                <span className="sm:hidden">Commencer</span>
+                <span className="hidden sm:inline">Commencer gratuitement</span>
               </Button>
             </Link>
           </div>
