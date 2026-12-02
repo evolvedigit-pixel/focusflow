@@ -240,7 +240,8 @@ export default function FocusPage() {
 
   // L'astre du décor suit la progression de la session (« alchimie »)
   useEffect(() => {
-    setSessionSky({ progress: hasStarted || isBreak ? progress / 100 : 0 })
+    // Avant le départ, l'astre attend juste au-dessus de l'horizon, à gauche
+    setSessionSky({ progress: hasStarted || isBreak ? Math.max(0.04, progress / 100) : 0.04 })
   }, [progress, hasStarted, isBreak])
   useEffect(() => () => setSessionSky(null), [])
 
