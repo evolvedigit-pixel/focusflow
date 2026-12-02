@@ -109,17 +109,17 @@ function GoalCard({
               </h3>
             </div>
             {goal.description && (
-              <p className="text-xs text-white/40 mt-0.5 truncate">{goal.description}</p>
+              <p className="text-xs text-white/65 mt-0.5 truncate">{goal.description}</p>
             )}
             <div className="flex items-center gap-3 mt-2 flex-wrap">
               {daysLeft !== null && (
-                <div className="flex items-center gap-1 text-[10px] font-medium"
+                <div className="flex items-center gap-1 text-xs font-medium"
                   style={{ color: daysLeft < 0 ? "#ef4444" : daysLeft < 7 ? "#f59e0b" : "color-mix(in srgb, var(--color-white) 30%, transparent)" }}>
                   <Calendar size={10}/>
                   {daysLeft < 0 ? `${Math.abs(daysLeft)}j de retard` : daysLeft === 0 ? "Aujourd'hui !" : `${daysLeft}j restants`}
                 </div>
               )}
-              <div className="text-[10px] text-white/30">
+              <div className="text-xs text-white/55">
                 {doneSteps}/{totalSteps} étapes
               </div>
             </div>
@@ -128,11 +128,11 @@ function GoalCard({
           {/* Actions */}
           <div className="flex items-center gap-1 flex-shrink-0">
             <button onClick={() => onDelete(goal.id)}
-              className="w-7 h-7 flex items-center justify-center rounded-lg text-white/20 hover:text-red-400 hover:bg-red-500/10 transition-all">
+              className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-red-400 hover:bg-red-500/10 transition-all">
               <Trash2 size={13}/>
             </button>
             <button onClick={() => setExpanded(!expanded)}
-              className="w-7 h-7 flex items-center justify-center rounded-lg text-white/30 hover:text-white hover:bg-white/[0.06] transition-all">
+              className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-white hover:bg-white/[0.06] transition-all">
               {expanded ? <ChevronUp size={14}/> : <ChevronDown size={14}/>}
             </button>
           </div>
@@ -141,7 +141,7 @@ function GoalCard({
         {/* Barre de progression */}
         <div className="mt-4">
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-xs text-white/30">Progression</span>
+            <span className="text-xs text-white/55">Progression</span>
             <span className="text-xs font-bold" style={{ color: progress === 100 ? "#22c55e" : goal.color }}>
               {progress}%
             </span>
@@ -185,11 +185,11 @@ function GoalCard({
                           style={{ borderColor:`${goal.color}50` }}/>
                       )}
                     </button>
-                    <span className={cn("text-sm flex-1", step.completed ? "line-through text-white/30" : "text-white/70")}>
+                    <span className={cn("text-sm flex-1", step.completed ? "line-through text-white/55" : "text-white/70")}>
                       {step.title}
                     </span>
                     <button onClick={() => onDeleteStep(step.id)}
-                      className="opacity-0 group-hover:opacity-100 w-5 h-5 flex items-center justify-center rounded text-white/20 hover:text-red-400 transition-all">
+                      className="opacity-0 group-hover:opacity-100 w-5 h-5 flex items-center justify-center rounded text-white/55 hover:text-red-400 transition-all">
                       <X size={11}/>
                     </button>
                   </motion.div>
@@ -212,13 +212,13 @@ function GoalCard({
                     <Check size={13}/>
                   </button>
                   <button onClick={() => setAddingStep(false)}
-                    className="w-7 h-7 flex items-center justify-center rounded-lg text-white/30 hover:bg-white/[0.06] flex-shrink-0">
+                    className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:bg-white/[0.06] flex-shrink-0">
                     <X size={13}/>
                   </button>
                 </motion.div>
               ) : (
                 <button onClick={() => setAddingStep(true)}
-                  className="flex items-center gap-2 py-2 px-2 w-full text-xs text-white/25 hover:text-white/50 transition-colors rounded-xl hover:bg-white/[0.02]">
+                  className="flex items-center gap-2 py-2 px-2 w-full text-xs text-white/55 hover:text-white/50 transition-colors rounded-xl hover:bg-white/[0.02]">
                   <Plus size={13}/> Ajouter une étape
                 </button>
               )}
@@ -343,7 +343,7 @@ export default function GoalsPage() {
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl bg-gradient-to-r from-white to-white/60 bg-clip-text text-transparent">
             Objectifs
           </h1>
-          <p className="text-sm text-white/40 mt-0.5">Tes grandes ambitions, étape par étape</p>
+          <p className="text-sm text-white/65 mt-0.5">Tes grandes ambitions, étape par étape</p>
         </div>
         <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
           onClick={() => setShowAdd(true)}
@@ -366,7 +366,7 @@ export default function GoalsPage() {
                 <div className="text-xl font-black" style={{ color:s.color, fontFamily:"var(--font-display)" }}>
                   {s.value}
                 </div>
-                <div className="text-[10px] text-white/30 mt-0.5">{s.label}</div>
+                <div className="text-xs text-white/55 mt-0.5">{s.label}</div>
               </div>
             </motion.div>
           ))}
@@ -379,7 +379,7 @@ export default function GoalsPage() {
           {(["actifs","tous","termines"] as const).map(f => (
             <button key={f} onClick={() => setFilter(f)}
               className={cn("px-4 py-1.5 rounded-lg text-xs font-medium transition-all",
-                filter===f ? "bg-white/[0.12] text-white" : "text-white/40 hover:text-white/70")}>
+                filter===f ? "bg-white/[0.12] text-white" : "text-white/65 hover:text-white/70")}>
               {f==="actifs"?"En cours":f==="tous"?"Tous":"Terminés"}
             </button>
           ))}
@@ -395,11 +395,11 @@ export default function GoalsPage() {
             <span style={{ fontSize:52 }}>🎯</span>
           </motion.div>
           <h3 className="mt-4 text-lg font-bold text-white">Aucun objectif pour l'instant</h3>
-          <p className="mt-2 text-sm text-white/40 max-w-sm mx-auto">
+          <p className="mt-2 text-sm text-white/65 max-w-sm mx-auto">
             Définis tes grandes ambitions et découpe-les en étapes concrètes.
           </p>
           <div className="mt-6">
-            <p className="text-xs font-semibold text-white/30 uppercase tracking-wider mb-3">Suggestions</p>
+            <p className="text-xs font-semibold text-white/55 uppercase tracking-wider mb-3">Suggestions</p>
             <div className="flex flex-wrap gap-2 justify-center">
               {GOAL_SUGGESTIONS.map((s,i) => (
                 <motion.button key={i}
@@ -453,7 +453,7 @@ export default function GoalsPage() {
                 <h3 className="font-semibold text-white">Nouvel objectif</h3>
                 <motion.button whileHover={{ scale:1.1, rotate:90 }} whileTap={{ scale:0.9 }}
                   onClick={() => setShowAdd(false)}
-                  className="w-7 h-7 flex items-center justify-center rounded-lg text-white/40 hover:text-white hover:bg-white/[0.08]">
+                  className="w-7 h-7 flex items-center justify-center rounded-lg text-white/65 hover:text-white hover:bg-white/[0.08]">
                   <X className="h-4 w-4"/>
                 </motion.button>
               </div>
@@ -461,7 +461,7 @@ export default function GoalsPage() {
               <div className="p-6 space-y-4">
                 {/* Emoji picker */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-white/40 uppercase tracking-wider">Emoji</label>
+                  <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Emoji</label>
                   <div className="flex flex-wrap gap-1.5">
                     {GOAL_EMOJIS.map(e => (
                       <button key={e} onClick={() => setNewEmoji(e)}
@@ -475,7 +475,7 @@ export default function GoalsPage() {
 
                 {/* Titre */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-white/40 uppercase tracking-wider">Titre</label>
+                  <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Titre</label>
                   <Input value={newTitle} onChange={e => setNewTitle(e.target.value)}
                     placeholder="Mon grand objectif..."
                     className="bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl"
@@ -484,7 +484,7 @@ export default function GoalsPage() {
 
                 {/* Description */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-white/40 uppercase tracking-wider">Description (optionnel)</label>
+                  <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Description (optionnel)</label>
                   <Input value={newDesc} onChange={e => setNewDesc(e.target.value)}
                     placeholder="Décris ton objectif..."
                     className="bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl"/>
@@ -492,14 +492,14 @@ export default function GoalsPage() {
 
                 {/* Date cible */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-white/40 uppercase tracking-wider">Date cible (optionnel)</label>
+                  <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Date cible (optionnel)</label>
                   <Input type="date" value={newDate} onChange={e => setNewDate(e.target.value)}
                     className="bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl"/>
                 </div>
 
                 {/* Couleur */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-white/40 uppercase tracking-wider">Couleur</label>
+                  <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Couleur</label>
                   <div className="flex gap-2 flex-wrap">
                     {GOAL_COLORS.map(color => (
                       <button key={color} onClick={() => setNewColor(color)}

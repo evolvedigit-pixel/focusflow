@@ -118,7 +118,7 @@ export function Sidebar() {
             <nav className="flex max-h-[calc(100vh-3.5rem)] flex-col gap-1 overflow-y-auto p-4">
               {navGroups.map(group => (
                 <div key={group.title} className="mb-2">
-                  <p className="px-4 pb-1 text-[11px] font-semibold uppercase tracking-wider text-white/40">{group.title}</p>
+                  <p className="px-4 pb-1 text-xs font-semibold uppercase tracking-wider text-white/65">{group.title}</p>
                   {group.items.map(item => {
                     const isActive = isActivePath(pathname, item.href)
                     return (
@@ -155,7 +155,7 @@ export function Sidebar() {
         <nav className="flex-1 overflow-y-auto px-3 pb-4">
           {navGroups.map(group => (
             <div key={group.title} className="mb-5">
-              <p className="px-4 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/40">{group.title}</p>
+              <p className="px-4 pb-1.5 text-xs font-semibold uppercase tracking-wider text-white/65">{group.title}</p>
               <div className="space-y-0.5">
                 {group.items.map(item => {
                   const isActive = isActivePath(pathname, item.href)
@@ -184,7 +184,7 @@ export function Sidebar() {
             className={cn("flex items-center gap-3 rounded-xl p-3 transition-colors hover:bg-white/[0.05]", isActivePath(pathname, "/profile") && "bg-white/[0.05]")}>
             <div className="relative flex-shrink-0">
               <Avatar src={avatarUrl} initials={initials} size={40}/>
-              <div className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-brand text-[10px] font-bold text-on-brand"
+              <div className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-brand text-xs font-bold text-on-brand"
                 style={{ border:"1.5px solid var(--background)" }}>
                 {displayLevel}
               </div>
@@ -193,7 +193,7 @@ export function Sidebar() {
               <p className="truncate font-medium">{displayName}</p>
               <p className="text-xs text-amber-300/80">{displayXP.toLocaleString("fr-FR")} XP · niveau {displayLevel}</p>
             </div>
-            <User className="h-4 w-4 text-white/30"/>
+            <User className="h-4 w-4 text-white/55"/>
           </Link>
           <div className="mt-1 flex gap-1">
             <Link href="/settings"

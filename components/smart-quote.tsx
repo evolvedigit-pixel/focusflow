@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
+import { Flame, Trophy, Sun } from "lucide-react"
 import { QUOTES, contextualMessage, type QuoteContext } from "@/lib/quotes"
 
-const TONE_COLORS = { alert: "#fb923c", praise: "#4ade80", info: "#22d3ee" } as const
+const TONE_COLORS = { alert: "var(--gold)", praise: "#4ade80", info: "var(--brand)" } as const
+const TONE_ICONS = { alert: Flame, praise: Trophy, info: Sun } as const
 
 /** Un message lié à ta situation (série en danger, bravo…), puis des citations qui défilent */
 export function SmartQuote({ context, className = "" }: { context: Omit<QuoteContext, "hour">; className?: string }) {
@@ -25,8 +27,8 @@ export function SmartQuote({ context, className = "" }: { context: Omit<QuoteCon
     <div className={className}>
       {ctx && (
         <div className="mb-3 flex items-start gap-2 rounded-xl px-3 py-2 text-sm"
-          style={{ background: `${TONE_COLORS[ctx.tone]}14`, border: `1px solid ${TONE_COLORS[ctx.tone]}33`, color: TONE_COLORS[ctx.tone] }}>
-          <span>{ctx.emoji}</span>
+          style={{ background: `color-mix(in srgb, ${TONE_COLORS[ctx.tone]} 10%, transparent)`, border: `1px solid color-mix(in srgb, ${TONE_COLORS[ctx.tone]} 30%, transparent)`, color: TONE_COLORS[ctx.tone] }}>
+          {(() => { const I = TONE_ICONS[ctx.tone]; return <I className="mt-0.5 h-4 w-4 flex-shrink-0" /> })()}
           <span className="font-medium leading-snug">{ctx.text}</span>
         </div>
       )}
@@ -44,7 +46,7 @@ export function SmartQuote({ context, className = "" }: { context: Omit<QuoteCon
         </AnimatePresence>
       </div>
       <button onClick={() => setIndex(p => ((p ?? 0) + 1) % QUOTES.length)}
-        className="mt-2 text-xs text-white/40 hover:text-white/70 transition-colors">
+        className="mt-2 text-xs text-white/65 hover:text-white/70 transition-colors">
         Autre citation →
       </button>
     </div>

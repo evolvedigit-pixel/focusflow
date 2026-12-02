@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { motion } from "framer-motion"
-import { Loader2, Play, Share2, Check, ArrowRight, Plus, ListChecks, CalendarDays } from "lucide-react"
+import { Loader2, Play, Share2, Check, ArrowRight, Plus, ListChecks, CalendarDays, Flame, Zap } from "lucide-react"
 import { GlassCard } from "@/components/ui/glass-card"
 import { Button } from "@/components/ui/button"
 import { SmartQuote } from "@/components/smart-quote"
@@ -115,7 +115,7 @@ function WeekGlance({ week, goalH, profile }: { week: number[]; goalH: number; p
                     style={{ background: i === today ? "var(--brand)" : i < today ? "color-mix(in srgb, var(--color-white) 28%, transparent)" : "color-mix(in srgb, var(--color-white) 6%, transparent)", minHeight: 3 }}
                     initial={{ height: 0 }} animate={{ height: `${(m / max) * 100}%` }} transition={{ duration: 0.6, delay: i * 0.04 }} />
                 </div>
-                <span className={`text-[11px] ${i === today ? "font-bold text-white" : "text-white/40"}`}>{DAYS[i]}</span>
+                <span className={`text-xs ${i === today ? "font-bold text-white" : "text-white/65"}`}>{DAYS[i]}</span>
               </div>
             ))}
           </div>
@@ -224,7 +224,7 @@ export default function DashboardPage() {
           <div className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full bg-brand/20 blur-3xl" />
           <div className="relative grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center">
             <div>
-              <p className="text-sm text-white/60">Salut {firstName} 👋</p>
+              <p className="text-sm text-white/60">Salut {firstName}</p>
               <h1 className="mt-1 text-2xl font-black sm:text-3xl" style={{ fontFamily: "var(--font-display)" }}>
                 {todaySessions.length === 0 ? "Prêt pour ta première session ?" : `${fmtMin(todayMinutes)} de focus aujourd'hui`}
               </h1>
@@ -240,14 +240,14 @@ export default function DashboardPage() {
                 </Link>
               </div>
               <div className="mt-5 flex flex-wrap gap-2 text-xs">
-                <span className="rounded-full border border-orange-400/25 bg-orange-400/10 px-3 py-1 text-orange-300">🔥 Série : {streak} jour{streak > 1 ? "s" : ""}</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--gold)_35%,transparent)] bg-[color-mix(in_srgb,var(--gold)_12%,transparent)] px-3 py-1 text-gold"><Flame className="h-3.5 w-3.5" /> Série : {streak} jour{streak > 1 ? "s" : ""}</span>
                 {exam && (
-                  <span className="rounded-full border border-violet-300/25 bg-violet-400/10 px-3 py-1 text-violet-200">
-                    📅 {exam.name} {exam.days === 0 ? "aujourd'hui" : `dans ${exam.days} jour${exam.days > 1 ? "s" : ""}`}
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-3 py-1 text-white/75">
+                    <CalendarDays className="h-3.5 w-3.5" /> {exam.name} {exam.days === 0 ? "aujourd'hui" : `dans ${exam.days} jour${exam.days > 1 ? "s" : ""}`}
                   </span>
                 )}
                 {multiplier > 1 && (
-                  <span className="rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1 text-amber-200">⚡ Bonus XP ×{multiplier.toString().replace(".", ",")}</span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--gold)_35%,transparent)] bg-[color-mix(in_srgb,var(--gold)_12%,transparent)] px-3 py-1 text-gold"><Zap className="h-3.5 w-3.5" /> Bonus XP ×{multiplier.toString().replace(".", ",")}</span>
                 )}
               </div>
             </div>
@@ -271,7 +271,7 @@ export default function DashboardPage() {
         <WeekGlance week={week} goalH={goalH} profile={profile} />
       </motion.div>
 
-      <p className="pb-4 text-center text-xs text-white/40">
+      <p className="pb-4 text-center text-xs text-white/65">
         Tes habitudes, ton planning et tes stats détaillées sont dans le menu.{" "}
         <Link href="/analytics" className="inline-flex items-center gap-1 text-violet-300 hover:underline">Analyse <ArrowRight className="h-3 w-3" /></Link>
       </p>

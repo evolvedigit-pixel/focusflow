@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   Plus, ChevronLeft, ChevronRight, Flame, TrendingUp,
-  X, Check, Loader2, Sparkles, Trash2, BarChart2,
+  X, Check, Loader2, Sprout, Sparkles, Trash2, BarChart2,
 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { createClient } from "@/lib/supabase/client"
@@ -21,7 +21,7 @@ const HABIT_SUGGESTIONS = [
   { name:"Sport 30 min",         emoji:"🏃", color:"#22c55e" },
   { name:"Lecture",              emoji:"📚", color:"#06b6d4" },
   { name:"Boire 2L d'eau",       emoji:"💧", color:"#3b82f6" },
-  { name:"Réviser les cours",    emoji:"✏️", color:"#f59e0b" },
+  { name:"Réviser les cours",    emoji:"✏️", color:"var(--gold)" },
   { name:"Pas de réseaux sociaux", emoji:"📵", color:"#ef4444" },
 ]
 
@@ -87,7 +87,7 @@ function HabitGraph({ habit, entries30 }: { habit: Habit; entries30: HabitEntry[
           <span className="text-sm font-bold text-white">{habit.name}</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-white/30">{completedDays}/30 jours</span>
+          <span className="text-xs text-white/55">{completedDays}/30 jours</span>
           <div className="px-2.5 py-1 rounded-lg text-xs font-bold"
             style={{ background:`${habit.color}20`, color:habit.color }}>
             {pct}%
@@ -112,7 +112,7 @@ function HabitGraph({ habit, entries30 }: { habit: Habit; entries30: HabitEntry[
                   ? "color-mix(in srgb, var(--color-white) 3%, transparent)"
                   : done
                   ? habit.color
-                  : "color-mix(in srgb, var(--color-white) 6%, transparent)",
+                  : "color-mix(in srgb, var(--color-white) 60%, transparent)",
                 border: today ? `1px solid ${habit.color}` : "none",
                 opacity: future ? 0.3 : 1,
                 boxShadow: done ? `0 0 4px ${habit.color}40` : "none",
@@ -126,7 +126,7 @@ function HabitGraph({ habit, entries30 }: { habit: Habit; entries30: HabitEntry[
       {/* Labels semaines */}
       <div className="flex relative z-10" style={{ gap:0 }}>
         {weekLabels.map((label, i) => (
-          <div key={i} className="text-[9px] text-white/20" style={{ width:`${100/weekLabels.length}%` }}>
+          <div key={i} className="text-xs text-white/55" style={{ width:`${100/weekLabels.length}%` }}>
             {label}
           </div>
         ))}
@@ -142,11 +142,11 @@ function HabitGraph({ habit, entries30 }: { habit: Habit; entries30: HabitEntry[
       </div>
 
       {/* Message tendance */}
-      <div className="mt-2 text-[10px] relative z-10" style={{ color:"color-mix(in srgb, var(--color-white) 30%, transparent)" }}>
-        {pct >= 80 ? "🔥 Excellente régularité !"
-         : pct >= 50 ? "📈 Bonne progression, continue !"
-         : pct >= 20 ? "🌱 En développement, tiens bon"
-         : "💪 Commence dès aujourd'hui"}
+      <div className="mt-2 text-xs relative z-10" style={{ color:"color-mix(in srgb, var(--color-white) 60%, transparent)" }}>
+        {pct >= 80 ? "Excellente régularité !"
+         : pct >= 50 ? "Bonne progression, continue !"
+         : pct >= 20 ? "En développement, tiens bon"
+         : "Commence dès aujourd'hui"}
       </div>
     </div>
   )
@@ -258,11 +258,11 @@ export default function HabitsPage() {
   }
 
   const getScoreMessage = () => {
-    if (successRate === 0) return { msg:"Lance-toi ! Chaque habitude compte 💪", color:"color-mix(in srgb, var(--color-white) 30%, transparent)" }
-    if (successRate < 30)  return { msg:"Bon début, continue sur ta lancée 🌱", color:"#22c55e" }
-    if (successRate < 60)  return { msg:"Tu es sur la bonne voie, ne lâche pas ! 🔥", color:"#f59e0b" }
-    if (successRate < 80)  return { msg:"Excellente semaine, tu es en feu ! ⚡", color:"var(--brand)" }
-    return                        { msg:"Semaine parfaite ! Tu es inarrêtable 👑", color:"var(--brand)" }
+    if (successRate === 0) return { msg:"Lance-toi ! Chaque habitude compte", color:"color-mix(in srgb, var(--color-white) 60%, transparent)" }
+    if (successRate < 30)  return { msg:"Bon début, continue sur ta lancée", color:"#22c55e" }
+    if (successRate < 60)  return { msg:"Tu es sur la bonne voie, ne lâche pas !", color:"var(--gold)" }
+    if (successRate < 80)  return { msg:"Excellente semaine, tu es en feu !", color:"var(--brand)" }
+    return                        { msg:"Semaine parfaite ! Tu es inarrêtable", color:"var(--brand)" }
   }
 
   const scoreMsg = getScoreMessage()
@@ -277,7 +277,7 @@ export default function HabitsPage() {
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl bg-gradient-to-r from-white to-white/60 bg-clip-text text-transparent">
             Suivi des Habitudes
           </h1>
-          <p className="text-sm text-white/40 mt-0.5">Ta seule habitude à prendre, c'est celle de remplir ce tableau !</p>
+          <p className="text-sm text-white/65 mt-0.5">Ta seule habitude à prendre, c'est celle de remplir ce tableau !</p>
         </div>
         <div className="flex items-center gap-2">
           {habits.length > 0 && (
@@ -308,7 +308,7 @@ export default function HabitsPage() {
           </div>
           <div>
             <p className="text-2xl font-bold text-orange-400">{getStreak()}</p>
-            <p className="text-xs text-white/40">Jours de suite</p>
+            <p className="text-xs text-white/65">Jours de suite</p>
           </div>
         </div>
         <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] backdrop-blur-md px-5 py-4 flex items-center gap-3">
@@ -317,7 +317,7 @@ export default function HabitsPage() {
           </div>
           <div>
             <p className="text-2xl font-bold text-green-400">{successRate}%</p>
-            <p className="text-xs text-white/40">Réussite cette semaine</p>
+            <p className="text-xs text-white/65">Réussite cette semaine</p>
           </div>
         </div>
       </motion.div>
@@ -342,11 +342,11 @@ export default function HabitsPage() {
               <div className="flex items-center gap-2 mb-5">
                 <BarChart2 className="h-4 w-4 text-violet-400"/>
                 <h2 className="font-semibold text-white">Progression sur 30 jours</h2>
-                <span className="text-xs text-white/30 ml-1">— chaque barre = 1 jour</span>
+                <span className="text-xs text-white/55 ml-1">— chaque barre = 1 jour</span>
               </div>
 
               {/* Légende */}
-              <div className="flex items-center gap-4 mb-5 text-[10px] text-white/30">
+              <div className="flex items-center gap-4 mb-5 text-xs text-white/55">
                 <div className="flex items-center gap-1.5">
                   <div className="w-3 h-3 rounded-sm bg-violet-500"/>
                   <span>Complété</span>
@@ -381,14 +381,14 @@ export default function HabitsPage() {
           className="rounded-2xl p-8 text-center"
           style={{ background:"color-mix(in srgb, var(--color-white) 2%, transparent)", border:"1px dashed color-mix(in srgb, var(--color-white) 8%, transparent)" }}>
           <motion.div animate={{ y:[0,-8,0] }} transition={{ duration:3, repeat:Infinity }}>
-            <span style={{ fontSize:52 }}>🌱</span>
+            <Sprout className="mx-auto h-12 w-12 text-brand" />
           </motion.div>
           <h3 className="mt-4 text-lg font-bold text-white">Commence ta première habitude</h3>
-          <p className="mt-2 text-sm text-white/40 max-w-sm mx-auto">
+          <p className="mt-2 text-sm text-white/65 max-w-sm mx-auto">
             Les grandes transformations commencent par de petites habitudes quotidiennes. Choisis-en une et ne brise jamais la chaîne.
           </p>
           <div className="mt-6">
-            <p className="text-xs font-semibold text-white/30 uppercase tracking-wider mb-3">Suggestions populaires</p>
+            <p className="text-xs font-semibold text-white/55 uppercase tracking-wider mb-3">Suggestions populaires</p>
             <div className="flex flex-wrap gap-2 justify-center">
               {HABIT_SUGGESTIONS.map((s,i) => (
                 <motion.button key={i}
@@ -397,7 +397,7 @@ export default function HabitsPage() {
                   onClick={() => addHabit(s.name, s.color)}
                   className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-all"
                   style={{ background:`${s.color}15`, border:`1px solid ${s.color}30`, color:"color-mix(in srgb, var(--color-white) 70%, transparent)" }}>
-                  <span>{s.emoji}</span> {s.name}
+                  <Plus className="h-3.5 w-3.5" /> {s.name}
                 </motion.button>
               ))}
             </div>
@@ -422,7 +422,7 @@ export default function HabitsPage() {
             </motion.button>
             <div className="flex flex-col items-center">
               <span className="text-sm font-semibold text-white">Semaine</span>
-              <span className="text-xs text-white/40">
+              <span className="text-xs text-white/65">
                 {weekDates[0].toLocaleDateString("fr-FR",{day:"numeric",month:"short"})} –{" "}
                 {weekDates[6].toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"})}
               </span>
@@ -444,13 +444,13 @@ export default function HabitsPage() {
           </div>
 
           <div className="grid border-b border-white/[0.06]" style={{ gridTemplateColumns:"200px repeat(7, 1fr)" }}>
-            <div className="px-5 py-3 text-xs font-medium text-white/40 uppercase tracking-wider">Habitudes</div>
+            <div className="px-5 py-3 text-xs font-medium text-white/65 uppercase tracking-wider">Habitudes</div>
             {DAYS.map((day,i) => {
               const date = weekDates[i]
               const today = isToday(date)
               return (
                 <div key={day} className={cn("flex flex-col items-center py-3 border-l border-white/[0.04]", today && "bg-violet-500/[0.06]")}>
-                  <span className={cn("text-[10px] font-medium uppercase tracking-wider", today ? "text-violet-400" : "text-white/40")}>{day}</span>
+                  <span className={cn("text-xs font-medium uppercase tracking-wider", today ? "text-violet-400" : "text-white/65")}>{day}</span>
                   <span className={cn("text-sm font-bold mt-0.5 w-7 h-7 flex items-center justify-center rounded-full",
                     today ? "bg-violet-500 text-white shadow-lg shadow-violet-500/40" : "text-white/70")}>
                     {date.getDate()}
@@ -476,7 +476,7 @@ export default function HabitsPage() {
                     <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor:habit.color }}/>
                     <span className="text-sm font-medium text-white/90 truncate flex-1">{habit.name}</span>
                     <button onClick={() => deleteHabit(habit.id)}
-                      className="opacity-0 group-hover:opacity-100 w-5 h-5 flex items-center justify-center rounded text-white/30 hover:text-red-400 transition-all flex-shrink-0">
+                      className="opacity-0 group-hover:opacity-100 w-5 h-5 flex items-center justify-center rounded text-white/55 hover:text-red-400 transition-all flex-shrink-0">
                       <Trash2 className="h-3.5 w-3.5"/>
                     </button>
                   </div>
@@ -510,7 +510,7 @@ export default function HabitsPage() {
 
           <div className="px-5 py-3 border-t border-white/[0.06]">
             <button onClick={() => setShowAdd(true)}
-              className="w-full py-2 rounded-xl border border-dashed border-white/[0.1] text-xs text-white/30 hover:text-white/60 hover:border-white/20 transition-all">
+              className="w-full py-2 rounded-xl border border-dashed border-white/[0.1] text-xs text-white/55 hover:text-white/60 hover:border-white/20 transition-all">
               + Ajouter une nouvelle habitude
             </button>
           </div>
@@ -533,32 +533,32 @@ export default function HabitsPage() {
                 <h3 className="text-sm font-semibold text-white">Nouvelle habitude</h3>
                 <motion.button whileHover={{ scale:1.1, rotate:90 }} whileTap={{ scale:0.9 }}
                   onClick={() => setShowAdd(false)}
-                  className="w-7 h-7 flex items-center justify-center rounded-lg text-white/40 hover:text-white hover:bg-white/[0.08] transition-colors">
+                  className="w-7 h-7 flex items-center justify-center rounded-lg text-white/65 hover:text-white hover:bg-white/[0.08] transition-colors">
                   <X className="h-4 w-4"/>
                 </motion.button>
               </div>
               <div className="px-6 pt-4">
-                <p className="text-xs font-medium text-white/30 uppercase tracking-wider mb-2">Suggestions rapides</p>
+                <p className="text-xs font-medium text-white/55 uppercase tracking-wider mb-2">Suggestions rapides</p>
                 <div className="flex flex-wrap gap-1.5 mb-4">
                   {HABIT_SUGGESTIONS.map((s,i) => (
                     <button key={i} onClick={() => { setNewHabitName(s.name); setNewHabitColor(s.color) }}
                       className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs transition-all"
                       style={{ background:`${s.color}15`, border:`1px solid ${s.color}25`, color:"color-mix(in srgb, var(--color-white) 60%, transparent)" }}>
-                      {s.emoji} {s.name}
+                      {s.name}
                     </button>
                   ))}
                 </div>
               </div>
               <div className="px-6 pb-6 space-y-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-white/40 uppercase tracking-wider">Nom de l'habitude</label>
+                  <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Nom de l'habitude</label>
                   <Input value={newHabitName} onChange={e => setNewHabitName(e.target.value)}
                     placeholder="Ex: Méditation, Sport, Lecture..."
                     className="bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl"
                     autoFocus onKeyDown={e => e.key==="Enter" && addHabit()}/>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-white/40 uppercase tracking-wider">Couleur</label>
+                  <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Couleur</label>
                   <div className="flex gap-2 flex-wrap">
                     {COLORS.map(color => (
                       <button key={color} onClick={() => setNewHabitColor(color)}

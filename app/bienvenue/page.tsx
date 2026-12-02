@@ -76,7 +76,7 @@ export default function Bienvenue() {
           </div>
           <div className="mt-4 flex gap-2">
             <input value={custom} onChange={e => setCustom(e.target.value)} onKeyDown={e => e.key === "Enter" && addCustom()}
-              placeholder="Une autre matière…" className="flex-1 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-violet-400 focus:outline-none" />
+              placeholder="Une autre matière…" className="flex-1 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder:text-white/55 focus:border-violet-400 focus:outline-none" />
             <button onClick={addCustom} className="rounded-xl border border-white/10 px-4 text-sm text-white/70 hover:text-white">Ajouter</button>
           </div>
         </div>
@@ -89,7 +89,7 @@ export default function Bienvenue() {
       body: (
         <div className="space-y-3">
           <input value={examName} onChange={e => setExamName(e.target.value)} placeholder="ex. Partiels de janvier, Bac blanc…"
-            className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-white placeholder:text-white/30 focus:border-violet-400 focus:outline-none" />
+            className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-white placeholder:text-white/55 focus:border-violet-400 focus:outline-none" />
           <input type="date" value={examDate} min={new Date().toISOString().slice(0, 10)} onChange={e => setExamDate(e.target.value)}
             className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-white [color-scheme:dark] focus:border-violet-400 focus:outline-none" />
         </div>
@@ -107,7 +107,7 @@ export default function Bienvenue() {
           </div>
           <input type="range" min={2} max={40} value={goal} onChange={e => setGoal(Number(e.target.value))}
             className="mt-6 w-full accent-violet-500" aria-label="Objectif d'heures par semaine" />
-          <div className="mt-1 flex justify-between text-xs text-white/40"><span>2 h</span><span>40 h</span></div>
+          <div className="mt-1 flex justify-between text-xs text-white/65"><span>2 h</span><span>40 h</span></div>
         </div>
       ),
       canNext: true,
@@ -121,7 +121,7 @@ export default function Bienvenue() {
       <div className="w-full max-w-xl">
         <div className="mb-8 flex items-center justify-between">
           <Logo size={34} />
-          <button onClick={() => finish(false)} className="text-sm text-white/40 hover:text-white">Passer</button>
+          <button onClick={() => finish(false)} className="text-sm text-white/65 hover:text-white">Passer</button>
         </div>
         <div className="mb-6 flex gap-2">
           {steps.map((_, i) => (

@@ -53,7 +53,7 @@ export function ExamPlanner({ weekStart, tasks, onCreated }: {
   }
 
   if (!profile) return null
-  const inputCls = "rounded-xl border border-line bg-panel px-3 py-2 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-[var(--brand)]"
+  const inputCls = "rounded-xl border border-line bg-panel px-3 py-2 text-sm text-white placeholder:text-white/65 focus:outline-none focus:border-[var(--brand)]"
 
   return (
     <GlassCard className="p-5">
@@ -97,7 +97,7 @@ export function ExamPlanner({ weekStart, tasks, onCreated }: {
               <span className="font-semibold">{ex.name}</span>
               {ex.subject && <span className="text-white/50">· {ex.subject}</span>}
               <span className={d <= 7 ? "text-orange-300" : "text-white/60"}>{d === 0 ? "aujourd'hui" : `J-${d}`}</span>
-              <button onClick={() => deleteExam(ex.id)} aria-label={`Supprimer ${ex.name}`} className="text-white/30 hover:text-red-400"><Trash2 className="h-3.5 w-3.5" /></button>
+              <button onClick={() => deleteExam(ex.id)} aria-label={`Supprimer ${ex.name}`} className="text-white/55 hover:text-red-400"><Trash2 className="h-3.5 w-3.5" /></button>
             </span>
           )
         })}

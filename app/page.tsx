@@ -5,7 +5,7 @@ import { useEffect, useState } from "react"
 import { motion } from "framer-motion"
 import {
   ArrowRight, Timer, Trophy, BarChart3, Zap, Target, Flame, BookOpen,
-  CheckSquare, Calendar, ChevronDown, Check,
+  CheckSquare, Calendar, ChevronDown, Check, GraduationCap, Lightbulb,
 } from "lucide-react"
 import { Logo } from "@/components/logo"
 import { SkyBackdrop } from "@/components/sky-backdrop"
@@ -20,14 +20,14 @@ const highlights = [
     img: "/landing/focus.jpg", alt: "Le timer de Kanzen en plein écran pendant une session de maths",
   },
   {
-    icon: Zap, tag: "Motivation", color: "#fbbf24",
+    icon: Zap, tag: "Motivation", color: "var(--gold)",
     title: "De l'XP pour chaque effort",
     text: "Sessions, tâches, habitudes, journal : tout rapporte de l'XP. Trois quêtes par jour te donnent un objectif clair, et ta série de jours multiplie tes gains jusqu'à ×1,5.",
     points: ["Quêtes du jour", "Niveaux et classement", "Bonus de série"],
     img: "/landing/dashboard.jpg", alt: "Le tableau de bord avec le bouton Lancer une session et les quêtes du jour",
   },
   {
-    icon: BarChart3, tag: "Progression", color: "#22d3ee",
+    icon: BarChart3, tag: "Progression", color: "var(--brand)",
     title: "Tes progrès, enfin visibles",
     text: "Ton année de travail case par case, ta meilleure heure pour te concentrer, ton temps par matière et ton objectif de la semaine.",
     points: ["Calendrier de l'année", "Temps par matière", "Comparaison avec la semaine passée"],
@@ -45,9 +45,9 @@ const features = [
 ]
 
 const useCases = [
-  { emoji: "🎓", title: "Partiels & examens", text: "Ajoute ta date d'examen, découpe chaque matière en sessions courtes et suis le compte à rebours jusqu'au jour J." },
-  { emoji: "📚", title: "Bac, concours & prépa", text: "Tiens le rythme sur des mois grâce aux séries de jours et aux habitudes : la régularité bat les nuits blanches." },
-  { emoji: "💡", title: "Projets & mémoire", text: "Transforme un gros projet en tâches concrètes, note ce que tu apprends dans ton journal et avance sans procrastiner." },
+  { icon: GraduationCap, title: "Partiels & examens", text: "Ajoute ta date d'examen, découpe chaque matière en sessions courtes et suis le compte à rebours jusqu'au jour J." },
+  { icon: BookOpen, title: "Bac, concours & prépa", text: "Tiens le rythme sur des mois grâce aux séries de jours et aux habitudes : la régularité bat les nuits blanches." },
+  { icon: Lightbulb, title: "Projets & mémoire", text: "Transforme un gros projet en tâches concrètes, note ce que tu apprends dans ton journal et avance sans procrastiner." },
 ]
 
 const faqs = [
@@ -148,7 +148,7 @@ export default function LandingPage() {
         <div className="mx-auto max-w-6xl">
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-3xl text-center">
             <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.04] px-4 py-1.5 text-sm text-white/70">
-              🎓 L'app de révision gamifiée pour étudiants
+              <GraduationCap className="h-4 w-4 text-brand" /> L'app de révision gamifiée pour étudiants
             </p>
             <h1 className="font-black tracking-tight text-white" style={{ ...sora, fontSize: "clamp(40px,6.5vw,80px)", lineHeight: 1.02, letterSpacing: "-2px" }}>
               Révise mieux,<br /><span className="text-brand">pas plus.</span>
@@ -236,7 +236,7 @@ export default function LandingPage() {
           <div className="grid gap-4 sm:grid-cols-3">
             {useCases.map(u => (
               <div key={u.title} className="reveal rounded-2xl border border-white/[0.08] bg-white/[0.03] p-6">
-                <div className="mb-4 text-3xl">{u.emoji}</div>
+                <u.icon className="mb-4 h-8 w-8 text-brand" />
                 <h3 className="mb-2 font-bold text-white">{u.title}</h3>
                 <p className="text-sm leading-relaxed text-white/60">{u.text}</p>
               </div>
@@ -254,7 +254,7 @@ export default function LandingPage() {
               <details key={f.q} className="reveal group rounded-2xl border border-white/[0.08] bg-white/[0.03] px-6 py-4 open:bg-white/[0.05]">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-white [&::-webkit-details-marker]:hidden">
                   {f.q}
-                  <ChevronDown className="h-5 w-5 flex-shrink-0 text-white/40 transition-transform group-open:rotate-180" />
+                  <ChevronDown className="h-5 w-5 flex-shrink-0 text-white/65 transition-transform group-open:rotate-180" />
                 </summary>
                 <p className="mt-3 text-sm leading-relaxed text-white/60">{f.a}</p>
               </details>
@@ -272,7 +272,7 @@ export default function LandingPage() {
           <Link href="/signup" className="mt-8 inline-flex h-14 items-center gap-2 rounded-2xl bg-brand px-8 font-bold text-on-brand shadow-[0_10px_40px_color-mix(in srgb, var(--brand) 45%, transparent)] hover:bg-brand-hover">
             Commencer gratuitement <ArrowRight className="h-5 w-5" />
           </Link>
-          <p className="mt-4 text-xs text-white/40">Aucune carte bancaire · Aucun engagement</p>
+          <p className="mt-4 text-xs text-white/65">Aucune carte bancaire · Aucun engagement</p>
         </div>
       </section>
 
@@ -288,7 +288,7 @@ export default function LandingPage() {
             <Link href="/mentions-legales" className="transition-colors hover:text-white">Mentions légales</Link>
             <Link href="/confidentialite" className="transition-colors hover:text-white">Confidentialité</Link>
           </nav>
-          <p className="text-sm text-white/40">© {new Date().getFullYear()} Kanzen</p>
+          <p className="text-sm text-white/65">© {new Date().getFullYear()} Kanzen</p>
         </div>
       </footer>
     </div>

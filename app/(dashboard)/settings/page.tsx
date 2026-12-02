@@ -173,12 +173,12 @@ export default function SettingsPage() {
             </div>
             <div>
               <h2 className="font-semibold text-white">Adresse email</h2>
-              <p className="text-xs text-white/40">Un email de confirmation sera envoyé</p>
+              <p className="text-xs text-white/65">Un email de confirmation sera envoyé</p>
             </div>
           </div>
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-white/40 uppercase tracking-wider">Nouvel email</label>
+              <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Nouvel email</label>
               <Input value={newEmail} onChange={e => setNewEmail(e.target.value)}
                 placeholder="nouveau@email.com" type="email"
                 className="bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl"
@@ -205,19 +205,19 @@ export default function SettingsPage() {
             </div>
             <div>
               <h2 className="font-semibold text-white">Mot de passe</h2>
-              <p className="text-xs text-white/40">Minimum 6 caractères</p>
+              <p className="text-xs text-white/65">Minimum 6 caractères</p>
             </div>
           </div>
           <div className="space-y-3">
             {/* Nouveau mot de passe */}
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-white/40 uppercase tracking-wider">Nouveau mot de passe</label>
+              <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Nouveau mot de passe</label>
               <div className="relative">
                 <Input value={newPwd} onChange={e => setNewPwd(e.target.value)}
                   placeholder="••••••••" type={showNew ? "text" : "password"}
                   className="bg-white/[0.04] border-white/[0.08] focus:border-cyan-500/50 rounded-xl pr-10"/>
                 <button onClick={() => setShowNew(!showNew)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60 transition-colors">
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-white/55 hover:text-white/60 transition-colors">
                   {showNew ? <EyeOff size={16}/> : <Eye size={16}/>}
                 </button>
               </div>
@@ -229,7 +229,7 @@ export default function SettingsPage() {
                       style={{ background:pwdStrength.color }}
                       animate={{ width:pwdStrength.width }} transition={{ duration:0.3 }}/>
                   </div>
-                  <div className="text-[10px] font-medium" style={{ color:pwdStrength.color }}>
+                  <div className="text-xs font-medium" style={{ color:pwdStrength.color }}>
                     Force : {pwdStrength.label}
                   </div>
                 </div>
@@ -238,7 +238,7 @@ export default function SettingsPage() {
 
             {/* Confirmer */}
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-white/40 uppercase tracking-wider">Confirmer le mot de passe</label>
+              <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Confirmer le mot de passe</label>
               <div className="relative">
                 <Input value={confirmPwd} onChange={e => setConfirmPwd(e.target.value)}
                   placeholder="••••••••" type={showConfirm ? "text" : "password"}
@@ -246,15 +246,15 @@ export default function SettingsPage() {
                     confirmPwd && confirmPwd !== newPwd ? "border-red-500/50" : confirmPwd && confirmPwd === newPwd ? "border-green-500/50" : "focus:border-cyan-500/50")}
                   onKeyDown={e => e.key==="Enter" && handleChangePassword()}/>
                 <button onClick={() => setShowConfirm(!showConfirm)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/60 transition-colors">
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-white/55 hover:text-white/60 transition-colors">
                   {showConfirm ? <EyeOff size={16}/> : <Eye size={16}/>}
                 </button>
               </div>
               {confirmPwd && confirmPwd !== newPwd && (
-                <p className="text-[10px] text-red-400">Les mots de passe ne correspondent pas</p>
+                <p className="text-xs text-red-400">Les mots de passe ne correspondent pas</p>
               )}
               {confirmPwd && confirmPwd === newPwd && (
-                <p className="text-[10px] text-green-400">✓ Les mots de passe correspondent</p>
+                <p className="text-xs text-green-400">✓ Les mots de passe correspondent</p>
               )}
             </div>
 
@@ -284,7 +284,7 @@ export default function SettingsPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-white/80">Supprimer mon compte</p>
-                  <p className="text-xs text-white/40 mt-0.5">
+                  <p className="text-xs text-white/65 mt-0.5">
                     Cette action est irréversible. Toutes tes données seront supprimées.
                   </p>
                 </div>
@@ -299,13 +299,13 @@ export default function SettingsPage() {
               <motion.div initial={{ opacity:0, y:8 }} animate={{ opacity:1, y:0 }} className="space-y-4">
                 <div className="rounded-xl p-4"
                   style={{ background:"rgba(239,68,68,0.08)", border:"1px solid rgba(239,68,68,0.2)" }}>
-                  <p className="text-sm font-semibold text-red-400 mb-1">⚠️ Action irréversible</p>
+                  <p className="text-sm font-semibold text-red-400 mb-1">Action irréversible</p>
                   <p className="text-xs text-white/50">
                     Toutes tes tâches, habitudes, sessions de focus, notes de journal et ta progression seront définitivement supprimées.
                   </p>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-white/40 uppercase tracking-wider">
+                  <label className="text-xs font-medium text-white/65 uppercase tracking-wider">
                     Tape <span className="text-red-400 font-bold">SUPPRIMER</span> pour confirmer
                   </label>
                   <Input value={deleteInput} onChange={e => setDeleteInput(e.target.value)}

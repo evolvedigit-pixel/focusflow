@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { Plus, Search, X, Loader2, BookOpen, Trash2 } from "lucide-react"
+import { Plus, Search, X, Loader2, BookOpen, Trash2, Brain, Award, TrendingUp, Construction, HeartHandshake, PenLine } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { createClient } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
@@ -10,12 +10,12 @@ import { awardXP } from "@/lib/xp"
 import { SakuraBranches, SakuraFlower, shadeFor, SAKURA_SHADES } from "@/components/sakura-branch"
 
 const CATEGORIES = [
-  { id:"apprentissage", label:"Ce que j'ai appris",   color:"var(--brand)", emoji:"🧠" },
-  { id:"fierté",        label:"Ce dont je suis fier", color:"#06b6d4", emoji:"💪" },
-  { id:"amélioration",  label:"Ce que j'améliore",    color:"#22c55e", emoji:"📈" },
-  { id:"blocage",       label:"Ce qui m'a bloqué",    color:"#f59e0b", emoji:"🚧" },
-  { id:"gratitude",     label:"Gratitude",            color:"#ec4899", emoji:"🙏" },
-  { id:"libre",         label:"Note libre",           color:"#6b7280", emoji:"✏️"  },
+  { id:"apprentissage", label:"Ce que j'ai appris",   color:"var(--brand)", icon:Brain },
+  { id:"fierté",        label:"Ce dont je suis fier", color:"var(--brand)", icon:Award },
+  { id:"amélioration",  label:"Ce que j'améliore",    color:"var(--brand)", icon:TrendingUp },
+  { id:"blocage",       label:"Ce qui m'a bloqué",    color:"var(--brand)", icon:Construction },
+  { id:"gratitude",     label:"Gratitude",            color:"var(--brand)", icon:HeartHandshake },
+  { id:"libre",         label:"Note libre",           color:"var(--brand)", icon:PenLine },
 ]
 
 const MOODS = [
@@ -29,12 +29,12 @@ const MOODS = [
 const POSTIT_COLORS = SAKURA_SHADES
 
 const JOURNAL_PROMPTS = [
-  { prompt:"Qu'est-ce que j'ai appris aujourd'hui ?",     category:"apprentissage", emoji:"🧠" },
-  { prompt:"De quoi suis-je fier aujourd'hui ?",          category:"fierté",        emoji:"💪" },
-  { prompt:"Qu'est-ce que je veux améliorer demain ?",    category:"amélioration",  emoji:"📈" },
-  { prompt:"Qu'est-ce qui m'a bloqué aujourd'hui ?",      category:"blocage",       emoji:"🚧" },
-  { prompt:"Pour quoi suis-je reconnaissant aujourd'hui ?", category:"gratitude",   emoji:"🙏" },
-  { prompt:"Une pensée libre du moment...",               category:"libre",         emoji:"✏️"  },
+  { prompt:"Qu'est-ce que j'ai appris aujourd'hui ?",       category:"apprentissage" },
+  { prompt:"De quoi suis-je fier aujourd'hui ?",            category:"fierté" },
+  { prompt:"Qu'est-ce que je veux améliorer demain ?",      category:"amélioration" },
+  { prompt:"Qu'est-ce qui m'a bloqué aujourd'hui ?",        category:"blocage" },
+  { prompt:"Pour quoi suis-je reconnaissant aujourd'hui ?", category:"gratitude" },
+  { prompt:"Une pensée libre du moment...",                 category:"libre" },
 ]
 
 type JournalEntry = {
@@ -132,7 +132,7 @@ export default function JournalPage() {
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl bg-gradient-to-r from-white to-white/60 bg-clip-text text-transparent">
             Journal de bord
           </h1>
-          <p className="text-sm text-white/40 mt-0.5 capitalize">{today}</p>
+          <p className="text-sm text-white/65 mt-0.5 capitalize">{today}</p>
         </div>
         <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
           onClick={() => setShowNew(true)}
@@ -141,24 +141,16 @@ export default function JournalPage() {
         </motion.button>
       </motion.div>
 
-      {/* ── STATS RAPIDES ── */}
-      {entries.length > 0 && (
-        <motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.03 }}
-          className="grid grid-cols-3 gap-3">
-          {[
-            { label:"Notes totales",    value:totalEntries, emoji:"📝" },
-            { label:"Cette semaine",    value:thisWeek,     emoji:"📅" },
-            { label:"Catégorie favorite", value:mostUsedCat.emoji, emoji:"⭐", isEmoji:true },
-          ].map((s,i) => (
-            <div key={i} className="rounded-xl px-4 py-3 text-center"
-              style={{ background:"color-mix(in srgb, var(--color-white) 2%, transparent)", border:"1px solid color-mix(in srgb, var(--color-white) 6%, transparent)" }}>
-              <div className="text-lg mb-1">{s.emoji}</div>
-              <div className="font-bold text-white text-lg">{s.isEmoji ? s.value : s.value}</div>
-              <div className="text-xs text-white/30 mt-0.5">{s.label}</div>
-            </div>
-          ))}
-        </motion.div>
-      )}
+      {/* ── STATS RAPIDES : une seule ligne ── */}
+      {entries.length > 0 && (() => { const Fav = mostUsedCat.icon; return (
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-white/65">
+          <span><b className="text-white">{totalEntries}</b> note{totalEntries > 1 ? "s" : ""}</span>
+          <span className="text-white/30">·</span>
+          <span><b className="text-white">{thisWeek}</b> cette semaine</span>
+          <span className="text-white/30">·</span>
+          <span className="inline-flex items-center gap-1.5">le plus souvent <Fav className="h-4 w-4 text-brand" /> <b className="text-white">{mostUsedCat.label}</b></span>
+        </p>
+      )})()}
 
       {/* ── ÉTAT VIDE ENGAGEANT ── */}
       {!loading && entries.length===0 && (
@@ -170,14 +162,14 @@ export default function JournalPage() {
               <span style={{ fontSize:52 }}>📖</span>
             </motion.div>
             <h3 className="mt-4 text-lg font-bold text-white">Ton journal est vide</h3>
-            <p className="mt-2 text-sm text-white/40 max-w-sm mx-auto">
+            <p className="mt-2 text-sm text-white/65 max-w-sm mx-auto">
               Écrire chaque jour, même 5 minutes, améliore ta clarté mentale et ta discipline. Par quoi tu commences ?
             </p>
           </div>
 
           {/* Prompts d'écriture */}
           <div>
-            <p className="text-xs font-semibold text-white/30 uppercase tracking-wider mb-3 text-center">Choisis un point de départ</p>
+            <p className="text-xs font-semibold text-white/55 uppercase tracking-wider mb-3 text-center">Choisis un point de départ</p>
             <div className="grid gap-2 sm:grid-cols-2">
               {JOURNAL_PROMPTS.map((p,i) => (
                 <motion.button key={i}
@@ -186,7 +178,7 @@ export default function JournalPage() {
                   onClick={() => openWithPrompt(p)}
                   className="flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all"
                   style={{ background:"color-mix(in srgb, var(--brand) 6%, transparent)", border:"1px solid color-mix(in srgb, var(--brand) 12%, transparent)" }}>
-                  <span style={{ fontSize:20, flexShrink:0 }}>{p.emoji}</span>
+                  {(() => { const I = getCat(p.category).icon; return <I className="h-5 w-5 flex-shrink-0 text-brand" /> })()}
                   <span className="text-sm text-white/60">{p.prompt}</span>
                 </motion.button>
               ))}
@@ -208,7 +200,7 @@ export default function JournalPage() {
         <motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.05 }}
           className="rounded-2xl border border-white/[0.07] bg-white/[0.02] backdrop-blur-md px-4 py-4 space-y-3">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/30"/>
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/55"/>
             <Input value={search} onChange={e => setSearch(e.target.value)}
               placeholder="Rechercher dans le journal…"
               className="pl-9 bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl"/>
@@ -216,15 +208,15 @@ export default function JournalPage() {
           <div className="flex flex-wrap gap-2">
             <button onClick={() => setFilterCat("tout")}
               className={cn("px-3 py-1 rounded-lg text-xs font-medium transition-all",
-                filterCat==="tout" ? "bg-white/[0.12] text-white" : "text-white/40 hover:text-white/70 bg-white/[0.03]")}>
+                filterCat==="tout" ? "bg-white/[0.12] text-white" : "text-white/65 hover:text-white/70 bg-white/[0.03]")}>
               Tout
             </button>
             {CATEGORIES.map(cat => (
               <button key={cat.id} onClick={() => setFilterCat(filterCat===cat.id?"tout":cat.id)}
                 className={cn("px-3 py-1 rounded-lg text-xs font-medium transition-all flex items-center gap-1",
-                  filterCat===cat.id ? "bg-white/[0.12] text-white" : "text-white/40 hover:text-white/70 bg-white/[0.03]")}
+                  filterCat===cat.id ? "bg-white/[0.12] text-white" : "text-white/65 hover:text-white/70 bg-white/[0.03]")}
                 style={{ color:filterCat===cat.id ? cat.color : undefined }}>
-                {cat.emoji} {cat.label}
+                <cat.icon className="h-3.5 w-3.5" /> {cat.label}
               </button>
             ))}
           </div>
@@ -237,7 +229,7 @@ export default function JournalPage() {
           <Loader2 className="h-6 w-6 animate-spin text-violet-400"/>
         </div>
       ) : filtered.length===0 && entries.length>0 ? (
-        <div className="flex flex-col items-center justify-center h-48 gap-3 text-white/30">
+        <div className="flex flex-col items-center justify-center h-48 gap-3 text-white/55">
           <BookOpen className="h-8 w-8 opacity-40"/>
           <p className="text-sm">Aucune note trouvée</p>
         </div>
@@ -271,7 +263,7 @@ export default function JournalPage() {
                 <X className="h-4 w-4"/>
               </button>
               <div className="flex items-center gap-2 mb-3">
-                <span className="text-lg">{getCat(selectedEntry.category).emoji}</span>
+                {(() => { const I = getCat(selectedEntry.category).icon; return <I className="h-5 w-5 text-[#d9487c]" /> })()}
                 <span className="text-xs font-medium text-gray-600 uppercase tracking-wider">{getCat(selectedEntry.category).label}</span>
                 <span className="ml-auto text-lg">{getMood(selectedEntry.mood).emoji}</span>
               </div>
@@ -300,36 +292,36 @@ export default function JournalPage() {
                 <h3 className="text-sm font-semibold text-white">Nouvelle note</h3>
                 <motion.button whileHover={{ scale:1.1, rotate:90 }} whileTap={{ scale:0.9 }}
                   onClick={() => setShowNew(false)}
-                  className="w-7 h-7 flex items-center justify-center rounded-lg text-white/40 hover:text-white hover:bg-white/[0.08] transition-colors">
+                  className="w-7 h-7 flex items-center justify-center rounded-lg text-white/65 hover:text-white hover:bg-white/[0.08] transition-colors">
                   <X className="h-4 w-4"/>
                 </motion.button>
               </div>
               <div className="p-6 space-y-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-white/40 uppercase tracking-wider">Titre (optionnel)</label>
+                  <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Titre (optionnel)</label>
                   <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="Titre de ta note…"
                     className="bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl" autoFocus/>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-white/40 uppercase tracking-wider">Catégorie</label>
+                  <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Catégorie</label>
                   <div className="flex flex-wrap gap-2">
                     {CATEGORIES.map(cat => (
                       <button key={cat.id} onClick={() => setCategory(cat.id)}
                         className={cn("flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all border",
-                          category===cat.id ? "text-white" : "text-white/40 hover:text-white/70 bg-white/[0.03] border-white/[0.06]")}
+                          category===cat.id ? "text-white" : "text-white/65 hover:text-white/70 bg-white/[0.03] border-white/[0.06]")}
                         style={category===cat.id ? { backgroundColor:cat.color+"33", color:cat.color, borderColor:cat.color+"50" } : {}}>
-                        {cat.emoji} {cat.label}
+                        <cat.icon className="h-3.5 w-3.5" /> {cat.label}
                       </button>
                     ))}
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-white/40 uppercase tracking-wider">Comment tu te sens ?</label>
+                  <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Comment tu te sens ?</label>
                   <div className="flex flex-wrap gap-2">
                     {MOODS.map(m => (
                       <button key={m.id} onClick={() => setMood(m.id)}
                         className={cn("flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all border",
-                          mood===m.id ? "text-white" : "text-white/40 hover:text-white/70 bg-white/[0.03] border-white/[0.06]")}
+                          mood===m.id ? "text-white" : "text-white/65 hover:text-white/70 bg-white/[0.03] border-white/[0.06]")}
                         style={mood===m.id ? { backgroundColor:m.color+"33", color:m.color, borderColor:m.color+"50" } : {}}>
                         {m.emoji} {m.label}
                       </button>
@@ -337,11 +329,11 @@ export default function JournalPage() {
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-white/40 uppercase tracking-wider">Ta note</label>
+                  <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Ta note</label>
                   <textarea value={content} onChange={e => setContent(e.target.value)}
                     placeholder="Écris ce que tu as sur le cœur..."
                     rows={5} autoFocus={!!title}
-                    className="w-full rounded-xl bg-white/[0.04] border border-white/[0.08] px-4 py-3 text-sm text-white placeholder:text-white/20 focus:outline-none focus:border-violet-500/50 resize-none transition-colors"/>
+                    className="w-full rounded-xl bg-white/[0.04] border border-white/[0.08] px-4 py-3 text-sm text-white placeholder:text-white/55 focus:outline-none focus:border-violet-500/50 resize-none transition-colors"/>
                 </div>
                 <div className="flex gap-3 pt-2">
                   <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}

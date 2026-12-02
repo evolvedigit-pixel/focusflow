@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
 import { GlassCard } from "@/components/ui/glass-card"
-import { Trophy, Flame, Clock, Crown, Medal, Award, Loader2, Zap } from "lucide-react"
+import { Trophy, Flame, Clock, Crown, Medal, Award, Loader2, Zap, Gem, Timer } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { createClient } from "@/lib/supabase/client"
 import { getLeague, getTotalXP } from "@/lib/db"
@@ -96,15 +96,15 @@ export default function LeaderboardPage() {
       <motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.05 }}
         className="grid grid-cols-3 gap-3">
         {[
-          { label:"XP total communauté", value:totalXP.toLocaleString(), emoji:"💎", color:"var(--brand)" },
-          { label:"Heures de focus",     value:`${totalHours}h`,         emoji:"⏱️",  color:"#06b6d4" },
-          { label:"Meilleure série",     value:`${topStreak}j`,          emoji:"🔥", color:"#f97316" },
+          { label:"XP total communauté", value:totalXP.toLocaleString(), icon:Gem, color:"var(--brand)" },
+          { label:"Heures de focus",     value:`${totalHours}h`,         icon:Timer, color:"var(--brand)" },
+          { label:"Meilleure série",     value:`${topStreak}j`,          icon:Flame, color:"var(--gold)" },
         ].map((s,i) => (
           <motion.div key={i} initial={{ opacity:0, scale:0.9 }} animate={{ opacity:1, scale:1 }} transition={{ delay:0.08+i*0.04 }}>
             <GlassCard className="p-4 text-center">
-              <div className="text-xl mb-1">{s.emoji}</div>
+              <s.icon className="mx-auto mb-1 h-5 w-5" style={{ color: s.color }} />
               <div className="font-black text-lg" style={{ color:s.color, fontFamily:"var(--font-display)" }}>{s.value}</div>
-              <div className="text-[10px] text-white/30 mt-0.5">{s.label}</div>
+              <div className="text-xs text-white/55 mt-0.5">{s.label}</div>
             </GlassCard>
           </motion.div>
         ))}
@@ -146,7 +146,7 @@ export default function LeaderboardPage() {
                   <div key={i} className="text-center">
                     <div className="flex items-center gap-1 justify-center mb-0.5">
                       <s.icon size={12} style={{ color:s.color }}/>
-                      <span className="text-xs text-white/40">{s.label}</span>
+                      <span className="text-xs text-white/65">{s.label}</span>
                     </div>
                     <div className="font-bold text-white text-sm">{s.value}</div>
                   </div>
@@ -157,7 +157,7 @@ export default function LeaderboardPage() {
               <div className="mt-4 rounded-xl px-3 py-2.5"
                 style={{ background:"color-mix(in srgb, var(--brand) 8%, transparent)", border:"1px solid color-mix(in srgb, var(--brand) 15%, transparent)" }}>
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-xs text-white/40">Vers le rang #{myRank-1}</span>
+                  <span className="text-xs text-white/65">Vers le rang #{myRank-1}</span>
                   <span className="text-xs font-semibold" style={{ color:"var(--brand)" }}>
                     {tab==="xp" ? `${(sorted[myRank-2].xp-(me?.xp??0)).toLocaleString()} XP manquants`
                      : tab==="heures" ? `${Math.round(sorted[myRank-2].total_focus_hours-(me?.total_focus_hours??0))}h manquantes`
@@ -179,7 +179,7 @@ export default function LeaderboardPage() {
             )}
             {myRank===1 && (
               <div className="mt-3 text-center text-sm font-semibold" style={{ color:"#fbbf24" }}>
-                👑 Tu es en tête du classement !
+                Tu es en tête du classement !
               </div>
             )}
           </GlassCard>
@@ -197,7 +197,7 @@ export default function LeaderboardPage() {
             className={cn("flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-all",
               tab===t.id
                 ? "bg-brand hover:bg-brand-hover text-on-brand shadow-lg shadow-violet-900/40"
-                : "bg-white/[0.03] text-white/40 border border-white/[0.07] hover:text-on-brand hover:bg-white/[0.06]")}>
+                : "bg-white/[0.03] text-white/65 border border-white/[0.07] hover:text-on-brand hover:bg-white/[0.06]")}>
             <t.icon className="h-3.5 w-3.5"/>{t.label}
           </button>
         ))}
@@ -229,11 +229,11 @@ export default function LeaderboardPage() {
                 </div>
                 <div className="font-bold text-white text-sm truncate">{userName(user)}</div>
                 {(() => { const lg = getLeague(getTotalXP(user.level, user.xp)); return (
-                  <div className="text-[10px] mt-0.5 mb-1 font-bold" style={{ color:lg.color }}>
+                  <div className="text-xs mt-0.5 mb-1 font-bold" style={{ color:lg.color }}>
                     {lg.emoji} {lg.name}
                   </div>
                 )})()}
-                {isMe && <div className="text-[10px] text-violet-400 font-semibold">Toi</div>}
+                {isMe && <div className="text-xs text-violet-400 font-semibold">Toi</div>}
 
                 <div className="font-black text-white" style={{ fontFamily:"var(--font-display)", fontSize:18 }}>
                   {tab==="xp" ? `${user.xp.toLocaleString()} XP`
@@ -291,21 +291,21 @@ export default function LeaderboardPage() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <p className="font-medium truncate text-sm text-white/90">{userName(user)}</p>
-                        {isMe && <span className="text-[10px] text-purple-400 font-semibold flex-shrink-0">Toi</span>}
+                        {isMe && <span className="text-xs text-purple-400 font-semibold flex-shrink-0">Toi</span>}
                       </div>
                       <div className="flex items-center gap-1.5">
                         {(() => { const lg = getLeague(getTotalXP(user.level, user.xp)); return (
-                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full"
+                          <span className="text-xs font-bold px-1.5 py-0.5 rounded-full"
                             style={{ background:`${lg.color}20`, color:lg.color, border:`1px solid ${lg.color}30` }}>
                             {lg.emoji} {lg.name}
                           </span>
                         )})()}
-                        <span className="text-[10px] text-white/20">Niv. {user.level}</span>
+                        <span className="text-xs text-white/55">Niv. {user.level}</span>
                       </div>
                     </div>
 
                     {/* Stats */}
-                    <div className="hidden sm:flex items-center gap-4 text-xs text-white/30">
+                    <div className="hidden sm:flex items-center gap-4 text-xs text-white/55">
                       <div className="flex items-center gap-1">
                         <Flame className="h-3.5 w-3.5 text-orange-400"/>
                         <span>{user.streak}j</span>
@@ -323,7 +323,7 @@ export default function LeaderboardPage() {
                          : tab==="heures" ? `${Math.round(user.total_focus_hours)}h`
                          : `${user.streak}j`}
                       </p>
-                      <p className="text-[10px] text-white/30">
+                      <p className="text-xs text-white/55">
                         {tab==="xp"?"XP":tab==="heures"?"focus":"série"}
                       </p>
                     </div>
