@@ -34,8 +34,8 @@ function UserAvatar({ user, size=36 }: { user: LeaderUser; size?: number }) {
   return (
     <div className="flex items-center justify-center rounded-full flex-shrink-0 font-bold text-white"
       style={{ width:size, height:size, fontSize:size*0.3,
-        background:"linear-gradient(135deg,rgba(139,92,246,0.5),rgba(99,102,241,0.4))",
-        border:"1px solid rgba(139,92,246,0.2)" }}>
+        background:"linear-gradient(135deg,color-mix(in srgb, var(--brand) 50%, transparent),rgba(99,102,241,0.4))",
+        border:"1px solid color-mix(in srgb, var(--brand) 20%, transparent)" }}>
       {initials}
     </div>
   )
@@ -96,7 +96,7 @@ export default function LeaderboardPage() {
       <motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.05 }}
         className="grid grid-cols-3 gap-3">
         {[
-          { label:"XP total communauté", value:totalXP.toLocaleString(), emoji:"💎", color:"#a855f7" },
+          { label:"XP total communauté", value:totalXP.toLocaleString(), emoji:"💎", color:"var(--brand)" },
           { label:"Heures de focus",     value:`${totalHours}h`,         emoji:"⏱️",  color:"#06b6d4" },
           { label:"Meilleure série",     value:`${topStreak}j`,          emoji:"🔥", color:"#f97316" },
         ].map((s,i) => (
@@ -118,7 +118,7 @@ export default function LeaderboardPage() {
             <div className="flex items-center gap-4 flex-wrap">
               <div className="flex items-center gap-3">
                 <div className="flex h-14 w-14 items-center justify-center rounded-full text-2xl font-black text-white"
-                  style={{ background:"linear-gradient(135deg,#7c3aed,#6366f1)", boxShadow:"0 0 20px rgba(124,58,237,0.4)" }}>
+                  style={{ background:"var(--brand)", boxShadow:"0 0 20px color-mix(in srgb, var(--brand) 40%, transparent)" }}>
                   #{myRank}
                 </div>
                 <div className="flex items-center gap-2">
@@ -139,7 +139,7 @@ export default function LeaderboardPage() {
               </div>
               <div className="flex items-center gap-4 ml-auto flex-wrap">
                 {[
-                  { label:"XP",     value:me.xp.toLocaleString(),                icon:Zap,   color:"#a855f7" },
+                  { label:"XP",     value:me.xp.toLocaleString(),                icon:Zap,   color:"var(--brand)" },
                   { label:"Heures", value:`${Math.round(me.total_focus_hours)}h`, icon:Clock, color:"#06b6d4" },
                   { label:"Série",  value:`${me.streak}j`,                        icon:Flame, color:"#f97316" },
                 ].map((s,i) => (
@@ -155,16 +155,16 @@ export default function LeaderboardPage() {
             </div>
             {myRank > 1 && sorted[myRank-2] && (
               <div className="mt-4 rounded-xl px-3 py-2.5"
-                style={{ background:"rgba(139,92,246,0.08)", border:"1px solid rgba(139,92,246,0.15)" }}>
+                style={{ background:"color-mix(in srgb, var(--brand) 8%, transparent)", border:"1px solid color-mix(in srgb, var(--brand) 15%, transparent)" }}>
                 <div className="flex items-center justify-between mb-1.5">
                   <span className="text-xs text-white/40">Vers le rang #{myRank-1}</span>
-                  <span className="text-xs font-semibold" style={{ color:"#a855f7" }}>
+                  <span className="text-xs font-semibold" style={{ color:"var(--brand)" }}>
                     {tab==="xp" ? `${(sorted[myRank-2].xp-(me?.xp??0)).toLocaleString()} XP manquants`
                      : tab==="heures" ? `${Math.round(sorted[myRank-2].total_focus_hours-(me?.total_focus_hours??0))}h manquantes`
                      : `${sorted[myRank-2].streak-(me?.streak??0)}j manquants`}
                   </span>
                 </div>
-                <div className="h-1.5 rounded-full overflow-hidden" style={{ background:"rgba(139,92,246,0.1)" }}>
+                <div className="h-1.5 rounded-full overflow-hidden" style={{ background:"color-mix(in srgb, var(--brand) 10%, transparent)" }}>
                   <motion.div className="h-full rounded-full"
                     style={{ background:"linear-gradient(90deg,#7c3aed,#a855f7)" }}
                     initial={{ width:0 }}
@@ -269,7 +269,7 @@ export default function LeaderboardPage() {
                     initial={{ opacity:0, x:-20 }} animate={{ opacity:1, x:0 }} transition={{ delay:index*0.03 }}
                     className={cn("flex items-center gap-4 rounded-xl px-4 py-3.5 transition-all",
                       isMe ? "border border-purple-500/20" : "hover:bg-white/[0.03]")}
-                    style={isMe ? { background:"linear-gradient(90deg,rgba(139,92,246,0.08),rgba(99,102,241,0.05))" } : { background:"color-mix(in srgb, var(--color-white) 1%, transparent)" }}>
+                    style={isMe ? { background:"linear-gradient(90deg,color-mix(in srgb, var(--brand) 8%, transparent),rgba(99,102,241,0.05))" } : { background:"color-mix(in srgb, var(--color-white) 1%, transparent)" }}>
 
                     {/* Rang */}
                     {rankStyle ? (

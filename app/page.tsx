@@ -13,7 +13,7 @@ import { SkyBackdrop } from "@/components/sky-backdrop"
 // ── Contenu ──────────────────────────────────────────────────────────────────
 const highlights = [
   {
-    icon: Timer, tag: "Focus", color: "#a78bfa",
+    icon: Timer, tag: "Focus", color: "var(--brand)",
     title: "Un timer qui te tient",
     text: "Pomodoro, travail profond ou durée libre, en plein écran avec des sons d'ambiance. Les pauses s'enchaînent toutes seules et le timer reste exact même si tu changes d'onglet.",
     points: ["Choix de la matière avant chaque session", "Pauses automatiques", "Mode plein écran immersif"],
@@ -159,7 +159,7 @@ export default function LandingPage() {
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link href="/signup">
                 <motion.span whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
-                  className="flex h-14 items-center gap-2 rounded-2xl bg-brand px-8 text-base font-bold text-on-brand shadow-[0_10px_40px_rgba(124,58,237,0.45)] hover:bg-brand-hover">
+                  className="flex h-14 items-center gap-2 rounded-2xl bg-brand px-8 text-base font-bold text-on-brand shadow-[0_10px_40px_color-mix(in srgb, var(--brand) 45%, transparent)] hover:bg-brand-hover">
                   Commencer gratuitement <ArrowRight className="h-5 w-5" />
                 </motion.span>
               </Link>
@@ -266,10 +266,10 @@ export default function LandingPage() {
       {/* ── APPEL FINAL ── */}
       <section className="relative px-5 py-24">
         <div className="reveal mx-auto max-w-3xl rounded-3xl border border-violet-400/20 p-10 text-center sm:p-14"
-          style={{ background: "radial-gradient(ellipse at 50% 0%, rgba(124,58,237,0.25), color-mix(in srgb, var(--color-white) 2%, transparent) 70%)" }}>
+          style={{ background: "radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--brand) 25%, transparent), color-mix(in srgb, var(--color-white) 2%, transparent) 70%)" }}>
           <h2 className={h2} style={sora}>Ta prochaine session commence maintenant.</h2>
           <p className="mx-auto mt-4 max-w-lg text-white/60">Crée ton compte en 30 secondes, choisis tes matières et lance 10 minutes de focus.</p>
-          <Link href="/signup" className="mt-8 inline-flex h-14 items-center gap-2 rounded-2xl bg-brand px-8 font-bold text-on-brand shadow-[0_10px_40px_rgba(124,58,237,0.45)] hover:bg-brand-hover">
+          <Link href="/signup" className="mt-8 inline-flex h-14 items-center gap-2 rounded-2xl bg-brand px-8 font-bold text-on-brand shadow-[0_10px_40px_color-mix(in srgb, var(--brand) 45%, transparent)] hover:bg-brand-hover">
             Commencer gratuitement <ArrowRight className="h-5 w-5" />
           </Link>
           <p className="mt-4 text-xs text-white/40">Aucune carte bancaire · Aucun engagement</p>

@@ -12,10 +12,10 @@ import { createClient } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
 
 function getHeatmapColor(count: number) {
-  if (count === 0) return "rgba(139,92,246,0.06)"
-  if (count === 1) return "rgba(139,92,246,0.25)"
-  if (count === 2) return "rgba(139,92,246,0.5)"
-  if (count === 3) return "rgba(139,92,246,0.7)"
+  if (count === 0) return "color-mix(in srgb, var(--brand) 6%, transparent)"
+  if (count === 1) return "color-mix(in srgb, var(--brand) 25%, transparent)"
+  if (count === 2) return "color-mix(in srgb, var(--brand) 50%, transparent)"
+  if (count === 3) return "color-mix(in srgb, var(--brand) 70%, transparent)"
   return "#8b5cf6"
 }
 
@@ -194,7 +194,7 @@ export default function ProfilePage() {
               {/* AVATAR */}
               <div className="relative flex-shrink-0" style={{ width:96, height:96 }}>
                 <div className="w-24 h-24 rounded-full overflow-hidden shadow-[0_0_30px_rgba(147,51,234,0.4)]"
-                  style={{ background:"linear-gradient(135deg,#7c3aed,#6366f1)" }}>
+                  style={{ background:"var(--brand)" }}>
                   {avatarUrl ? (
                     <img src={avatarUrl} alt="avatar" className="w-full h-full object-cover"/>
                   ) : (
@@ -208,13 +208,13 @@ export default function ProfilePage() {
                 )}
                 <button onClick={() => fileRef.current?.click()}
                   className="absolute flex items-center justify-center rounded-full text-white shadow-xl"
-                  style={{ background:"linear-gradient(135deg,#7c3aed,#6366f1)", border:"2.5px solid #09090b",
+                  style={{ background:"var(--brand)", border:"2.5px solid #09090b",
                     width:32, height:32, bottom:-4, right:-4, zIndex:30 }}>
                   <Camera size={14}/>
                 </button>
                 <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handlePhotoUpload}/>
                 <div className="absolute flex items-center justify-center rounded-full font-bold text-white"
-                  style={{ background:"linear-gradient(135deg,#7c3aed,#6366f1)", border:"2px solid #09090b",
+                  style={{ background:"var(--brand)", border:"2px solid #09090b",
                     width:28, height:28, top:-4, left:-4, zIndex:30, fontSize:11 }}>
                   {p?.level??1}
                 </div>
@@ -227,7 +227,7 @@ export default function ProfilePage() {
                     <div className="flex items-center gap-2">
                       <input value={tempName} onChange={e => setTempName(e.target.value)}
                         className="text-xl font-bold rounded-lg px-3 py-1 outline-none"
-                        style={{ background:"color-mix(in srgb, var(--color-white) 6%, transparent)", border:"1px solid rgba(139,92,246,0.5)", color:"#fff", maxWidth:200 }}
+                        style={{ background:"color-mix(in srgb, var(--color-white) 6%, transparent)", border:"1px solid color-mix(in srgb, var(--brand) 50%, transparent)", color:"#fff", maxWidth:200 }}
                         autoFocus onKeyDown={e => e.key==="Enter" && saveName()}/>
                       <button onClick={saveName} disabled={savingName}
                         className="w-8 h-8 rounded-lg flex items-center justify-center"
@@ -272,7 +272,7 @@ export default function ProfilePage() {
                   <div className="flex items-center gap-2">
                     <input value={tempBio} onChange={e => setTempBio(e.target.value)}
                       className="flex-1 text-sm rounded-lg px-3 py-1.5 outline-none"
-                      style={{ background:"color-mix(in srgb, var(--color-white) 5%, transparent)", border:"1px solid rgba(139,92,246,0.4)", color:"#fff" }}
+                      style={{ background:"color-mix(in srgb, var(--color-white) 5%, transparent)", border:"1px solid color-mix(in srgb, var(--brand) 40%, transparent)", color:"#fff" }}
                       placeholder="Décris-toi en une phrase..." autoFocus
                       onKeyDown={e => e.key==="Enter" && saveBio()}/>
                     <button onClick={saveBio} disabled={savingBio}
@@ -360,7 +360,7 @@ export default function ProfilePage() {
             <span className="text-lg">🏅</span>
             <h2 className="font-semibold">Badges débloqués</h2>
             <span className="text-xs px-2 py-0.5 rounded-full ml-auto"
-              style={{ background:"rgba(139,92,246,0.1)", color:"#a855f7", border:"1px solid rgba(139,92,246,0.2)" }}>
+              style={{ background:"color-mix(in srgb, var(--brand) 10%, transparent)", color:"var(--brand)", border:"1px solid color-mix(in srgb, var(--brand) 20%, transparent)" }}>
               {badges.length} / 9
             </span>
           </div>

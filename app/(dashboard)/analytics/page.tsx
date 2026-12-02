@@ -1,9 +1,10 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { motion } from "framer-motion"
 import { createClient } from "@/lib/supabase/client"
 import { useTheme } from "@/lib/theme"
+import { getStudyProfile, saveWeeklyGoal } from "@/lib/study"
 import { GlassCard } from "@/components/ui/glass-card"
 import { Loader2, TrendingUp, TrendingDown, Clock, Zap, Target, Flame, BarChart2, CalendarDays, BookOpen, Award, Minus } from "lucide-react"
 import {
@@ -195,9 +196,10 @@ export default function AnalyticsPage() {
   const [sessions, setSessions] = useState<Session[]>([])
   const [longestStreak, setLongestStreak] = useState(0)
   const [weeklyGoal, setWeeklyGoal] = useState(10) // heures par semaine
+  const goalSave = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   useEffect(() => {
-    try { const g = Number(localStorage.getItem("ff-weekly-goal")); if (g > 0) setWeeklyGoal(g) } catch {}
+    getStudyProfile().then(p => { if (p) setWeeklyGoal(p.weeklyGoal) })
     async function load() {
       const supabase = createClient()
       const { data: { user } } = await supabase.auth.getUser()
@@ -220,7 +222,8 @@ export default function AnalyticsPage() {
   function changeGoal(v: number) {
     const g = Math.min(80, Math.max(1, v))
     setWeeklyGoal(g)
-    try { localStorage.setItem("ff-weekly-goal", String(g)) } catch {}
+    clearTimeout(goalSave.current)
+    goalSave.current = setTimeout(() => saveWeeklyGoal(g), 600)
   }
 
   const a = useMemo(() => {

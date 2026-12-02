@@ -18,7 +18,7 @@ export default function NotFound() {
 
       {/* Grille déco */}
       <div className="pointer-events-none fixed inset-0 opacity-[0.015]"
-        style={{ backgroundImage:"linear-gradient(rgba(139,92,246,1) 1px,transparent 1px),linear-gradient(90deg,rgba(139,92,246,1) 1px,transparent 1px)", backgroundSize:"60px 60px" }}/>
+        style={{ backgroundImage:"linear-gradient(color-mix(in srgb, var(--brand) 100%, transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb, var(--brand) 100%, transparent) 1px,transparent 1px)", backgroundSize:"60px 60px" }}/>
 
       <div className="relative z-10 text-center max-w-lg mx-auto">
 
@@ -37,9 +37,9 @@ export default function NotFound() {
           className="relative mb-6">
           <div className="font-black text-center select-none"
             style={{ fontSize:"clamp(100px,20vw,180px)", lineHeight:1, fontFamily:"var(--font-display)",
-              background:"linear-gradient(135deg,rgba(139,92,246,0.3),rgba(99,102,241,0.1))",
+              background:"linear-gradient(135deg,color-mix(in srgb, var(--brand) 30%, transparent),rgba(99,102,241,0.1))",
               WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent",
-              filter:"drop-shadow(0 0 40px rgba(139,92,246,0.2))" }}>
+              filter:"drop-shadow(0 0 40px color-mix(in srgb, var(--brand) 20%, transparent))" }}>
             404
           </div>
           {/* Astronaute flottant */}
@@ -68,7 +68,7 @@ export default function NotFound() {
           <Link href="/dashboard">
             <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
               className="flex items-center gap-2 h-11 px-6 rounded-xl text-sm font-bold text-white"
-              style={{ background:"linear-gradient(135deg,#7c3aed,#6366f1)", boxShadow:"0 8px 24px rgba(124,58,237,0.35)" }}>
+              style={{ background:"var(--brand)", boxShadow:"0 8px 24px color-mix(in srgb, var(--brand) 35%, transparent)" }}>
               <Home className="h-4 w-4"/> Retour au dashboard
             </motion.button>
           </Link>

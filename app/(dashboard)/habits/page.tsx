@@ -17,7 +17,7 @@ const COLORS = [
 ]
 
 const HABIT_SUGGESTIONS = [
-  { name:"Méditation",           emoji:"🧘", color:"#8b5cf6" },
+  { name:"Méditation",           emoji:"🧘", color:"var(--brand)" },
   { name:"Sport 30 min",         emoji:"🏃", color:"#22c55e" },
   { name:"Lecture",              emoji:"📚", color:"#06b6d4" },
   { name:"Boire 2L d'eau",       emoji:"💧", color:"#3b82f6" },
@@ -261,8 +261,8 @@ export default function HabitsPage() {
     if (successRate === 0) return { msg:"Lance-toi ! Chaque habitude compte 💪", color:"color-mix(in srgb, var(--color-white) 30%, transparent)" }
     if (successRate < 30)  return { msg:"Bon début, continue sur ta lancée 🌱", color:"#22c55e" }
     if (successRate < 60)  return { msg:"Tu es sur la bonne voie, ne lâche pas ! 🔥", color:"#f59e0b" }
-    if (successRate < 80)  return { msg:"Excellente semaine, tu es en feu ! ⚡", color:"#8b5cf6" }
-    return                        { msg:"Semaine parfaite ! Tu es inarrêtable 👑", color:"#a855f7" }
+    if (successRate < 80)  return { msg:"Excellente semaine, tu es en feu ! ⚡", color:"var(--brand)" }
+    return                        { msg:"Semaine parfaite ! Tu es inarrêtable 👑", color:"var(--brand)" }
   }
 
   const scoreMsg = getScoreMessage()

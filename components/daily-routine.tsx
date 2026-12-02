@@ -95,7 +95,7 @@ export function DailyRoutine() {
     if (!user) { setSaving(false); return }
     const maxIdx = Math.max(-1, ...tasks.map(t => t.order_index))
     const { data } = await supabase.from("daily_tasks")
-      .insert({ title:newTitle.trim(), emoji:"✅", color:"#8b5cf6", user_id:user.id, order_index:maxIdx+1 })
+      .insert({ title:newTitle.trim(), emoji:"✅", color:"var(--brand)", user_id:user.id, order_index:maxIdx+1 })
       .select().single()
     if (data) setTasks(prev => [...prev, data])
     setNewTitle(""); setSaving(false); setAdding(false)
@@ -132,7 +132,7 @@ export function DailyRoutine() {
 
       {/* ── TABLEAU PRINCIPAL ── */}
       <div className="rounded-xl overflow-hidden"
-        style={{ border:"1px solid color-mix(in srgb, var(--color-white) 7%, transparent)", background:"color-mix(in srgb, var(--color-white) 1.5%, transparent)" }}>
+        style={{ border:"1px solid color-mix(in srgb, var(--color-white) 7%, transparent)", background:"var(--panel)", backdropFilter:"blur(16px)" }}>
 
         {/* Barre navigation */}
         <div className="flex items-center justify-between px-4 py-2.5 border-b"
@@ -145,7 +145,7 @@ export function DailyRoutine() {
             <span className="text-sm font-medium text-white/70">{weekTitle}</span>
             {tasks.length>0 && (
               <span className="text-xs px-2 py-0.5 rounded-md font-semibold"
-                style={{ background:"rgba(139,92,246,0.12)", color:"#a855f7", border:"1px solid rgba(139,92,246,0.2)" }}>
+                style={{ background:"color-mix(in srgb, var(--brand) 12%, transparent)", color:"var(--brand)", border:"1px solid color-mix(in srgb, var(--brand) 20%, transparent)" }}>
                 {weekScore}%
               </span>
             )}
@@ -181,9 +181,9 @@ export function DailyRoutine() {
                       </span>
                       <span className="text-sm font-bold flex items-center justify-center w-7 h-7 rounded-lg"
                         style={{
-                          background: today ? "rgba(139,92,246,0.2)" : "transparent",
+                          background: today ? "color-mix(in srgb, var(--brand) 20%, transparent)" : "transparent",
                           color: today ? "#a855f7" : "color-mix(in srgb, var(--color-white) 50%, transparent)",
-                          border: today ? "1px solid rgba(139,92,246,0.3)" : "none",
+                          border: today ? "1px solid color-mix(in srgb, var(--brand) 30%, transparent)" : "none",
                         }}>
                         {date.getDate()}
                       </span>
@@ -235,7 +235,7 @@ export function DailyRoutine() {
                       const today  = isToday(date)
                       return (
                         <td key={di} className="py-3 text-center"
-                          style={{ background: today ? "rgba(139,92,246,0.03)" : "transparent" }}>
+                          style={{ background: today ? "color-mix(in srgb, var(--brand) 3%, transparent)" : "transparent" }}>
                           <button
                             onClick={() => !future && toggleCell(task.id, date)}
                             disabled={future}
@@ -285,7 +285,7 @@ export function DailyRoutine() {
                         onKeyDown={e => { if (e.key==="Enter") addTask(); if (e.key==="Escape") { setAdding(false); setNewTitle("") } }}/>
                       <button onClick={addTask} disabled={saving || !newTitle.trim()}
                         className="text-[10px] px-3 py-1 rounded-lg font-semibold text-white disabled:opacity-30 transition-all"
-                        style={{ background:"rgba(124,58,237,0.4)", border:"1px solid rgba(124,58,237,0.4)" }}>
+                        style={{ background:"color-mix(in srgb, var(--brand) 40%, transparent)", border:"1px solid color-mix(in srgb, var(--brand) 40%, transparent)" }}>
                         {saving ? "…" : "Ajouter"}
                       </button>
                       <button onClick={() => { setAdding(false); setNewTitle("") }}
@@ -318,7 +318,7 @@ export function DailyRoutine() {
                   const today    = isToday(date)
                   return (
                     <td key={di} className="py-2.5 text-center"
-                      style={{ background: today ? "rgba(139,92,246,0.03)" : "transparent" }}>
+                      style={{ background: today ? "color-mix(in srgb, var(--brand) 3%, transparent)" : "transparent" }}>
                       <span className="text-[11px] font-bold tabular-nums"
                         style={{
                           color: dayPct===100 ? "#22c55e"
@@ -389,7 +389,7 @@ function Stats30Days({ tasks }: { tasks: DailyTask[] }) {
 
   return (
     <div className="rounded-xl overflow-hidden"
-      style={{ border:"1px solid color-mix(in srgb, var(--color-white) 7%, transparent)", background:"color-mix(in srgb, var(--color-white) 1.5%, transparent)" }}>
+      style={{ border:"1px solid color-mix(in srgb, var(--color-white) 7%, transparent)", background:"var(--panel)", backdropFilter:"blur(16px)" }}>
 
       {/* En-tête */}
       <div className="flex items-center justify-between px-4 py-3 border-b"
@@ -442,7 +442,7 @@ function Stats30Days({ tasks }: { tasks: DailyTask[] }) {
               return (
                 <tr key={row.date}
                   style={{ borderTop:"1px solid color-mix(in srgb, var(--color-white) 3%, transparent)",
-                    background: isToday2 ? "rgba(139,92,246,0.04)" : i%2===0 ? "transparent" : "color-mix(in srgb, var(--color-white) 0.5%, transparent)" }}>
+                    background: isToday2 ? "color-mix(in srgb, var(--brand) 4%, transparent)" : i%2===0 ? "transparent" : "color-mix(in srgb, var(--color-white) 0.5%, transparent)" }}>
                   <td className="px-4 py-2">
                     <div className="flex items-center gap-1.5">
                       {isToday2 && <span className="text-[8px] text-violet-400">●</span>}

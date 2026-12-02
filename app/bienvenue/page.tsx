@@ -1,11 +1,13 @@
 "use client"
 
 import { useState } from "react"
+import { SkyBackdrop } from "@/components/sky-backdrop"
 import { useRouter } from "next/navigation"
 import { AnimatePresence, motion } from "framer-motion"
 import { ArrowLeft, ArrowRight, Play, X } from "lucide-react"
 import { Logo } from "@/components/logo"
 import { createClient } from "@/lib/supabase/client"
+import { saveSubjects, saveWeeklyGoal, addExam } from "@/lib/study"
 
 const SUGGESTIONS = ["Maths", "Français", "Anglais", "Histoire-Géo", "Physique-Chimie", "SVT", "Philo", "Économie", "Droit", "Informatique", "Médecine", "Espagnol"]
 
@@ -40,9 +42,11 @@ export default function Bienvenue() {
 
   async function finish(startSession: boolean) {
     setBusy(true)
-    save("ff-subjects", subjects)
-    try { localStorage.setItem("ff-weekly-goal", String(goal)) } catch {}
-    if (examDate) save("ff-exam", { name: examName.trim() || "Examens", date: examDate })
+    await Promise.all([
+      saveSubjects(subjects),
+      saveWeeklyGoal(goal),
+      examDate ? addExam({ name: examName.trim() || "Examens", date: examDate }).catch(() => null) : null,
+    ])
     if (startSession) {
       // Prépare une première session de 10 min dans le timer
       save("ff-focus-timer-v1", { phase: "focus", total: 600, endAt: null, remaining: 600, type: "creative", subject: subjects[0] ?? "", cycle: 0 })
@@ -112,7 +116,8 @@ export default function Bienvenue() {
   const current = steps[step]
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center px-4 py-10" style={{ background: "radial-gradient(ellipse at top, rgba(124,58,237,0.18), #09090b 60%)" }}>
+    <div className="relative isolate flex min-h-screen flex-col items-center justify-center px-4 py-10">
+      <SkyBackdrop soft />
       <div className="w-full max-w-xl">
         <div className="mb-8 flex items-center justify-between">
           <Logo size={34} />
@@ -125,7 +130,7 @@ export default function Bienvenue() {
         </div>
         <AnimatePresence mode="wait">
           <motion.div key={step} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.25 }}
-            className="rounded-3xl border border-white/[0.08] bg-white/[0.03] p-6 backdrop-blur-xl sm:p-8">
+            className="rounded-3xl border border-line bg-panel p-6 backdrop-blur-xl sm:p-8">
             <p className="text-xs font-semibold uppercase tracking-wider text-violet-300">Étape {step + 1} sur 3</p>
             <h1 className="mt-2 text-2xl font-black text-white sm:text-3xl" style={{ fontFamily: "var(--font-display)" }}>{current.title}</h1>
             <p className="mb-6 mt-2 text-sm text-white/60">{current.sub}</p>
@@ -144,7 +149,7 @@ export default function Bienvenue() {
             </button>
           ) : (
             <button onClick={() => finish(true)} disabled={busy}
-              className="flex items-center gap-2 rounded-xl bg-brand px-6 py-3 font-semibold text-on-brand shadow-[0_10px_30px_rgba(124,58,237,0.45)] hover:bg-brand-hover disabled:opacity-60">
+              className="flex items-center gap-2 rounded-xl bg-brand px-6 py-3 font-semibold text-on-brand shadow-[0_10px_30px_color-mix(in srgb, var(--brand) 45%, transparent)] hover:bg-brand-hover disabled:opacity-60">
               <Play className="h-4 w-4 fill-white" /> Lancer ma première session de 10 min
             </button>
           )}

@@ -43,7 +43,7 @@ const GOAL_EMOJIS = [
 ]
 
 const GOAL_SUGGESTIONS = [
-  { title:"Obtenir mon diplôme",     emoji:"🎓", color:"#8b5cf6" },
+  { title:"Obtenir mon diplôme",     emoji:"🎓", color:"var(--brand)" },
   { title:"Lire 12 livres cette année", emoji:"📚", color:"#06b6d4" },
   { title:"Courir un 10km",          emoji:"🏃", color:"#22c55e" },
   { title:"Apprendre une langue",    emoji:"🌍", color:"#f59e0b" },
@@ -356,7 +356,7 @@ export default function GoalsPage() {
       {goals.length > 0 && (
         <div className="grid grid-cols-3 gap-3">
           {[
-            { label:"En cours",          value:activeCount,    color:"#8b5cf6" },
+            { label:"En cours",          value:activeCount,    color:"var(--brand)" },
             { label:"Terminés",          value:completedCount, color:"#22c55e" },
             { label:"Étapes complétées", value:`${doneSteps}/${totalSteps}`, color:"#06b6d4" },
           ].map((s,i) => (
