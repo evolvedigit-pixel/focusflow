@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next"
 import { Geist_Mono, Shippori_Mincho, Zen_Kaku_Gothic_New } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { themeInitScript } from "@/lib/theme"
+import { MotionProvider } from "@/components/motion-provider"
 import "./globals.css"
 
 // Titres : Shippori Mincho (style estampe) · Texte : Zen Kaku Gothic New
@@ -72,7 +73,7 @@ export default function RootLayout({
       <body
         className={`${mincho.variable} ${zen.variable} ${geistMono.variable} font-sans antialiased min-h-screen`}
       >
-        {children}
+        <MotionProvider>{children}</MotionProvider>
         {process.env.NODE_ENV === "production" && <Analytics />}
       </body>
     </html>

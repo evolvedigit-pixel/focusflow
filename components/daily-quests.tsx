@@ -28,7 +28,7 @@ export function DailyQuests() {
   }, [refresh])
 
   if (!state) {
-    return <GlassCard className="flex h-full min-h-40 items-center justify-center p-5"><Loader2 className="h-5 w-5 animate-spin text-white/30" /></GlassCard>
+    return <GlassCard className="flex h-full min-h-40 items-center justify-center p-5"><Loader2 className="h-5 w-5 animate-spin text-white/55" /></GlassCard>
   }
 
   const quests = questsOfTheDay(state.day)
@@ -71,7 +71,7 @@ export function DailyQuests() {
                     <motion.div className="h-full rounded-full" style={{ background: claimed ? "#4ade80" : "linear-gradient(90deg,var(--brand),var(--gold))" }}
                       initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.6 }} />
                   </div>
-                  <span className="text-[11px] text-white/40">{value}/{q.target} {q.unit}</span>
+                  <span className="text-xs text-white/65">{value}/{q.target} {q.unit}</span>
                 </div>
               </div>
               {claimed ? (

@@ -139,11 +139,11 @@ export function SakuraBranches({ items, onOpen, onDelete }: {
                       </motion.button>
                       <button onClick={() => onOpen(it.id)} className="mt-1 max-w-[160px] px-1 text-center">
                         <span className="block truncate text-sm font-semibold text-white">{it.title}</span>
-                        <span className="mt-0.5 flex items-center justify-center gap-1.5 text-[11px] text-white/55">
+                        <span className="mt-0.5 flex items-center justify-center gap-1.5 text-xs text-white/55">
                           <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full" style={{ background: it.categoryColor }} />
                           <span className="truncate">{it.categoryLabel}</span>
                         </span>
-                        <span className="block text-[11px] text-white/45">{it.moodEmoji} {it.date}</span>
+                        <span className="block text-xs text-white/65">{it.moodEmoji} {it.date}</span>
                       </button>
                       <button onClick={e => onDelete(it.id, e)} aria-label={`Supprimer « ${it.title} »`}
                         style={{ top: attach + drop - 8 }}

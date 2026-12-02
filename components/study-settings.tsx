@@ -35,14 +35,14 @@ export function StudySettings() {
         {subjects.map(s => (
           <span key={s} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-3 py-1.5 text-sm">
             {s}
-            <button onClick={() => update(subjects.filter(x => x !== s))} aria-label={`Retirer ${s}`} className="text-white/40 hover:text-red-400"><X className="h-3.5 w-3.5" /></button>
+            <button onClick={() => update(subjects.filter(x => x !== s))} aria-label={`Retirer ${s}`} className="text-white/65 hover:text-red-400"><X className="h-3.5 w-3.5" /></button>
           </span>
         ))}
         {subjects.length === 0 && <span className="text-sm text-white/50">Aucune matière pour l'instant.</span>}
       </div>
       <div className="mb-6 flex gap-2">
         <input value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => e.key === "Enter" && add()} placeholder="Ajouter une matière…"
-          className="flex-1 rounded-xl border border-line bg-panel px-3 py-2 text-sm text-white placeholder:text-white/40 focus:outline-none" />
+          className="flex-1 rounded-xl border border-line bg-panel px-3 py-2 text-sm text-white placeholder:text-white/65 focus:outline-none" />
         <button onClick={add} className="rounded-xl bg-brand px-4 text-sm font-semibold text-on-brand hover:bg-brand-hover">Ajouter</button>
       </div>
 

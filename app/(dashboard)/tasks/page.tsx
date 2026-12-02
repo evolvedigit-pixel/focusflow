@@ -6,7 +6,7 @@ import { useState, useEffect, useCallback, useRef } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   Plus, CheckCircle2, Circle, Trash2, Edit3, Clock,
-  X, Loader2, Zap, Flag, Tag, Sparkles, Search, GripVertical,
+  X, Loader2, Zap, Target, Flag, Tag, Sparkles, Search, GripVertical,
 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import {
@@ -90,7 +90,7 @@ function SortableTodoRow({
 
       {/* Poignée drag */}
       <button {...attributes} {...listeners}
-        className="flex-shrink-0 cursor-grab active:cursor-grabbing text-white/20 hover:text-white/50 transition-colors touch-none">
+        className="flex-shrink-0 cursor-grab active:cursor-grabbing text-white/55 hover:text-white/50 transition-colors touch-none">
         <GripVertical className="h-4 w-4"/>
       </button>
 
@@ -100,7 +100,7 @@ function SortableTodoRow({
           ? <motion.div initial={{ scale:0.5 }} animate={{ scale:1 }} transition={{ type:"spring", stiffness:500 }}>
               <CheckCircle2 style={{ width:20, height:20 }} className="text-green-400"/>
             </motion.div>
-          : <Circle style={{ width:20, height:20 }} className="text-white/25 hover:text-white/50"/>
+          : <Circle style={{ width:20, height:20 }} className="text-white/55 hover:text-white/50"/>
         }
       </button>
 
@@ -110,21 +110,21 @@ function SortableTodoRow({
       {/* Contenu */}
       <div className="flex-1 min-w-0">
         <p className={cn("text-sm font-medium truncate transition-all duration-300",
-          todo.completed ? "line-through text-white/30" : "text-white/90")}>
+          todo.completed ? "line-through text-white/55" : "text-white/90")}>
           {todo.title}
         </p>
         <div className="flex items-center gap-2 mt-1 flex-wrap">
-          <span className="inline-flex items-center gap-1 text-[10px] rounded-full px-2 py-0.5 font-medium"
+          <span className="inline-flex items-center gap-1 text-xs rounded-full px-2 py-0.5 font-medium"
             style={{ backgroundColor:catColor+"22", color:catColor }}>
             <Tag className="h-2.5 w-2.5"/>
             {taskCategories.find(c => c.id===todo.category)?.name ?? todo.category}
           </span>
-          <span className="inline-flex items-center gap-1 text-[10px] font-medium" style={{ color:priColor }}>
+          <span className="inline-flex items-center gap-1 text-xs font-medium" style={{ color:priColor }}>
             <Flag className="h-2.5 w-2.5"/>
             {priorities.find(p => p.id===todo.priority)?.name ?? todo.priority}
           </span>
           {todo.due_date && (
-            <span className="inline-flex items-center gap-1 text-[10px] text-white/30">
+            <span className="inline-flex items-center gap-1 text-xs text-white/55">
               <Clock className="h-2.5 w-2.5"/>
               {new Date(todo.due_date).toLocaleDateString("fr-FR",{month:"short",day:"numeric"})}
             </span>
@@ -142,18 +142,18 @@ function SortableTodoRow({
             ✓ Archivé
           </motion.span>
         )}
-        <span className={cn("text-[10px] text-yellow-400/80 flex items-center gap-0.5 font-medium transition-opacity",
+        <span className={cn("text-xs text-yellow-400/80 flex items-center gap-0.5 font-medium transition-opacity",
           todo.completed ? "opacity-100" : "opacity-0 group-hover:opacity-100")}>
           <Zap className="h-3 w-3"/>+{todo.xp_reward}
         </span>
         <div className={cn("flex items-center gap-1 transition-opacity",
           todo.completed ? "opacity-0" : "opacity-0 group-hover:opacity-100")}>
           <button onClick={onEdit}
-            className="w-7 h-7 flex items-center justify-center rounded-lg text-white/30 hover:text-white/80 hover:bg-white/[0.08] transition-all">
+            className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-white/80 hover:bg-white/[0.08] transition-all">
             <Edit3 className="h-3.5 w-3.5"/>
           </button>
           <button onClick={onDelete}
-            className="w-7 h-7 flex items-center justify-center rounded-lg text-white/30 hover:text-red-400 hover:bg-red-500/10 transition-all">
+            className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-red-400 hover:bg-red-500/10 transition-all">
             <Trash2 className="h-3.5 w-3.5"/>
           </button>
         </div>
@@ -250,11 +250,11 @@ function OneOffTasks() {
 
   const getProgressMsg = () => {
     if (todos.length===0) return null
-    if (progressPct===100) return { msg:"🎉 Toutes les tâches terminées ! Tu es incroyable.", color:"#4ade80" }
-    if (progressPct>=75)   return { msg:"⚡ Presque fini — encore un effort !", color:"var(--brand)" }
-    if (progressPct>=50)   return { msg:"🔥 À mi-chemin — continue sur ta lancée !", color:"#f59e0b" }
-    if (progressPct>=25)   return { msg:"🌱 Bon début — chaque tâche compte.", color:"#06b6d4" }
-    return                        { msg:"💪 Lance-toi — la première tâche est la plus difficile.", color:"color-mix(in srgb, var(--color-white) 30%, transparent)" }
+    if (progressPct===100) return { msg:"Toutes les tâches terminées ! Tu es incroyable.", color:"#4ade80" }
+    if (progressPct>=75)   return { msg:"Presque fini — encore un effort !", color:"var(--brand)" }
+    if (progressPct>=50)   return { msg:"À mi-chemin — continue sur ta lancée !", color:"var(--gold)" }
+    if (progressPct>=25)   return { msg:"Bon début — chaque tâche compte.", color:"color-mix(in srgb, var(--color-white) 70%, transparent)" }
+    return                        { msg:"Lance-toi — la première tâche est la plus difficile.", color:"color-mix(in srgb, var(--color-white) 60%, transparent)" }
   }
   const progressMsg = getProgressMsg()
   const filtersActive = search || filterStatus!=="tous" || filterPriority!=="tous" || filterCategory!=="tous"
@@ -279,14 +279,14 @@ function OneOffTasks() {
           className="rounded-2xl p-8 text-center"
           style={{ background:"color-mix(in srgb, var(--color-white) 2%, transparent)", border:"1px dashed color-mix(in srgb, var(--color-white) 8%, transparent)" }}>
           <motion.div animate={{ y:[0,-8,0] }} transition={{ duration:3, repeat:Infinity }}>
-            <span style={{ fontSize:52 }}>🎯</span>
+            <Target className="mx-auto h-12 w-12 text-brand" />
           </motion.div>
           <h3 className="mt-4 text-lg font-bold text-white">Aucune tâche pour l'instant</h3>
-          <p className="mt-2 text-sm text-white/40 max-w-sm mx-auto">
+          <p className="mt-2 text-sm text-white/65 max-w-sm mx-auto">
             Ajoute tes intentions du jour. Chaque tâche complétée te rapporte des XP et renforce ta discipline.
           </p>
           <div className="mt-6">
-            <p className="text-xs font-semibold text-white/30 uppercase tracking-wider mb-3">Suggestions pour aujourd'hui</p>
+            <p className="text-xs font-semibold text-white/55 uppercase tracking-wider mb-3">Suggestions pour aujourd'hui</p>
             <div className="flex flex-wrap gap-2 justify-center">
               {TASK_SUGGESTIONS.map((s,i) => (
                 <motion.button key={i}
@@ -295,7 +295,7 @@ function OneOffTasks() {
                   onClick={() => handleAdd({ title:s.title, category:s.category, priority:s.priority })}
                   className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-all"
                   style={{ background:"color-mix(in srgb, var(--brand) 10%, transparent)", border:"1px solid color-mix(in srgb, var(--brand) 20%, transparent)", color:"color-mix(in srgb, var(--color-white) 70%, transparent)" }}>
-                  <span>{s.emoji}</span> {s.title}
+                  <Plus className="h-3.5 w-3.5" /> {s.title}
                 </motion.button>
               ))}
             </div>
@@ -329,7 +329,7 @@ function OneOffTasks() {
         <motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.1 }}
           className="rounded-2xl border border-white/[0.07] bg-white/[0.02] backdrop-blur-md px-5 py-4 space-y-3">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/30"/>
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/55"/>
             <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher une tâche…"
               className="pl-9 bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl"/>
           </div>
@@ -338,7 +338,7 @@ function OneOffTasks() {
               {(["tous","actifs","termines"] as const).map(f => (
                 <button key={f} onClick={() => setFilterStatus(f)}
                   className={cn("px-3 py-1 rounded-md text-xs font-medium transition-all",
-                    filterStatus===f ? "bg-white/[0.12] text-white" : "text-white/40 hover:text-white/70")}>
+                    filterStatus===f ? "bg-white/[0.12] text-white" : "text-white/65 hover:text-white/70")}>
                   {f==="tous"?"Tous":f==="actifs"?"Actifs":"Terminés"}
                 </button>
               ))}
@@ -346,13 +346,13 @@ function OneOffTasks() {
             <div className="flex rounded-lg border border-white/[0.08] bg-white/[0.03] p-0.5">
               <button onClick={() => setFilterPriority("tous")}
                 className={cn("px-3 py-1 rounded-md text-xs font-medium transition-all",
-                  filterPriority==="tous" ? "bg-white/[0.12] text-white" : "text-white/40 hover:text-white/70")}>
+                  filterPriority==="tous" ? "bg-white/[0.12] text-white" : "text-white/65 hover:text-white/70")}>
                 Priorité
               </button>
               {priorities.map(p => (
                 <button key={p.id} onClick={() => setFilterPriority(filterPriority===p.id?"tous":p.id)}
                   className={cn("px-3 py-1 rounded-md text-xs font-medium transition-all",
-                    filterPriority===p.id ? "bg-white/[0.12] text-white" : "text-white/40 hover:text-white/70")}
+                    filterPriority===p.id ? "bg-white/[0.12] text-white" : "text-white/65 hover:text-white/70")}
                   style={{ color:filterPriority===p.id ? p.color : undefined }}>
                   {p.name}
                 </button>
@@ -361,13 +361,13 @@ function OneOffTasks() {
             <div className="flex flex-wrap rounded-lg border border-white/[0.08] bg-white/[0.03] p-0.5">
               <button onClick={() => setFilterCategory("tous")}
                 className={cn("px-3 py-1 rounded-md text-xs font-medium transition-all",
-                  filterCategory==="tous" ? "bg-white/[0.12] text-white" : "text-white/40 hover:text-white/70")}>
+                  filterCategory==="tous" ? "bg-white/[0.12] text-white" : "text-white/65 hover:text-white/70")}>
                 Catégorie
               </button>
               {taskCategories.map(c => (
                 <button key={c.id} onClick={() => setFilterCategory(filterCategory===c.id?"tous":c.id)}
                   className={cn("px-3 py-1 rounded-md text-xs font-medium transition-all",
-                    filterCategory===c.id ? "bg-white/[0.12] text-white" : "text-white/40 hover:text-white/70")}
+                    filterCategory===c.id ? "bg-white/[0.12] text-white" : "text-white/65 hover:text-white/70")}
                   style={{ color:filterCategory===c.id ? c.color : undefined }}>
                   {c.name}
                 </button>
@@ -375,7 +375,7 @@ function OneOffTasks() {
             </div>
           </div>
           {filtersActive && (
-            <div className="text-[10px] text-white/25 flex items-center gap-1">
+            <div className="text-xs text-white/55 flex items-center gap-1">
               <GripVertical className="h-3 w-3"/>
               Le drag & drop est désactivé pendant une recherche ou un filtre
             </div>
@@ -390,8 +390,8 @@ function OneOffTasks() {
 
           {!filtersActive && todos.length > 1 && (
             <div className="px-5 py-2 border-b border-white/[0.04] flex items-center gap-1.5">
-              <GripVertical className="h-3 w-3 text-white/20"/>
-              <span className="text-[10px] text-white/20">Glisse les tâches pour les réordonner</span>
+              <GripVertical className="h-3 w-3 text-white/55"/>
+              <span className="text-xs text-white/55">Glisse les tâches pour les réordonner</span>
             </div>
           )}
 
@@ -400,7 +400,7 @@ function OneOffTasks() {
               <Loader2 className="h-6 w-6 animate-spin text-violet-400"/>
             </div>
           ) : filtered.length===0 ? (
-            <div className="flex flex-col items-center justify-center h-32 text-white/30 gap-2">
+            <div className="flex flex-col items-center justify-center h-32 text-white/55 gap-2">
               <Sparkles className="h-6 w-6 opacity-40"/>
               <p className="text-xs">Aucune tâche trouvée</p>
             </div>
@@ -422,29 +422,29 @@ function OneOffTasks() {
                       <button onClick={() => handleToggle(todo)} className="flex-shrink-0 transition-transform hover:scale-110">
                         {todo.completed
                           ? <CheckCircle2 style={{ width:20, height:20 }} className="text-green-400"/>
-                          : <Circle style={{ width:20, height:20 }} className="text-white/25 hover:text-white/50"/>}
+                          : <Circle style={{ width:20, height:20 }} className="text-white/55 hover:text-white/50"/>}
                       </button>
                       <div className="w-1 h-10 rounded-full flex-shrink-0" style={{ backgroundColor:catColor }}/>
                       <div className="flex-1 min-w-0">
                         <p className={cn("text-sm font-medium text-white/90 truncate transition-all duration-300",
-                          todo.completed && "line-through text-white/30")}>{todo.title}</p>
+                          todo.completed && "line-through text-white/55")}>{todo.title}</p>
                         <div className="flex items-center gap-2 mt-1 flex-wrap">
-                          <span className="inline-flex items-center gap-1 text-[10px] rounded-full px-2 py-0.5 font-medium"
+                          <span className="inline-flex items-center gap-1 text-xs rounded-full px-2 py-0.5 font-medium"
                             style={{ backgroundColor:catColor+"22", color:catColor }}>
                             <Tag className="h-2.5 w-2.5"/>{taskCategories.find(c => c.id===todo.category)?.name}
                           </span>
-                          <span className="inline-flex items-center gap-1 text-[10px] font-medium" style={{ color:priColor }}>
+                          <span className="inline-flex items-center gap-1 text-xs font-medium" style={{ color:priColor }}>
                             <Flag className="h-2.5 w-2.5"/>{priorities.find(p => p.id===todo.priority)?.name}
                           </span>
                         </div>
                       </div>
                       <div className="flex items-center gap-2 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
                         <button onClick={() => setEditingTodo(todo)}
-                          className="w-7 h-7 flex items-center justify-center rounded-lg text-white/30 hover:text-white/80 hover:bg-white/[0.08] transition-all">
+                          className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-white/80 hover:bg-white/[0.08] transition-all">
                           <Edit3 className="h-3.5 w-3.5"/>
                         </button>
                         <button onClick={() => handleDelete(todo.id)}
-                          className="w-7 h-7 flex items-center justify-center rounded-lg text-white/30 hover:text-red-400 hover:bg-red-500/10 transition-all">
+                          className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-red-400 hover:bg-red-500/10 transition-all">
                           <Trash2 className="h-3.5 w-3.5"/>
                         </button>
                       </div>
@@ -504,7 +504,7 @@ function Modal({ title, children, onClose }: { title:string; children:React.Reac
         <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.07]">
           <h3 className="text-sm font-semibold text-white">{title}</h3>
           <motion.button whileHover={{ scale:1.1, rotate:90 }} whileTap={{ scale:0.9 }} onClick={onClose}
-            className="w-7 h-7 flex items-center justify-center rounded-lg text-white/40 hover:text-white hover:bg-white/[0.08] transition-colors">
+            className="w-7 h-7 flex items-center justify-center rounded-lg text-white/65 hover:text-white hover:bg-white/[0.08] transition-colors">
             <X className="h-4 w-4"/>
           </motion.button>
         </div>
@@ -524,7 +524,7 @@ function TodoForm({ values, onChange, onSubmit, onCancel, label }: {
   return (
     <div className="space-y-4">
       <div className="space-y-1.5">
-        <label className="text-xs font-medium text-white/40 uppercase tracking-wider">Titre de la tâche</label>
+        <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Titre de la tâche</label>
         <Input value={values.title} onChange={e => onChange({...values,title:e.target.value})}
           placeholder="Qu'est-ce qui doit être fait ?"
           className="bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl"
@@ -532,14 +532,14 @@ function TodoForm({ values, onChange, onSubmit, onCancel, label }: {
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-white/40 uppercase tracking-wider">Catégorie</label>
+          <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Catégorie</label>
           <select value={values.category} onChange={e => onChange({...values,category:e.target.value})}
             className="w-full rounded-xl bg-white/[0.04] border border-white/[0.08] px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500/50 appearance-none cursor-pointer">
             {taskCategories.map(c => <option key={c.id} value={c.id} className="bg-zinc-900">{c.name}</option>)}
           </select>
         </div>
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-white/40 uppercase tracking-wider">Priorité</label>
+          <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Priorité</label>
           <select value={values.priority} onChange={e => onChange({...values,priority:e.target.value})}
             className="w-full rounded-xl bg-white/[0.04] border border-white/[0.08] px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500/50 appearance-none cursor-pointer">
             {priorities.map(p => <option key={p.id} value={p.id} className="bg-zinc-900">{p.name}</option>)}
@@ -547,7 +547,7 @@ function TodoForm({ values, onChange, onSubmit, onCancel, label }: {
         </div>
       </div>
       <div className="space-y-1.5">
-        <label className="text-xs font-medium text-white/40 uppercase tracking-wider">Date d'échéance</label>
+        <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Date d'échéance</label>
         <Input type="date" value={values.due_date} onChange={e => onChange({...values,due_date:e.target.value})}
           className="bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl"/>
       </div>

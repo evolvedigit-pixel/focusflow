@@ -236,7 +236,7 @@ export default function ProfilePage() {
                       </button>
                       <button onClick={() => setEditingName(false)}
                         className="w-8 h-8 rounded-lg flex items-center justify-center"
-                        style={{ background:"color-mix(in srgb, var(--color-white) 5%, transparent)", color:"color-mix(in srgb, var(--color-white) 40%, transparent)" }}>
+                        style={{ background:"color-mix(in srgb, var(--color-white) 5%, transparent)", color:"color-mix(in srgb, var(--color-white) 60%, transparent)" }}>
                         <X size={14}/>
                       </button>
                     </div>
@@ -244,7 +244,7 @@ export default function ProfilePage() {
                     <button onClick={() => { setTempName(displayName); setEditingName(true) }}
                       className="flex items-center gap-2 group text-left">
                       <h1 className="text-2xl font-bold text-white">{displayName}</h1>
-                      <Edit3 size={14} className="opacity-0 group-hover:opacity-100 transition-opacity text-white/30"/>
+                      <Edit3 size={14} className="opacity-0 group-hover:opacity-100 transition-opacity text-white/55"/>
                     </button>
                   )}
                 </div>
@@ -257,7 +257,7 @@ export default function ProfilePage() {
                     style={{ background:`${league.color}20`, border:`1px solid ${league.color}50`, color:league.color }}>
                     {league.emoji} {league.name}
                   </motion.div>
-                  <span className="text-xs text-white/30">{totalXP.toLocaleString()} XP total</span>
+                  <span className="text-xs text-white/55">{totalXP.toLocaleString()} XP total</span>
                 </div>
 
                 <p className="text-muted-foreground text-sm mb-3">
@@ -282,17 +282,17 @@ export default function ProfilePage() {
                     </button>
                     <button onClick={() => setEditingBio(false)}
                       className="w-8 h-8 rounded-lg flex items-center justify-center"
-                      style={{ background:"color-mix(in srgb, var(--color-white) 5%, transparent)", color:"color-mix(in srgb, var(--color-white) 40%, transparent)" }}>
+                      style={{ background:"color-mix(in srgb, var(--color-white) 5%, transparent)", color:"color-mix(in srgb, var(--color-white) 60%, transparent)" }}>
                       <X size={14}/>
                     </button>
                   </div>
                 ) : (
                   <div className="flex items-center gap-2 group cursor-pointer"
                     onClick={() => { setTempBio(bio); setEditingBio(true) }}>
-                    <p className="text-sm" style={{ color:"color-mix(in srgb, var(--color-white) 40%, transparent)" }}>
+                    <p className="text-sm" style={{ color:"color-mix(in srgb, var(--color-white) 60%, transparent)" }}>
                       {bio || "Clique pour ajouter une bio..."}
                     </p>
-                    <Edit3 size={12} className="opacity-0 group-hover:opacity-100 transition-opacity" style={{ color:"color-mix(in srgb, var(--color-white) 30%, transparent)" }}/>
+                    <Edit3 size={12} className="opacity-0 group-hover:opacity-100 transition-opacity" style={{ color:"color-mix(in srgb, var(--color-white) 60%, transparent)" }}/>
                   </div>
                 )}
               </div>
@@ -308,7 +308,7 @@ export default function ProfilePage() {
                   <div className="flex items-center gap-1.5 text-xs font-bold" style={{ color:league.color }}>
                     {league.emoji} {league.name}
                   </div>
-                  <span className="text-[10px] text-white/30">
+                  <span className="text-xs text-white/55">
                     {league.name === "Ultime" ? "MAX" : `${(league.maxXP - totalXP).toLocaleString()} XP restants`}
                   </span>
                 </div>
@@ -317,7 +317,7 @@ export default function ProfilePage() {
                     style={{ background:`linear-gradient(90deg,${league.color}80,${league.color})` }}
                     initial={{ width:0 }} animate={{ width:`${leaguePct}%` }} transition={{ duration:1 }}/>
                 </div>
-                <div className="text-[9px] text-white/25 mt-1 text-right">
+                <div className="text-xs text-white/55 mt-1 text-right">
                   {totalXP.toLocaleString()} / {league.maxXP.toLocaleString()} XP
                 </div>
               </div>
@@ -377,8 +377,8 @@ export default function ProfilePage() {
                   style={{ background:"color-mix(in srgb, var(--color-white) 3%, transparent)", border:"1px solid color-mix(in srgb, var(--color-white) 7%, transparent)" }}
                   title={badge.desc}>
                   <span style={{ fontSize:28 }}>{badge.emoji}</span>
-                  <span className="text-[10px] font-semibold text-white/70">{badge.name}</span>
-                  <span className="text-[9px] text-white/30">{badge.desc}</span>
+                  <span className="text-xs font-semibold text-white/70">{badge.name}</span>
+                  <span className="text-xs text-white/55">{badge.desc}</span>
                 </motion.div>
               ))}
               {Array.from({ length: Math.max(0, 9-badges.length) }).map((_,i) => (
@@ -386,7 +386,7 @@ export default function ProfilePage() {
                   className="flex flex-col items-center gap-1.5 rounded-xl p-3 text-center"
                   style={{ background:"color-mix(in srgb, var(--color-white) 1%, transparent)", border:"1px dashed color-mix(in srgb, var(--color-white) 6%, transparent)" }}>
                   <span style={{ fontSize:28, filter:"grayscale(1)", opacity:0.2 }}>🔒</span>
-                  <span className="text-[9px] text-white/15">Verrouillé</span>
+                  <span className="text-xs text-white/55">Verrouillé</span>
                 </div>
               ))}
             </div>
@@ -415,8 +415,8 @@ export default function ProfilePage() {
                 <Bar dataKey="xp" fill="url(#barGrad)" radius={[4,4,0,0]} name="XP"/>
                 <defs>
                   <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#a855f7"/>
-                    <stop offset="100%" stopColor="#22d3ee"/>
+                    <stop offset="0%" style={{ stopColor:"var(--brand)" }}/>
+                    <stop offset="100%" style={{ stopColor:"var(--gold)" }}/>
                   </linearGradient>
                 </defs>
               </BarChart>

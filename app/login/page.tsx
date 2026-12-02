@@ -70,9 +70,9 @@ export default function LoginPage() {
             </span>
           </Link>
           <h1 className="text-3xl font-black text-white mb-2" style={{ fontFamily:"var(--font-display)", letterSpacing:"-0.5px" }}>
-            Bon retour 👋
+            Bon retour
           </h1>
-          <p className="text-white/40 text-sm">Connecte-toi pour continuer ta progression</p>
+          <p className="text-white/65 text-sm">Connecte-toi pour continuer ta progression</p>
         </div>
 
         {/* Carte */}
@@ -107,7 +107,7 @@ export default function LoginPage() {
               <div className="w-full border-t border-white/[0.06]"/>
             </div>
             <div className="relative flex justify-center">
-              <span className="px-3 text-xs text-white/25" style={{ background:"color-mix(in srgb, var(--color-white) 3%, transparent)" }}>
+              <span className="px-3 text-xs text-white/55" style={{ background:"color-mix(in srgb, var(--color-white) 3%, transparent)" }}>
                 ou avec ton email
               </span>
             </div>
@@ -120,31 +120,31 @@ export default function LoginPage() {
               <motion.div initial={{ opacity:0, y:-8 }} animate={{ opacity:1, y:0 }}
                 className="rounded-xl px-4 py-3 text-sm text-red-400"
                 style={{ background:"rgba(239,68,68,0.08)", border:"1px solid rgba(239,68,68,0.2)" }}>
-                ⚠️ {error}
+                {error}
               </motion.div>
             )}
 
             {/* Email */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-white/40 uppercase tracking-wider">Email</label>
+              <label className="text-xs font-semibold text-white/65 uppercase tracking-wider">Email</label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-white/25"/>
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-white/55"/>
                 <Input type="email" placeholder="toi@exemple.com" value={email}
                   onChange={e => setEmail(e.target.value)} required
-                  className="pl-10 h-12 bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl text-white placeholder:text-white/20"/>
+                  className="pl-10 h-12 bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl text-white placeholder:text-white/55"/>
               </div>
             </div>
 
             {/* Mot de passe */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-white/40 uppercase tracking-wider">Mot de passe</label>
+              <label className="text-xs font-semibold text-white/65 uppercase tracking-wider">Mot de passe</label>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-white/25"/>
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-white/55"/>
                 <Input type={showPassword?"text":"password"} placeholder="••••••••" value={password}
                   onChange={e => setPassword(e.target.value)} required
-                  className="pl-10 pr-10 h-12 bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl text-white placeholder:text-white/20"/>
+                  className="pl-10 pr-10 h-12 bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl text-white placeholder:text-white/55"/>
                 <button type="button" onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/25 hover:text-white/60 transition-colors">
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/55 hover:text-white/60 transition-colors">
                   {showPassword ? <EyeOff className="h-4 w-4"/> : <Eye className="h-4 w-4"/>}
                 </button>
               </div>
@@ -160,7 +160,7 @@ export default function LoginPage() {
           </form>
 
           {/* Lien inscription */}
-          <p className="mt-6 text-center text-sm text-white/30">
+          <p className="mt-6 text-center text-sm text-white/55">
             Pas encore de compte ?{" "}
             <Link href="/signup" className="text-violet-400 hover:text-violet-300 font-semibold transition-colors">
               Créer un compte gratuit
@@ -170,7 +170,7 @@ export default function LoginPage() {
 
         {/* Retour landing */}
         <div className="mt-6 text-center">
-          <Link href="/" className="text-xs text-white/20 hover:text-white/40 transition-colors">
+          <Link href="/" className="text-xs text-white/55 hover:text-white/65 transition-colors">
             ← Retour à l'accueil
           </Link>
         </div>

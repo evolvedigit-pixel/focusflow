@@ -54,7 +54,7 @@ export default function SignupPage() {
         <SkyBackdrop soft />
         <GlassCard className="p-10 max-w-md w-full text-center" glow="cyan">
           <div className="flex justify-center"><LogoMark size={64}/></div>
-          <h2 className="mb-2 mt-4 text-2xl font-bold">Vérifie ta boîte mail 📬</h2>
+          <h2 className="mb-2 mt-4 text-2xl font-bold">Vérifie ta boîte mail</h2>
           <p className="text-muted-foreground mb-6">
             On t'a envoyé un lien de confirmation à <span className="text-white font-medium">{email}</span>. Clique dessus pour activer ton compte et lancer ta première session.
           </p>

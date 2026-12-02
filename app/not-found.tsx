@@ -57,7 +57,7 @@ export default function NotFound() {
           <h1 className="text-2xl font-black text-white mb-3" style={{ fontFamily:"var(--font-display)", letterSpacing:"-0.3px" }}>
             Page introuvable
           </h1>
-          <p className="text-white/40 text-sm leading-relaxed mb-8 max-w-sm mx-auto">
+          <p className="text-white/65 text-sm leading-relaxed mb-8 max-w-sm mx-auto">
             Cette page semble avoir dérivé dans l'espace. Elle n'existe pas ou a été déplacée.
           </p>
         </motion.div>
@@ -82,7 +82,7 @@ export default function NotFound() {
 
         {/* Citation du bas */}
         <motion.p initial={{ opacity:0 }} animate={{ opacity:1 }} transition={{ delay:0.4 }}
-          className="mt-12 text-xs text-white/15 italic">
+          className="mt-12 text-xs text-white/55 italic">
           « Même les explorateurs se perdent parfois. »
         </motion.p>
       </div>

@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { setSessionSky } from "@/lib/sky-store"
+import { setSessionCalm } from "@/lib/calm"
 import { SkyBackdrop } from "@/components/sky-backdrop"
 import { sessionTypes, createFocusSession } from "@/lib/db"
 import { getStudyProfile, rememberSubject as rememberSubjectInDb } from "@/lib/study"
@@ -11,15 +12,16 @@ import { toggleAmbientSound, stopAllSounds, setAmbientVolume, type AmbientSound 
 import {
   Play, Pause, RotateCcw, Maximize2, Minimize2,
   Volume2, Zap, Clock, Target, Edit3, Bell, BellOff, SkipForward,
+  CloudRain, Trees, Waves, Flame, Moon, BookOpen, SlidersHorizontal,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const AMBIENT_SOUNDS = [
-  { id:"rain"   as AmbientSound, label:"Pluie",    emoji:"🌧️" },
-  { id:"forest" as AmbientSound, label:"Forêt",    emoji:"🌲" },
-  { id:"ocean"  as AmbientSound, label:"Océan",    emoji:"🌊" },
-  { id:"fire"   as AmbientSound, label:"Feu",      emoji:"🔥" },
-  { id:"night"  as AmbientSound, label:"Nuit",     emoji:"🌙" },
+  { id:"rain"   as AmbientSound, label:"Pluie",    icon:CloudRain },
+  { id:"forest" as AmbientSound, label:"Forêt",    icon:Trees },
+  { id:"ocean"  as AmbientSound, label:"Océan",    icon:Waves },
+  { id:"fire"   as AmbientSound, label:"Feu",      icon:Flame },
+  { id:"night"  as AmbientSound, label:"Nuit",     icon:Moon },
 ]
 
 function playCompletionSound() {
@@ -55,6 +57,7 @@ export default function FocusPage() {
   const [isFullscreen, setIsFullscreen]   = useState(false)
   const [notifEnabled, setNotifEnabled]   = useState(true)
   const [autoBreak, setAutoBreak]         = useState(true)
+  const [showSettings, setShowSettings]   = useState(false)
   const [todayStats, setTodayStats]       = useState({ sessions:0, xp:0, minutes:0 })
   const [lastXp, setLastXp]               = useState<number | null>(null)
   const [subjects, setSubjects]           = useState<string[]>([])
@@ -244,6 +247,9 @@ export default function FocusPage() {
     setSessionSky({ progress: hasStarted || isBreak ? Math.max(0.04, progress / 100) : 0.04 })
   }, [progress, hasStarted, isBreak])
   useEffect(() => () => setSessionSky(null), [])
+  // Mode calme automatique pendant que le timer tourne
+  useEffect(() => { setSessionCalm(isRunning) }, [isRunning])
+  useEffect(() => () => setSessionCalm(false), [])
 
   const glass = "border border-[color-mix(in_srgb,var(--color-white)_18%,transparent)] bg-[color-mix(in_srgb,var(--panel)_55%,transparent)] backdrop-blur-xl"
 
@@ -325,7 +331,7 @@ export default function FocusPage() {
         <button key={s.id} onClick={() => handleSoundToggle(s.id)}
           className={cn("flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm transition", glass,
             activeSound===s.id ? "!bg-brand !text-on-brand !border-transparent" : "text-white/75 hover:text-white")}>
-          <span>{s.emoji}</span>{s.label}
+          <s.icon className="h-4 w-4"/>{s.label}
         </button>
       ))}
       {activeSound && (
@@ -368,33 +374,54 @@ export default function FocusPage() {
 
       <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
         <label className={cn("flex items-center gap-2 rounded-full px-4 py-2", glass)}>
-          <span className="text-sm text-white/60">📚</span>
+          <BookOpen className="h-4 w-4 text-white/60"/>
           <input list="ff-subjects" value={state.subject} disabled={hasStarted && !isBreak}
             onChange={e => timer.update({ subject: e.target.value.slice(0, 40) })}
             placeholder="Matière (ex. Maths)" aria-label="Matière"
-            className="w-36 bg-transparent text-sm text-white placeholder:text-white/40 focus:outline-none disabled:opacity-60"/>
+            className="w-36 bg-transparent text-sm text-white placeholder:text-white/65 focus:outline-none disabled:opacity-60"/>
           <datalist id="ff-subjects">{subjects.map(s => <option key={s} value={s}/>)}</datalist>
         </label>
-        {isCreative && (
-          <label className={cn("flex items-center gap-2 rounded-full px-4 py-2 text-sm text-white/70", glass)}>
-            Durée
-            <input type="number" min={1} max={180} value={customDuration} disabled={hasStarted}
-              onChange={e => setCustomDuration(Number(e.target.value))}
-              onBlur={() => timer.setPhase("focus", Math.min(180, Math.max(1, customDuration))*60, { type:"creative" })}
-              className="w-14 bg-transparent text-center text-white focus:outline-none"/> min
-          </label>
-        )}
-        <button onClick={() => setAutoBreak(v => !v)}
-          className={cn("flex items-center gap-2 rounded-full px-4 py-2 text-sm text-white/70 hover:text-white", glass)}>
-          <span className={cn("relative h-4 w-7 rounded-full transition-colors", autoBreak ? "bg-brand" : "bg-white/20")}>
-            <span className={cn("absolute top-0.5 h-3 w-3 rounded-full bg-white shadow transition-all", autoBreak ? "left-[14px]" : "left-0.5")}/>
-          </span>
-          Pauses auto
-        </button>
-        <button onClick={() => setNotifEnabled(!notifEnabled)} aria-label={notifEnabled ? "Couper le son de fin" : "Activer le son de fin"}
-          className={cn("flex h-9 w-9 items-center justify-center rounded-full text-white/70 hover:text-white", glass)}>
-          {notifEnabled ? <Bell className="h-4 w-4"/> : <BellOff className="h-4 w-4"/>}
-        </button>
+        <div className="relative">
+          <button onClick={() => setShowSettings(v => !v)} aria-expanded={showSettings} aria-label="Réglages de la session"
+            className={cn("flex items-center gap-2 rounded-full px-4 py-2 text-sm text-white/70 hover:text-white", glass)}>
+            <SlidersHorizontal className="h-4 w-4"/> Réglages
+          </button>
+          <AnimatePresence>
+            {showSettings && (
+              <>
+                <div className="fixed inset-0 z-40" onClick={() => setShowSettings(false)} aria-hidden="true"/>
+                <motion.div initial={{ opacity:0, y:-6 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0, y:-6 }}
+                  className="absolute left-1/2 top-12 z-50 w-64 -translate-x-1/2 rounded-2xl border border-line bg-surface p-2 shadow-2xl">
+                  {isCreative && (
+                    <label className="flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm text-white/80">
+                      Durée (mode Créatif)
+                      <span className="flex items-center gap-1">
+                        <input type="number" min={1} max={180} value={customDuration} disabled={hasStarted}
+                          onChange={e => setCustomDuration(Number(e.target.value))}
+                          onBlur={() => timer.setPhase("focus", Math.min(180, Math.max(1, customDuration))*60, { type:"creative" })}
+                          className="w-14 rounded-lg border border-line bg-panel px-2 py-1 text-center text-white focus:outline-none"/> min
+                      </span>
+                    </label>
+                  )}
+                  <button onClick={() => setAutoBreak(v => !v)} role="switch" aria-checked={autoBreak}
+                    className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm text-white/80 hover:bg-white/[0.05]">
+                    Pauses automatiques
+                    <span className={cn("relative h-5 w-9 rounded-full transition-colors", autoBreak ? "bg-brand" : "bg-white/20")}>
+                      <span className={cn("absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all", autoBreak ? "left-[18px]" : "left-0.5")}/>
+                    </span>
+                  </button>
+                  <button onClick={() => setNotifEnabled(!notifEnabled)} role="switch" aria-checked={notifEnabled}
+                    className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm text-white/80 hover:bg-white/[0.05]">
+                    <span className="flex items-center gap-2">{notifEnabled ? <Bell className="h-4 w-4"/> : <BellOff className="h-4 w-4"/>} Son de fin</span>
+                    <span className={cn("relative h-5 w-9 rounded-full transition-colors", notifEnabled ? "bg-brand" : "bg-white/20")}>
+                      <span className={cn("absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all", notifEnabled ? "left-[18px]" : "left-0.5")}/>
+                    </span>
+                  </button>
+                </motion.div>
+              </>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
 
       {/* Le temps, dans le ciel */}

@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/client"
 import { useTheme } from "@/lib/theme"
 import { getStudyProfile, saveWeeklyGoal } from "@/lib/study"
 import { GlassCard } from "@/components/ui/glass-card"
-import { Loader2, TrendingUp, TrendingDown, Clock, Zap, Target, Flame, BarChart2, CalendarDays, BookOpen, Award, Minus } from "lucide-react"
+import { Sprout, Moon, Hourglass, Medal, Footprints, Sunrise, Library, AlarmClock, Trophy, Loader2, TrendingUp, TrendingDown, Clock, Zap, Target, Flame, BarChart2, CalendarDays, BookOpen, Award, Minus } from "lucide-react"
 import {
   AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer, Cell, ReferenceLine,
@@ -100,7 +100,7 @@ function Section({ icon: Icon, title, subtitle, children, delay = 0, right }: an
 }
 
 function Empty({ text = "Pas encore assez de données. Lance quelques sessions !" }) {
-  return <div className="flex h-40 items-center justify-center text-center text-sm text-white/40">{text}</div>
+  return <div className="flex h-40 items-center justify-center text-center text-sm text-white/65">{text}</div>
 }
 
 function Delta({ now, before }: { now: number; before: number }) {
@@ -137,7 +137,7 @@ function ActivityCalendar({ byDay }: { byDay: Map<string, number> }) {
     <div className="relative">
       <div className="overflow-x-auto pb-2">
         <div className="inline-flex flex-col gap-1">
-          <div className="ml-8 flex gap-[3px] text-[10px] text-white/40">
+          <div className="ml-8 flex gap-[3px] text-xs text-white/65">
             {weeks.map((w, i) => (
               <div key={i} className="w-[12px]">
                 {w[0].date.getDate() <= 7 ? MONTHS[w[0].date.getMonth()] : ""}
@@ -145,7 +145,7 @@ function ActivityCalendar({ byDay }: { byDay: Map<string, number> }) {
             ))}
           </div>
           <div className="flex gap-[3px]">
-            <div className="mr-1 flex w-7 flex-col gap-[3px] text-[10px] text-white/40">
+            <div className="mr-1 flex w-7 flex-col gap-[3px] text-xs text-white/65">
               {DAYS.map((d, i) => <div key={d} className="h-[12px] leading-[12px]">{i % 2 === 0 ? d : ""}</div>)}
             </div>
             {weeks.map((w, i) => (
@@ -271,14 +271,14 @@ export default function AnalyticsPage() {
     const maxDay = Math.max(0, ...byDay.values())
 
     const badges = [
-      { emoji: "🌱", name: "Premier pas", desc: "Terminer une session", ok: sessions.length >= 1 },
-      { emoji: "🔥", name: "Semaine parfaite", desc: "7 jours d'affilée", ok: longestStreak >= 7 },
-      { emoji: "🌕", name: "Mois de fer", desc: "30 jours d'affilée", ok: longestStreak >= 30 },
-      { emoji: "⏳", name: "10 heures", desc: "10 h de focus au total", ok: totalMin >= 600 },
-      { emoji: "💯", name: "Centurion", desc: "100 h de focus au total", ok: totalMin >= 6000 },
-      { emoji: "🏃", name: "Marathon", desc: "3 h de focus en un jour", ok: maxDay >= 180 },
-      { emoji: "🌅", name: "Lève-tôt", desc: "Une session avant 8 h", ok: early },
-      { emoji: "📚", name: "Polyvalent", desc: "3 matières travaillées", ok: Object.keys(bySubject).length >= 3 },
+      { icon: Sprout, name: "Premier pas", desc: "Terminer une session", ok: sessions.length >= 1 },
+      { icon: Flame, name: "Semaine parfaite", desc: "7 jours d'affilée", ok: longestStreak >= 7 },
+      { icon: Moon, name: "Mois de fer", desc: "30 jours d'affilée", ok: longestStreak >= 30 },
+      { icon: Hourglass, name: "10 heures", desc: "10 h de focus au total", ok: totalMin >= 600 },
+      { icon: Medal, name: "Centurion", desc: "100 h de focus au total", ok: totalMin >= 6000 },
+      { icon: Footprints, name: "Marathon", desc: "3 h de focus en un jour", ok: maxDay >= 180 },
+      { icon: Sunrise, name: "Lève-tôt", desc: "Une session avant 8 h", ok: early },
+      { icon: Library, name: "Polyvalent", desc: "3 matières travaillées", ok: Object.keys(bySubject).length >= 3 },
     ]
 
     return {
@@ -296,7 +296,7 @@ export default function AnalyticsPage() {
 
   const goalPct = Math.min(100, Math.round((a.tw.min / 60 / weeklyGoal) * 100))
   const bestHourText = a.bestHour === null ? null
-    : `${a.bestHour}h–${a.bestHour + 1}h${a.bestHour < 12 ? " 🌅" : a.bestHour < 18 ? " ☀️" : " 🌙"}`
+    : `${a.bestHour}h–${a.bestHour + 1}h${a.bestHour < 12 ? " (matin)" : a.bestHour < 18 ? " (après-midi)" : " (soir)"}`
 
   return (
     <div className="space-y-5">
@@ -334,7 +334,7 @@ export default function AnalyticsPage() {
               <div key={k.label} className="rounded-2xl bg-white/[0.03] p-4">
                 <div className="flex items-center gap-2 text-xs text-white/50"><k.icon className="h-4 w-4" />{k.label}</div>
                 <p className="mt-1 text-2xl font-bold">{k.fmt(k.now)}</p>
-                <p className="text-xs text-white/40">semaine passée : {k.fmt(k.before)}</p>
+                <p className="text-xs text-white/65">semaine passée : {k.fmt(k.before)}</p>
               </div>
             ))}
           </div>
@@ -344,13 +344,13 @@ export default function AnalyticsPage() {
       {/* ── INSIGHTS ── */}
       <div className="grid gap-3 sm:grid-cols-3">
         {[
-          { emoji: "⏰", label: "Ta meilleure heure pour te concentrer", value: bestHourText ?? "—" },
-          { emoji: "📅", label: "Ton jour le plus productif", value: a.bestDay !== null ? ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"][a.bestDay] : "—" },
-          { emoji: "🏆", label: "Ta plus longue série", value: longestStreak ? `${longestStreak} jour${longestStreak > 1 ? "s" : ""}` : "—" },
+          { icon: AlarmClock, label: "Ta meilleure heure pour te concentrer", value: bestHourText ?? "—" },
+          { icon: CalendarDays, label: "Ton jour le plus productif", value: a.bestDay !== null ? ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"][a.bestDay] : "—" },
+          { icon: Trophy, label: "Ta plus longue série", value: longestStreak ? `${longestStreak} jour${longestStreak > 1 ? "s" : ""}` : "—" },
         ].map((s, i) => (
           <motion.div key={s.label} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.05 + i * 0.04 }}
             className="flex items-center gap-4 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-5 py-4">
-            <span className="text-3xl">{s.emoji}</span>
+            <s.icon className="h-7 w-7 flex-shrink-0 text-brand" />
             <div>
               <div className="text-xs text-white/50">{s.label}</div>
               <div className="text-base font-bold text-white">{s.value}</div>
@@ -470,10 +470,10 @@ export default function AnalyticsPage() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {a.badges.map(b => (
             <div key={b.name} className={`rounded-2xl border p-4 text-center transition-all ${b.ok ? "border-violet-400/30 bg-violet-400/[0.07]" : "border-white/[0.06] bg-white/[0.02] opacity-50 grayscale"}`}>
-              <div className="text-3xl">{b.emoji}</div>
+              <b.icon className={`mx-auto h-8 w-8 ${b.ok ? "text-brand" : "text-white/50"}`} />
               <div className="mt-2 text-sm font-semibold">{b.name}</div>
               <div className="text-xs text-white/50">{b.desc}</div>
-              {b.ok && <div className="mt-1.5 text-[11px] font-semibold text-green-400">✓ Débloqué</div>}
+              {b.ok && <div className="mt-1.5 text-xs font-semibold text-green-400">✓ Débloqué</div>}
             </div>
           ))}
         </div>

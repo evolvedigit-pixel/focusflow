@@ -13,7 +13,7 @@ export function LegalPage({ title, updated, children }: { title: string; updated
           <LogoMark size={42}/>
           <h1 className="text-3xl font-black text-white sm:text-4xl" style={{ fontFamily: "var(--font-display)" }}>{title}</h1>
         </div>
-        <p className="mb-10 text-sm text-white/40">Dernière mise à jour : {updated}</p>
+        <p className="mb-10 text-sm text-white/65">Dernière mise à jour : {updated}</p>
         <div className="space-y-8 text-white/70 leading-relaxed [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-white [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-6 [&_a]:text-purple-300 [&_a]:underline">
           {children}
         </div>
