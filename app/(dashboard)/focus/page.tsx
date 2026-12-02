@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import { GlassCard } from "@/components/ui/glass-card"
 import { Button } from "@/components/ui/button"
 import { sessionTypes, createFocusSession } from "@/lib/db"
+import { getStudyProfile, rememberSubject as rememberSubjectInDb } from "@/lib/study"
 import { useFocusTimer, breakMinutesFor, type TimerState } from "@/hooks/use-focus-timer"
 import { toggleAmbientSound, stopAllSounds, setAmbientVolume, type AmbientSound } from "@/lib/ambient-sounds"
 import {
@@ -134,20 +135,15 @@ export default function FocusPage() {
     try {
       const ab = localStorage.getItem("ff-auto-break")
       if (ab !== null) setAutoBreak(ab === "1")
-      setSubjects(JSON.parse(localStorage.getItem("ff-subjects") ?? "[]"))
     } catch {}
   }, [])
   useEffect(() => { try { localStorage.setItem("ff-auto-break", autoBreak ? "1" : "0") } catch {} }, [autoBreak])
+  useEffect(() => { getStudyProfile().then(p => { if (p) setSubjects(p.subjects) }) }, [])
 
   function rememberSubject(subject: string) {
-    const s = subject.trim()
-    if (!s) return
-    setSubjects(prev => {
-      const next = [s, ...prev.filter(x => x.toLowerCase() !== s.toLowerCase())].slice(0, 12)
-      try { localStorage.setItem("ff-subjects", JSON.stringify(next)) } catch {}
-      return next
-    })
+    rememberSubjectInDb(subject, subjects).then(setSubjects).catch(() => {})
   }
+
 
   // Après rechargement : remettre le bon type de session
   useEffect(() => {

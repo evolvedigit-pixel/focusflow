@@ -12,6 +12,7 @@ import { DailyQuests } from "@/components/daily-quests"
 import { getTodos, updateTodo, type Todo } from "@/lib/db"
 import { streakMultiplier, localDay, XP_EVENT } from "@/lib/xp"
 import { createClient } from "@/lib/supabase/client"
+import { getStudyProfile, daysUntil } from "@/lib/study"
 
 // Couleurs avec un sens fixe dans toute l'app
 //   violet = action · orange = série · ambre = XP · vert = réussi
@@ -179,14 +180,12 @@ export default function DashboardPage() {
   }
 
   useEffect(() => {
-    try {
-      const g = Number(localStorage.getItem("ff-weekly-goal")); if (g > 0) setGoalH(g)
-      const e = JSON.parse(localStorage.getItem("ff-exam") ?? "null")
-      if (e?.date) {
-        const days = Math.ceil((new Date(e.date + "T00:00:00").getTime() - new Date().setHours(0, 0, 0, 0)) / 86400000)
-        if (days >= 0) setExam({ name: e.name, days })
-      }
-    } catch {}
+    getStudyProfile().then(p => {
+      if (!p) return
+      setGoalH(p.weeklyGoal)
+      const next = p.exams[0]
+      if (next) setExam({ name: next.name, days: daysUntil(next.date) })
+    })
     load().catch(() => { setError("Impossible de charger tes données."); setLoading(false) })
     const refresh = () => { load().catch(() => {}) }
     window.addEventListener(XP_EVENT, refresh)

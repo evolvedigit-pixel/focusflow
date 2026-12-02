@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion"
 import { ArrowLeft, ArrowRight, Play, X } from "lucide-react"
 import { Logo } from "@/components/logo"
 import { createClient } from "@/lib/supabase/client"
+import { saveSubjects, saveWeeklyGoal, addExam } from "@/lib/study"
 
 const SUGGESTIONS = ["Maths", "Français", "Anglais", "Histoire-Géo", "Physique-Chimie", "SVT", "Philo", "Économie", "Droit", "Informatique", "Médecine", "Espagnol"]
 
@@ -40,9 +41,11 @@ export default function Bienvenue() {
 
   async function finish(startSession: boolean) {
     setBusy(true)
-    save("ff-subjects", subjects)
-    try { localStorage.setItem("ff-weekly-goal", String(goal)) } catch {}
-    if (examDate) save("ff-exam", { name: examName.trim() || "Examens", date: examDate })
+    await Promise.all([
+      saveSubjects(subjects),
+      saveWeeklyGoal(goal),
+      examDate ? addExam({ name: examName.trim() || "Examens", date: examDate }).catch(() => null) : null,
+    ])
     if (startSession) {
       // Prépare une première session de 10 min dans le timer
       save("ff-focus-timer-v1", { phase: "focus", total: 600, endAt: null, remaining: 600, type: "creative", subject: subjects[0] ?? "", cycle: 0 })

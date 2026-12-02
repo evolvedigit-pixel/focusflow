@@ -1,5 +1,7 @@
 "use client"
 
+import { ExamPlanner } from "@/components/exam-planner"
+
 import { useState, useEffect, useCallback, useRef } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
@@ -184,24 +186,11 @@ export default function PlannerPage() {
       <motion.div initial={{ opacity:0, y:-12 }} animate={{ opacity:1, y:0 }}
         className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl bg-gradient-to-r from-white to-white/60 bg-clip-text text-transparent">
-            Planificateur
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl ">
+            Planning
           </h1>
           <p className="text-sm text-white/40 mt-0.5">Ta semaine, créneau par créneau</p>
         </div>
-
-        {/* Note planification */}
-        <motion.div initial={{ opacity:0, y:-8 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.1 }}
-          className="rounded-2xl px-5 py-4 flex items-start gap-4"
-          style={{ background:"linear-gradient(135deg,rgba(139,92,246,0.08),rgba(99,102,241,0.05))", border:"1px solid rgba(139,92,246,0.15)" }}>
-          <div className="text-2xl flex-shrink-0">📋</div>
-          <div>
-            <div className="text-sm font-bold text-white/90 mb-1">💡 Planifie ta journée du lendemain</div>
-            <p className="text-xs leading-relaxed" style={{ color:"color-mix(in srgb, var(--color-white) 45%, transparent)" }}>
-              Note <span className="text-violet-400 font-semibold">3 à 5 choses</span> à accomplir demain — par exemple : lire 10 pages d'un livre, terminer ce chapitre de physique-chimie. Planifier la veille te donne une longueur d'avance dès le réveil.
-            </p>
-          </div>
-        </motion.div>
 
         <div className="flex gap-2">
           <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
@@ -216,6 +205,8 @@ export default function PlannerPage() {
           </motion.button>
         </div>
       </motion.div>
+
+      <ExamPlanner weekStart={weekStart} tasks={tasks} onCreated={(created) => setTasks((prev) => [...prev, ...created])} />
 
       {/* Navigation semaine */}
       <motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.05 }}
