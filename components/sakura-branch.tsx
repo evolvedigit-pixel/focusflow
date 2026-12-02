@@ -127,12 +127,12 @@ export function SakuraBranches({ items, onOpen, onDelete }: {
                         <span className="relative block">
                           {/* Le soir, chaque fleur luit comme une petite lanterne */}
                           {!day && (
-                            <motion.span aria-hidden="true" className="pointer-events-none absolute inset-[-22px] rounded-full"
-                              style={{ background: "radial-gradient(circle, rgba(255,182,210,0.55) 0%, rgba(247,150,190,0.22) 38%, transparent 70%)" }}
+                            <motion.span aria-hidden="true" className="pointer-events-none absolute inset-[-34px] rounded-full"
+                              style={{ background: "radial-gradient(circle, rgba(255,200,220,0.9) 0%, rgba(255,160,200,0.45) 30%, rgba(247,130,180,0.15) 52%, transparent 70%)", mixBlendMode: "screen" }}
                               animate={{ opacity: [0.55, 1, 0.55], scale: [0.95, 1.05, 0.95] }}
                               transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay }} />
                           )}
-                          <span className="relative block" style={!day ? { filter: "drop-shadow(0 0 8px rgba(255,190,215,0.8)) drop-shadow(0 0 18px rgba(247,140,185,0.45))" } : undefined}>
+                          <span className="relative block" style={!day ? { filter: "brightness(1.08) drop-shadow(0 0 6px rgba(255,220,235,0.95)) drop-shadow(0 0 16px rgba(255,150,195,0.7))" } : undefined}>
                             <SakuraFlower size={92} color={shadeFor(it.id)} />
                           </span>
                         </span>
