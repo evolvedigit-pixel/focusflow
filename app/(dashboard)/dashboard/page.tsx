@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { motion } from "framer-motion"
-import { Loader2, Play, Share2, Check, ArrowRight, Plus } from "lucide-react"
+import { Loader2, Play, Share2, Check, ArrowRight, Plus, ListChecks, CalendarDays } from "lucide-react"
 import { GlassCard } from "@/components/ui/glass-card"
 import { Button } from "@/components/ui/button"
 import { SmartQuote } from "@/components/smart-quote"
@@ -49,14 +49,14 @@ function NextTask({ todos, onDone }: { todos: Todo[]; onDone: (id: string) => vo
   return (
     <GlassCard className="flex h-full flex-col p-5">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="font-semibold">✅ Prochaine tâche</h2>
+        <h2 className="flex items-center gap-2 font-semibold"><ListChecks className="h-5 w-5 text-brand" /> Prochaine tâche</h2>
         <Link href="/tasks" className="text-xs text-white/50 hover:text-white">Toutes les tâches →</Link>
       </div>
       {next ? (
         <>
-          <div className="flex items-center gap-4 rounded-xl border border-violet-400/20 bg-violet-500/10 p-4">
+          <div className="flex items-center gap-4 rounded-xl border border-[color-mix(in_srgb,var(--brand)_30%,transparent)] bg-[color-mix(in_srgb,var(--brand)_10%,transparent)] p-4">
             <button onClick={() => onDone(next.id)} aria-label={`Terminer « ${next.title} »`}
-              className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border-2 border-violet-300/60 transition-colors hover:border-green-400 hover:bg-green-400/20">
+              className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full border-2 border-[color-mix(in_srgb,var(--brand)_60%,transparent)] transition-colors hover:border-green-400 hover:bg-green-400/20">
               <Check className="h-4 w-4 text-transparent hover:text-green-300" />
             </button>
             <div className="min-w-0 flex-1">
@@ -82,7 +82,7 @@ function NextTask({ todos, onDone }: { todos: Todo[]; onDone: (id: string) => vo
         <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-white/10 p-6 text-center">
           <p className="text-sm text-white/60">Aucune tâche en attente. Qu'est-ce que tu veux accomplir aujourd'hui ?</p>
           <Link href="/tasks">
-            <Button size="sm" className="bg-violet-600 text-white hover:bg-violet-500"><Plus className="mr-1 h-4 w-4" /> Ajouter une tâche</Button>
+            <Button size="sm" className="bg-brand text-on-brand hover:bg-brand-hover"><Plus className="mr-1 h-4 w-4" /> Ajouter une tâche</Button>
           </Link>
         </div>
       )}
@@ -101,7 +101,7 @@ function WeekGlance({ week, goalH, profile }: { week: number[]; goalH: number; p
   return (
     <GlassCard className="p-5 sm:p-6">
       <div className="mb-5 flex items-center justify-between">
-        <h2 className="font-semibold">📅 Ta semaine</h2>
+        <h2 className="flex items-center gap-2 font-semibold"><CalendarDays className="h-5 w-5 text-brand" /> Ta semaine</h2>
         <Link href="/analytics" className="text-xs text-white/50 hover:text-white">Voir l'analyse →</Link>
       </div>
       <div className="grid gap-6 md:grid-cols-[1.4fr_1fr]">
@@ -111,7 +111,7 @@ function WeekGlance({ week, goalH, profile }: { week: number[]; goalH: number; p
               <div key={i} className="flex flex-1 flex-col items-center gap-1.5" title={`${fmtMin(m)}`}>
                 <div className="flex h-24 w-full items-end">
                   <motion.div className="w-full rounded-t-md"
-                    style={{ background: i === today ? "#9887ef" : i < today ? "#5f5f70" : "rgba(255,255,255,0.05)", minHeight: 3 }}
+                    style={{ background: i === today ? "var(--brand)" : i < today ? "color-mix(in srgb, var(--color-white) 28%, transparent)" : "color-mix(in srgb, var(--color-white) 6%, transparent)", minHeight: 3 }}
                     initial={{ height: 0 }} animate={{ height: `${(m / max) * 100}%` }} transition={{ duration: 0.6, delay: i * 0.04 }} />
                 </div>
                 <span className={`text-[11px] ${i === today ? "font-bold text-white" : "text-white/40"}`}>{DAYS[i]}</span>
@@ -122,11 +122,11 @@ function WeekGlance({ week, goalH, profile }: { week: number[]; goalH: number; p
         <div className="space-y-4">
           <div>
             <div className="flex items-baseline justify-between">
-              <span className="text-2xl font-black" style={{ fontFamily: "var(--font-sora),sans-serif" }}>{fmtMin(total)}</span>
+              <span className="text-2xl font-black" style={{ fontFamily: "var(--font-display)" }}>{fmtMin(total)}</span>
               <span className="text-xs text-white/50">objectif {goalH} h</span>
             </div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/[0.06]">
-              <motion.div className="h-full rounded-full bg-violet-400" initial={{ width: 0 }} animate={{ width: `${goalPct}%` }} transition={{ duration: 0.8 }} />
+              <motion.div className="h-full rounded-full bg-brand" initial={{ width: 0 }} animate={{ width: `${goalPct}%` }} transition={{ duration: 0.8 }} />
             </div>
           </div>
           <div>
@@ -222,18 +222,18 @@ export default function DashboardPage() {
       {/* ── Bloc 1 : l'action principale, là où l'œil arrive en premier ── */}
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
         <GlassCard className="relative overflow-hidden p-6 sm:p-8">
-          <div className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full bg-violet-600/20 blur-3xl" />
+          <div className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full bg-brand/20 blur-3xl" />
           <div className="relative grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center">
             <div>
               <p className="text-sm text-white/60">Salut {firstName} 👋</p>
-              <h1 className="mt-1 text-2xl font-black sm:text-3xl" style={{ fontFamily: "var(--font-sora),sans-serif" }}>
+              <h1 className="mt-1 text-2xl font-black sm:text-3xl" style={{ fontFamily: "var(--font-display)" }}>
                 {todaySessions.length === 0 ? "Prêt pour ta première session ?" : `${fmtMin(todayMinutes)} de focus aujourd'hui`}
               </h1>
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <Link href="/focus">
                   <motion.span whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
-                    className="flex h-14 items-center gap-3 rounded-2xl bg-violet-600 px-7 text-base font-bold text-white shadow-[0_10px_36px_rgba(124,58,237,0.45)] hover:bg-violet-500">
-                    <Play className="h-5 w-5 fill-white" /> Lancer une session
+                    className="flex h-14 items-center gap-3 rounded-2xl bg-brand px-7 text-base font-bold text-on-brand shadow-[0_10px_36px_color-mix(in_srgb,var(--brand)_45%,transparent)] hover:bg-brand-hover">
+                    <Play className="h-5 w-5 fill-current" /> Lancer une session
                   </motion.span>
                 </Link>
                 <Link href="/share" className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-white/50 hover:text-white">

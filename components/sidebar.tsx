@@ -8,6 +8,7 @@ import {
   Menu, X, CalendarDays, BookOpen, LogOut, CheckSquare, Activity, Settings, BarChart2, Star,
 } from "lucide-react"
 import { Logo } from "@/components/logo"
+import { ThemeToggle } from "@/components/theme-toggle"
 import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { createClient } from "@/lib/supabase/client"
@@ -123,15 +124,16 @@ export function Sidebar() {
                     return (
                       <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)}
                         className={cn("flex items-center gap-3 rounded-xl px-4 py-2.5 transition-all duration-200",
-                          isActive ? "bg-violet-500/15 text-white" : "text-white/60 hover:bg-white/[0.04] hover:text-white")}>
-                        <item.icon className={cn("h-5 w-5", isActive && "text-violet-300")}/>
+                          isActive ? "bg-[color-mix(in_srgb,var(--brand)_14%,transparent)] text-white" : "text-white/60 hover:bg-white/[0.04] hover:text-white")}>
+                        <item.icon className={cn("h-5 w-5", isActive && "text-brand")}/>
                         <span className="font-medium">{item.label}</span>
                       </Link>
                     )
                   })}
                 </div>
               ))}
-              <div className="mt-1 flex items-center gap-2 border-t border-white/[0.08] pt-3">
+              <div className="mt-1 border-t border-line pt-3"><ThemeToggle compact /></div>
+              <div className="mt-1 flex items-center gap-2 pt-1">
                 <Link href="/profile" onClick={() => setMobileOpen(false)} className="flex flex-1 items-center gap-3 rounded-xl px-3 py-2 hover:bg-white/[0.04]">
                   <Avatar src={avatarUrl} initials={initials} size={32}/>
                   <span className="truncate text-sm font-medium">{displayName}</span>
@@ -145,7 +147,7 @@ export function Sidebar() {
       </AnimatePresence>
 
       {/* ── SIDEBAR DESKTOP ── */}
-      <aside className="fixed left-0 top-0 z-40 hidden h-screen w-64 flex-col border-r border-white/[0.08] bg-background/50 backdrop-blur-xl lg:flex">
+      <aside className="fixed left-0 top-0 z-40 hidden h-screen w-64 flex-col border-r border-line bg-sidebar backdrop-blur-xl lg:flex">
         <Link href="/dashboard" className="flex items-center px-6 py-6">
           <Logo size={36} textClassName="text-xl"/>
         </Link>
@@ -163,10 +165,10 @@ export function Sidebar() {
                         isActive ? "text-white" : "text-white/60 hover:text-white")}>
                       {isActive && (
                         <motion.div layoutId="activeNav"
-                          className="absolute inset-0 rounded-xl border border-violet-400/20 bg-violet-500/15"
+                          className="absolute inset-0 rounded-xl border border-[color-mix(in_srgb,var(--brand)_30%,transparent)] bg-[color-mix(in_srgb,var(--brand)_14%,transparent)]"
                           transition={{ type:"spring", stiffness:500, damping:30 }}/>
                       )}
-                      <item.icon className={cn("relative z-10 h-[18px] w-[18px]", isActive && "text-violet-300")}/>
+                      <item.icon className={cn("relative z-10 h-[18px] w-[18px]", isActive && "text-brand")}/>
                       <span className="relative z-10 text-[15px] font-medium">{item.label}</span>
                     </Link>
                   )
@@ -176,13 +178,14 @@ export function Sidebar() {
           ))}
         </nav>
 
-        <div className="border-t border-white/[0.08] p-3">
+        <div className="border-t border-line p-3">
+          <div className="mb-2"><ThemeToggle compact /></div>
           <Link href="/profile"
             className={cn("flex items-center gap-3 rounded-xl p-3 transition-colors hover:bg-white/[0.05]", isActivePath(pathname, "/profile") && "bg-white/[0.05]")}>
             <div className="relative flex-shrink-0">
               <Avatar src={avatarUrl} initials={initials} size={40}/>
-              <div className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-violet-600 text-[10px] font-bold text-white"
-                style={{ border:"1.5px solid #09090b" }}>
+              <div className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-brand text-[10px] font-bold text-on-brand"
+                style={{ border:"1.5px solid var(--background)" }}>
                 {displayLevel}
               </div>
             </div>

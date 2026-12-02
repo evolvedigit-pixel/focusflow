@@ -137,7 +137,7 @@ export default function JournalPage() {
         </div>
         <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
           onClick={() => setShowNew(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white bg-violet-600 hover:bg-violet-500 shadow-lg shadow-violet-900/40 transition-all">
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-on-brand bg-brand hover:bg-brand-hover shadow-lg shadow-violet-900/40 transition-all">
           <Plus className="h-4 w-4"/> Nouvelle note
         </motion.button>
       </motion.div>
@@ -152,7 +152,7 @@ export default function JournalPage() {
             { label:"Catégorie favorite", value:mostUsedCat.emoji, emoji:"⭐", isEmoji:true },
           ].map((s,i) => (
             <div key={i} className="rounded-xl px-4 py-3 text-center"
-              style={{ background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.06)" }}>
+              style={{ background:"color-mix(in srgb, var(--color-white) 2%, transparent)", border:"1px solid color-mix(in srgb, var(--color-white) 6%, transparent)" }}>
               <div className="text-lg mb-1">{s.emoji}</div>
               <div className="font-bold text-white text-lg">{s.isEmoji ? s.value : s.value}</div>
               <div className="text-xs text-white/30 mt-0.5">{s.label}</div>
@@ -165,7 +165,7 @@ export default function JournalPage() {
       {!loading && entries.length===0 && (
         <motion.div initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.1 }}
           className="rounded-2xl p-8"
-          style={{ background:"rgba(255,255,255,0.02)", border:"1px dashed rgba(255,255,255,0.08)" }}>
+          style={{ background:"color-mix(in srgb, var(--color-white) 2%, transparent)", border:"1px dashed color-mix(in srgb, var(--color-white) 8%, transparent)" }}>
           <div className="text-center mb-6">
             <motion.div animate={{ y:[0,-8,0] }} transition={{ duration:3, repeat:Infinity }}>
               <span style={{ fontSize:52 }}>📖</span>
@@ -197,7 +197,7 @@ export default function JournalPage() {
           <div className="flex justify-center mt-6">
             <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
               onClick={() => setShowNew(true)}
-              className="flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white bg-violet-600 hover:bg-violet-500 shadow-lg shadow-violet-900/40">
+              className="flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-on-brand bg-brand hover:bg-brand-hover shadow-lg shadow-violet-900/40">
               <Plus className="h-4 w-4"/> Note libre
             </motion.button>
           </div>
@@ -343,7 +343,7 @@ export default function JournalPage() {
             <motion.div initial={{ scale:0.94, y:16, opacity:0 }} animate={{ scale:1, y:0, opacity:1 }}
               exit={{ scale:0.94, y:8, opacity:0 }} transition={{ type:"spring", stiffness:400, damping:30 }}
               className="w-full max-w-lg rounded-2xl border border-white/[0.1] overflow-hidden"
-              style={{ background:"linear-gradient(135deg,rgba(255,255,255,0.05),rgba(255,255,255,0.02))", backdropFilter:"blur(24px)", boxShadow:"0 24px 80px rgba(0,0,0,0.6)" }}>
+              style={{ background:"linear-gradient(135deg,color-mix(in srgb, var(--color-white) 5%, transparent),color-mix(in srgb, var(--color-white) 2%, transparent))", backdropFilter:"blur(24px)", boxShadow:"0 24px 80px rgba(0,0,0,0.6)" }}>
               <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.07]">
                 <h3 className="text-sm font-semibold text-white">Nouvelle note</h3>
                 <motion.button whileHover={{ scale:1.1, rotate:90 }} whileTap={{ scale:0.9 }}
@@ -394,7 +394,7 @@ export default function JournalPage() {
                 <div className="flex gap-3 pt-2">
                   <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}
                     onClick={handleSave} disabled={saving||!content.trim()}
-                    className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-violet-600 hover:bg-violet-500 shadow-lg transition-all disabled:opacity-50">
+                    className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-on-brand bg-brand hover:bg-brand-hover shadow-lg transition-all disabled:opacity-50">
                     {saving ? "Enregistrement..." : "📌 Épingler la note"}
                   </motion.button>
                   <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}

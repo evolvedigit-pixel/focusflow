@@ -22,7 +22,7 @@ export default function Confidentialite() {
       <section>
         <h2>Pourquoi</h2>
         <p>
-          Ces données servent uniquement à faire fonctionner FocusFlow : sauvegarder ta progression, calculer tes
+          Ces données servent uniquement à faire fonctionner Kanzen : sauvegarder ta progression, calculer tes
           statistiques et afficher le classement. Elles ne sont ni vendues ni utilisées pour de la publicité.
         </p>
       </section>

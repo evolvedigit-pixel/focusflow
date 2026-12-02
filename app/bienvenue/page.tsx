@@ -81,7 +81,7 @@ export default function Bienvenue() {
     },
     {
       title: "Ton prochain examen, c'est quand ?",
-      sub: "FocusFlow t'affichera le compte à rebours. Tu peux passer cette étape.",
+      sub: "Kanzen t'affichera le compte à rebours. Tu peux passer cette étape.",
       body: (
         <div className="space-y-3">
           <input value={examName} onChange={e => setExamName(e.target.value)} placeholder="ex. Partiels de janvier, Bac blanc…"
@@ -98,7 +98,7 @@ export default function Bienvenue() {
       body: (
         <div>
           <div className="text-center">
-            <span className="text-6xl font-black text-white" style={{ fontFamily: "var(--font-sora),sans-serif" }}>{goal} h</span>
+            <span className="text-6xl font-black text-white" style={{ fontFamily: "var(--font-display)" }}>{goal} h</span>
             <p className="mt-1 text-sm text-white/50">soit environ {Math.round((goal * 60) / 7)} min par jour</p>
           </div>
           <input type="range" min={2} max={40} value={goal} onChange={e => setGoal(Number(e.target.value))}
@@ -127,7 +127,7 @@ export default function Bienvenue() {
           <motion.div key={step} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.25 }}
             className="rounded-3xl border border-white/[0.08] bg-white/[0.03] p-6 backdrop-blur-xl sm:p-8">
             <p className="text-xs font-semibold uppercase tracking-wider text-violet-300">Étape {step + 1} sur 3</p>
-            <h1 className="mt-2 text-2xl font-black text-white sm:text-3xl" style={{ fontFamily: "var(--font-sora),sans-serif" }}>{current.title}</h1>
+            <h1 className="mt-2 text-2xl font-black text-white sm:text-3xl" style={{ fontFamily: "var(--font-display)" }}>{current.title}</h1>
             <p className="mb-6 mt-2 text-sm text-white/60">{current.sub}</p>
             {current.body}
           </motion.div>
@@ -139,12 +139,12 @@ export default function Bienvenue() {
           </button>
           {step < steps.length - 1 ? (
             <button onClick={() => setStep(s => s + 1)} disabled={!current.canNext}
-              className="flex items-center gap-2 rounded-xl bg-violet-600 px-6 py-3 font-semibold text-white hover:bg-violet-500 disabled:opacity-40">
+              className="flex items-center gap-2 rounded-xl bg-brand px-6 py-3 font-semibold text-on-brand hover:bg-brand-hover disabled:opacity-40">
               Continuer <ArrowRight className="h-4 w-4" />
             </button>
           ) : (
             <button onClick={() => finish(true)} disabled={busy}
-              className="flex items-center gap-2 rounded-xl bg-violet-600 px-6 py-3 font-semibold text-white shadow-[0_10px_30px_rgba(124,58,237,0.45)] hover:bg-violet-500 disabled:opacity-60">
+              className="flex items-center gap-2 rounded-xl bg-brand px-6 py-3 font-semibold text-on-brand shadow-[0_10px_30px_rgba(124,58,237,0.45)] hover:bg-brand-hover disabled:opacity-60">
               <Play className="h-4 w-4 fill-white" /> Lancer ma première session de 10 min
             </button>
           )}

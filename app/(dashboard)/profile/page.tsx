@@ -227,7 +227,7 @@ export default function ProfilePage() {
                     <div className="flex items-center gap-2">
                       <input value={tempName} onChange={e => setTempName(e.target.value)}
                         className="text-xl font-bold rounded-lg px-3 py-1 outline-none"
-                        style={{ background:"rgba(255,255,255,0.06)", border:"1px solid rgba(139,92,246,0.5)", color:"#fff", maxWidth:200 }}
+                        style={{ background:"color-mix(in srgb, var(--color-white) 6%, transparent)", border:"1px solid rgba(139,92,246,0.5)", color:"#fff", maxWidth:200 }}
                         autoFocus onKeyDown={e => e.key==="Enter" && saveName()}/>
                       <button onClick={saveName} disabled={savingName}
                         className="w-8 h-8 rounded-lg flex items-center justify-center"
@@ -236,7 +236,7 @@ export default function ProfilePage() {
                       </button>
                       <button onClick={() => setEditingName(false)}
                         className="w-8 h-8 rounded-lg flex items-center justify-center"
-                        style={{ background:"rgba(255,255,255,0.05)", color:"rgba(255,255,255,0.4)" }}>
+                        style={{ background:"color-mix(in srgb, var(--color-white) 5%, transparent)", color:"color-mix(in srgb, var(--color-white) 40%, transparent)" }}>
                         <X size={14}/>
                       </button>
                     </div>
@@ -272,7 +272,7 @@ export default function ProfilePage() {
                   <div className="flex items-center gap-2">
                     <input value={tempBio} onChange={e => setTempBio(e.target.value)}
                       className="flex-1 text-sm rounded-lg px-3 py-1.5 outline-none"
-                      style={{ background:"rgba(255,255,255,0.05)", border:"1px solid rgba(139,92,246,0.4)", color:"#fff" }}
+                      style={{ background:"color-mix(in srgb, var(--color-white) 5%, transparent)", border:"1px solid rgba(139,92,246,0.4)", color:"#fff" }}
                       placeholder="Décris-toi en une phrase..." autoFocus
                       onKeyDown={e => e.key==="Enter" && saveBio()}/>
                     <button onClick={saveBio} disabled={savingBio}
@@ -282,17 +282,17 @@ export default function ProfilePage() {
                     </button>
                     <button onClick={() => setEditingBio(false)}
                       className="w-8 h-8 rounded-lg flex items-center justify-center"
-                      style={{ background:"rgba(255,255,255,0.05)", color:"rgba(255,255,255,0.4)" }}>
+                      style={{ background:"color-mix(in srgb, var(--color-white) 5%, transparent)", color:"color-mix(in srgb, var(--color-white) 40%, transparent)" }}>
                       <X size={14}/>
                     </button>
                   </div>
                 ) : (
                   <div className="flex items-center gap-2 group cursor-pointer"
                     onClick={() => { setTempBio(bio); setEditingBio(true) }}>
-                    <p className="text-sm" style={{ color:"rgba(255,255,255,0.4)" }}>
+                    <p className="text-sm" style={{ color:"color-mix(in srgb, var(--color-white) 40%, transparent)" }}>
                       {bio || "Clique pour ajouter une bio..."}
                     </p>
-                    <Edit3 size={12} className="opacity-0 group-hover:opacity-100 transition-opacity" style={{ color:"rgba(255,255,255,0.3)" }}/>
+                    <Edit3 size={12} className="opacity-0 group-hover:opacity-100 transition-opacity" style={{ color:"color-mix(in srgb, var(--color-white) 30%, transparent)" }}/>
                   </div>
                 )}
               </div>
@@ -312,7 +312,7 @@ export default function ProfilePage() {
                     {league.name === "Ultime" ? "MAX" : `${(league.maxXP - totalXP).toLocaleString()} XP restants`}
                   </span>
                 </div>
-                <div className="h-1.5 rounded-full overflow-hidden" style={{ background:"rgba(255,255,255,0.06)" }}>
+                <div className="h-1.5 rounded-full overflow-hidden" style={{ background:"color-mix(in srgb, var(--color-white) 6%, transparent)" }}>
                   <motion.div className="h-full rounded-full"
                     style={{ background:`linear-gradient(90deg,${league.color}80,${league.color})` }}
                     initial={{ width:0 }} animate={{ width:`${leaguePct}%` }} transition={{ duration:1 }}/>
@@ -374,7 +374,7 @@ export default function ProfilePage() {
                 <motion.div key={i}
                   initial={{ opacity:0, scale:0.8 }} animate={{ opacity:1, scale:1 }} transition={{ delay:0.25+i*0.05 }}
                   className="flex flex-col items-center gap-1.5 rounded-xl p-3 text-center"
-                  style={{ background:"rgba(255,255,255,0.03)", border:"1px solid rgba(255,255,255,0.07)" }}
+                  style={{ background:"color-mix(in srgb, var(--color-white) 3%, transparent)", border:"1px solid color-mix(in srgb, var(--color-white) 7%, transparent)" }}
                   title={badge.desc}>
                   <span style={{ fontSize:28 }}>{badge.emoji}</span>
                   <span className="text-[10px] font-semibold text-white/70">{badge.name}</span>
@@ -384,7 +384,7 @@ export default function ProfilePage() {
               {Array.from({ length: Math.max(0, 9-badges.length) }).map((_,i) => (
                 <div key={`locked-${i}`}
                   className="flex flex-col items-center gap-1.5 rounded-xl p-3 text-center"
-                  style={{ background:"rgba(255,255,255,0.01)", border:"1px dashed rgba(255,255,255,0.06)" }}>
+                  style={{ background:"color-mix(in srgb, var(--color-white) 1%, transparent)", border:"1px dashed color-mix(in srgb, var(--color-white) 6%, transparent)" }}>
                   <span style={{ fontSize:28, filter:"grayscale(1)", opacity:0.2 }}>🔒</span>
                   <span className="text-[9px] text-white/15">Verrouillé</span>
                 </div>
@@ -408,10 +408,10 @@ export default function ProfilePage() {
           ) : (
             <ResponsiveContainer width="100%" height={200}>
               <BarChart data={monthlyData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)"/>
-                <XAxis dataKey="month" stroke="rgba(255,255,255,0.4)" fontSize={12}/>
-                <YAxis stroke="rgba(255,255,255,0.4)" fontSize={12}/>
-                <Tooltip contentStyle={{ background:"rgba(0,0,0,0.8)", border:"1px solid rgba(255,255,255,0.1)", borderRadius:"8px" }}/>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(128,110,128,0.18)"/>
+                <XAxis dataKey="month" stroke="#8a7f8f" fontSize={12}/>
+                <YAxis stroke="#8a7f8f" fontSize={12}/>
+                <Tooltip contentStyle={{ background:"rgba(0,0,0,0.8)", border:"1px solid color-mix(in srgb, var(--color-white) 10%, transparent)", borderRadius:"8px" }}/>
                 <Bar dataKey="xp" fill="url(#barGrad)" radius={[4,4,0,0]} name="XP"/>
                 <defs>
                   <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
@@ -436,7 +436,7 @@ export default function ProfilePage() {
             {heatmap.map(item => (
               <div key={item.date}
                 className="aspect-square rounded-sm cursor-default transition-all hover:scale-110"
-                style={{ background:getHeatmapColor(item.count), border:"1px solid rgba(255,255,255,0.04)" }}
+                style={{ background:getHeatmapColor(item.count), border:"1px solid color-mix(in srgb, var(--color-white) 4%, transparent)" }}
                 title={`${item.date} : ${item.count} session${item.count!==1?"s":""}`}/>
             ))}
           </div>

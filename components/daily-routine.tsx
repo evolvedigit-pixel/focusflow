@@ -125,18 +125,18 @@ export function DailyRoutine() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <p className="text-sm text-white/50">Ce que tu refais chaque jour : coche-les pour gagner de l'XP.</p>
         <button onClick={() => setAdding(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white bg-violet-600 hover:bg-violet-500 shadow-lg shadow-violet-900/40">
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-on-brand bg-brand hover:bg-brand-hover shadow-lg shadow-violet-900/40">
           <Plus className="h-4 w-4"/> Ajouter
         </button>
       </div>
 
       {/* ── TABLEAU PRINCIPAL ── */}
       <div className="rounded-xl overflow-hidden"
-        style={{ border:"1px solid rgba(255,255,255,0.07)", background:"rgba(255,255,255,0.015)" }}>
+        style={{ border:"1px solid color-mix(in srgb, var(--color-white) 7%, transparent)", background:"color-mix(in srgb, var(--color-white) 1.5%, transparent)" }}>
 
         {/* Barre navigation */}
         <div className="flex items-center justify-between px-4 py-2.5 border-b"
-          style={{ borderColor:"rgba(255,255,255,0.06)", background:"rgba(255,255,255,0.02)" }}>
+          style={{ borderColor:"color-mix(in srgb, var(--color-white) 6%, transparent)", background:"color-mix(in srgb, var(--color-white) 2%, transparent)" }}>
           <button onClick={() => setWeekOffset(o => o-1)}
             className="w-7 h-7 flex items-center justify-center rounded-lg text-white/30 hover:text-white hover:bg-white/[0.06] transition-all">
             <ChevronLeft size={14}/>
@@ -166,7 +166,7 @@ export function DailyRoutine() {
         <table className="w-full border-collapse">
           {/* En-têtes jours */}
           <thead>
-            <tr style={{ borderBottom:"1px solid rgba(255,255,255,0.06)" }}>
+            <tr style={{ borderBottom:"1px solid color-mix(in srgb, var(--color-white) 6%, transparent)" }}>
               <th className="text-left px-4 py-3 w-52">
                 <span className="text-[10px] font-semibold text-white/25 uppercase tracking-widest">Tâche</span>
               </th>
@@ -176,13 +176,13 @@ export function DailyRoutine() {
                   <th key={i} className="py-3 text-center" style={{ width:72 }}>
                     <div className="flex flex-col items-center gap-1">
                       <span className="text-[10px] font-medium uppercase tracking-wider"
-                        style={{ color: today ? "#a855f7" : "rgba(255,255,255,0.25)" }}>
+                        style={{ color: today ? "#a855f7" : "color-mix(in srgb, var(--color-white) 25%, transparent)" }}>
                         {DAYS_SHORT[i]}
                       </span>
                       <span className="text-sm font-bold flex items-center justify-center w-7 h-7 rounded-lg"
                         style={{
                           background: today ? "rgba(139,92,246,0.2)" : "transparent",
-                          color: today ? "#a855f7" : "rgba(255,255,255,0.5)",
+                          color: today ? "#a855f7" : "color-mix(in srgb, var(--color-white) 50%, transparent)",
                           border: today ? "1px solid rgba(139,92,246,0.3)" : "none",
                         }}>
                         {date.getDate()}
@@ -213,7 +213,7 @@ export function DailyRoutine() {
                 const taskScore = Math.round((taskDone/7)*100)
                 return (
                   <tr key={task.id}
-                    style={{ borderTop:"1px solid rgba(255,255,255,0.04)" }}
+                    style={{ borderTop:"1px solid color-mix(in srgb, var(--color-white) 4%, transparent)" }}
                     className="group hover:bg-white/[0.015] transition-colors">
 
                     {/* Nom tâche */}
@@ -241,8 +241,8 @@ export function DailyRoutine() {
                             disabled={future}
                             className="w-6 h-6 rounded-sm mx-auto flex items-center justify-center transition-all"
                             style={{
-                              background: done ? `${task.color}18` : "rgba(255,255,255,0.03)",
-                              border:     done ? `1px solid ${task.color}50` : "1px solid rgba(255,255,255,0.08)",
+                              background: done ? `${task.color}18` : "color-mix(in srgb, var(--color-white) 3%, transparent)",
+                              border:     done ? `1px solid ${task.color}50` : "1px solid color-mix(in srgb, var(--color-white) 8%, transparent)",
                               opacity:    future ? 0.2 : 1,
                               cursor:     future ? "not-allowed" : "pointer",
                             }}>
@@ -260,8 +260,8 @@ export function DailyRoutine() {
                         style={{
                           color: taskScore===100 ? "#22c55e"
                                : taskScore>=50  ? "#a855f7"
-                               : taskScore>0    ? "rgba(255,255,255,0.3)"
-                               : "rgba(255,255,255,0.12)"
+                               : taskScore>0    ? "color-mix(in srgb, var(--color-white) 30%, transparent)"
+                               : "color-mix(in srgb, var(--color-white) 12%, transparent)"
                         }}>
                         {taskScore}%
                       </span>
@@ -273,7 +273,7 @@ export function DailyRoutine() {
 
             {/* Ligne d'ajout */}
             {!loading && (
-              <tr style={{ borderTop:"1px solid rgba(255,255,255,0.04)" }}>
+              <tr style={{ borderTop:"1px solid color-mix(in srgb, var(--color-white) 4%, transparent)" }}>
                 <td colSpan={10} className="px-4 py-2">
                   {adding ? (
                     <div className="flex items-center gap-2">
@@ -307,7 +307,7 @@ export function DailyRoutine() {
           {/* Ligne total semaine */}
           {tasks.length>0 && !loading && (
             <tfoot>
-              <tr style={{ borderTop:"1px solid rgba(255,255,255,0.08)", background:"rgba(255,255,255,0.01)" }}>
+              <tr style={{ borderTop:"1px solid color-mix(in srgb, var(--color-white) 8%, transparent)", background:"color-mix(in srgb, var(--color-white) 1%, transparent)" }}>
                 <td className="px-4 py-2.5">
                   <span className="text-[10px] font-semibold text-white/30 uppercase tracking-wider">Total</span>
                 </td>
@@ -323,8 +323,8 @@ export function DailyRoutine() {
                         style={{
                           color: dayPct===100 ? "#22c55e"
                                : dayPct>=50  ? "#a855f7"
-                               : dayPct>0    ? "rgba(255,255,255,0.35)"
-                               : "rgba(255,255,255,0.1)"
+                               : dayPct>0    ? "color-mix(in srgb, var(--color-white) 35%, transparent)"
+                               : "color-mix(in srgb, var(--color-white) 10%, transparent)"
                         }}>
                         {dayDone}/{dayTotal}
                       </span>
@@ -333,7 +333,7 @@ export function DailyRoutine() {
                 })}
                 <td className="py-2.5 text-center px-3">
                   <span className="text-[11px] font-bold tabular-nums"
-                    style={{ color: weekScore===100?"#22c55e":weekScore>=50?"#a855f7":"rgba(255,255,255,0.3)" }}>
+                    style={{ color: weekScore===100?"#22c55e":weekScore>=50?"#a855f7":"color-mix(in srgb, var(--color-white) 30%, transparent)" }}>
                     {weekScore}%
                   </span>
                 </td>
@@ -389,23 +389,23 @@ function Stats30Days({ tasks }: { tasks: DailyTask[] }) {
 
   return (
     <div className="rounded-xl overflow-hidden"
-      style={{ border:"1px solid rgba(255,255,255,0.07)", background:"rgba(255,255,255,0.015)" }}>
+      style={{ border:"1px solid color-mix(in srgb, var(--color-white) 7%, transparent)", background:"color-mix(in srgb, var(--color-white) 1.5%, transparent)" }}>
 
       {/* En-tête */}
       <div className="flex items-center justify-between px-4 py-3 border-b"
-        style={{ borderColor:"rgba(255,255,255,0.06)", background:"rgba(255,255,255,0.02)" }}>
+        style={{ borderColor:"color-mix(in srgb, var(--color-white) 6%, transparent)", background:"color-mix(in srgb, var(--color-white) 2%, transparent)" }}>
         <div className="flex items-center gap-2">
           <TrendingUp size={14} className="text-violet-400"/>
           <span className="text-sm font-medium text-white/70">Productivité — 30 derniers jours</span>
         </div>
         <div className="flex items-center gap-4 text-[11px]">
-          <span style={{ color:"rgba(255,255,255,0.3)" }}>
+          <span style={{ color:"color-mix(in srgb, var(--color-white) 30%, transparent)" }}>
             Moyenne <span className="font-bold text-violet-400">{avg}%</span>
           </span>
-          <span style={{ color:"rgba(255,255,255,0.3)" }}>
+          <span style={{ color:"color-mix(in srgb, var(--color-white) 30%, transparent)" }}>
             7 jours <span className="font-bold text-cyan-400">{best7}%</span>
           </span>
-          <span style={{ color:"rgba(255,255,255,0.3)" }}>
+          <span style={{ color:"color-mix(in srgb, var(--color-white) 30%, transparent)" }}>
             Parfaits <span className="font-bold text-green-400">{perfect}j</span>
           </span>
         </div>
@@ -415,7 +415,7 @@ function Stats30Days({ tasks }: { tasks: DailyTask[] }) {
       <div className="overflow-x-auto">
         <table className="w-full border-collapse">
           <thead>
-            <tr style={{ borderBottom:"1px solid rgba(255,255,255,0.06)" }}>
+            <tr style={{ borderBottom:"1px solid color-mix(in srgb, var(--color-white) 6%, transparent)" }}>
               <th className="text-left px-4 py-2.5 w-24">
                 <span className="text-[10px] font-semibold text-white/25 uppercase tracking-widest">Date</span>
               </th>
@@ -441,13 +441,13 @@ function Stats30Days({ tasks }: { tasks: DailyTask[] }) {
               const dayName  = ["Dim","Lun","Mar","Mer","Jeu","Ven","Sam"][dt.getDay()]
               return (
                 <tr key={row.date}
-                  style={{ borderTop:"1px solid rgba(255,255,255,0.03)",
-                    background: isToday2 ? "rgba(139,92,246,0.04)" : i%2===0 ? "transparent" : "rgba(255,255,255,0.005)" }}>
+                  style={{ borderTop:"1px solid color-mix(in srgb, var(--color-white) 3%, transparent)",
+                    background: isToday2 ? "rgba(139,92,246,0.04)" : i%2===0 ? "transparent" : "color-mix(in srgb, var(--color-white) 0.5%, transparent)" }}>
                   <td className="px-4 py-2">
                     <div className="flex items-center gap-1.5">
                       {isToday2 && <span className="text-[8px] text-violet-400">●</span>}
                       <span className="text-[11px] tabular-nums whitespace-nowrap"
-                        style={{ color: isToday2 ? "#a855f7" : "rgba(255,255,255,0.4)" }}>
+                        style={{ color: isToday2 ? "#a855f7" : "color-mix(in srgb, var(--color-white) 40%, transparent)" }}>
                         <span className="text-white/20 mr-1">{dayName}</span>
                         {dt.getDate()} {["Jan","Fév","Mar","Avr","Mai","Jun","Jul","Aoû","Sep","Oct","Nov","Déc"][dt.getMonth()]}
                       </span>
@@ -459,8 +459,8 @@ function Stats30Days({ tasks }: { tasks: DailyTask[] }) {
                       <td key={task.id} className="py-2 px-3 text-center">
                         <div className="w-5 h-5 rounded-sm mx-auto flex items-center justify-center"
                           style={{
-                            background: done ? `${task.color}15` : "rgba(255,255,255,0.02)",
-                            border:     done ? `1px solid ${task.color}40` : "1px solid rgba(255,255,255,0.06)",
+                            background: done ? `${task.color}15` : "color-mix(in srgb, var(--color-white) 2%, transparent)",
+                            border:     done ? `1px solid ${task.color}40` : "1px solid color-mix(in srgb, var(--color-white) 6%, transparent)",
                           }}>
                           {done && <X size={10} style={{ color:task.color }} strokeWidth={2.5}/>}
                         </div>
@@ -473,8 +473,8 @@ function Stats30Days({ tasks }: { tasks: DailyTask[] }) {
                         color: row.pct===100 ? "#22c55e"
                              : row.pct>=75   ? "#4ade80"
                              : row.pct>=50   ? "#a855f7"
-                             : row.pct>0     ? "rgba(255,255,255,0.25)"
-                             : "rgba(255,255,255,0.1)"
+                             : row.pct>0     ? "color-mix(in srgb, var(--color-white) 25%, transparent)"
+                             : "color-mix(in srgb, var(--color-white) 10%, transparent)"
                       }}>
                       {row.pct}%
                     </span>

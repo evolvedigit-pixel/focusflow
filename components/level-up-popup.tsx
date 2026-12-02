@@ -108,7 +108,7 @@ export function LevelUpPopup({ newLevel, onClose }: LevelUpPopupProps) {
               initial={{ scale: 0.8 }} animate={{ scale: 1 }}
               transition={{ type: "spring", stiffness: 400, delay: 0.3 }}
               className="text-5xl font-black text-white"
-              style={{ fontFamily: "var(--font-sora),sans-serif", letterSpacing: "-2px",
+              style={{ fontFamily: "var(--font-display)", letterSpacing: "-2px",
                 textShadow: "0 0 40px rgba(168,85,247,0.6)" }}>
               Niveau {newLevel}
             </motion.div>

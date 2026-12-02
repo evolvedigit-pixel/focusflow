@@ -164,7 +164,7 @@ export default function FocusPage() {
   useEffect(() => {
     if (!hasStarted) return
     const original = document.title
-    document.title = `${fmt(timeLeft)} · ${isBreak ? "Pause" : "Focus"} — FocusFlow`
+    document.title = `${fmt(timeLeft)} · ${isBreak ? "Pause" : "Focus"} — Kanzen`
     return () => { document.title = original }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timeLeft, hasStarted, isBreak])
@@ -264,7 +264,7 @@ export default function FocusPage() {
               className="absolute inset-0 flex flex-col items-center justify-center z-20"
               style={{ background:"rgba(0,0,0,0.5)", backdropFilter:"blur(4px)" }}>
               <motion.div animate={{ scale:[1,1.15,1] }} transition={{ duration:0.6, repeat:2 }} className="text-8xl mb-4">🎉</motion.div>
-              <div className="text-4xl font-black text-white mb-2" style={{ fontFamily:"var(--font-sora),sans-serif" }}>{finishedText}</div>
+              <div className="text-4xl font-black text-white mb-2" style={{ fontFamily:"var(--font-display)" }}>{finishedText}</div>
               <div className="text-white/60 text-lg">{finishedSub}</div>
             </motion.div>
           )}
@@ -281,10 +281,10 @@ export default function FocusPage() {
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               <motion.div key={timeLeft} initial={{ scale:1.02 }} animate={{ scale:1 }}
                 className="font-black text-white tracking-tight select-none"
-                style={{ fontSize:88, fontFamily:"var(--font-sora),sans-serif", lineHeight:1, textShadow:"0 0 60px rgba(255,255,255,0.3)" }}>
+                style={{ fontSize:88, fontFamily:"var(--font-display)", lineHeight:1, textShadow:"0 0 60px color-mix(in srgb, var(--color-white) 30%, transparent)" }}>
                 {fmt(timeLeft)}
               </motion.div>
-              <div className="mt-3 text-sm font-medium uppercase tracking-widest" style={{ color:"rgba(255,255,255,0.4)" }}>
+              <div className="mt-3 text-sm font-medium uppercase tracking-widest" style={{ color:"color-mix(in srgb, var(--color-white) 40%, transparent)" }}>
                 {phaseLabel}{state.subject && !isBreak ? ` · ${state.subject}` : ""}
               </div>
             </div>
@@ -293,18 +293,18 @@ export default function FocusPage() {
           <div className="flex items-center gap-6">
             <button onClick={handleReset}
               className="w-14 h-14 rounded-full flex items-center justify-center transition-all hover:scale-110"
-              style={{ background:"rgba(255,255,255,0.08)", border:"1px solid rgba(255,255,255,0.15)", color:"rgba(255,255,255,0.7)" }}>
+              style={{ background:"color-mix(in srgb, var(--color-white) 8%, transparent)", border:"1px solid color-mix(in srgb, var(--color-white) 15%, transparent)", color:"color-mix(in srgb, var(--color-white) 70%, transparent)" }}>
               <RotateCcw size={20}/>
             </button>
             <motion.button onClick={toggleRun}
               whileHover={{ scale:1.08 }} whileTap={{ scale:0.95 }}
               className="w-24 h-24 rounded-full flex items-center justify-center text-white"
-              style={{ background:"rgba(255,255,255,0.2)", border:"1px solid rgba(255,255,255,0.4)", boxShadow:"0 0 60px rgba(255,255,255,0.2)" }}>
+              style={{ background:"color-mix(in srgb, var(--color-white) 20%, transparent)", border:"1px solid color-mix(in srgb, var(--color-white) 40%, transparent)", boxShadow:"0 0 60px color-mix(in srgb, var(--color-white) 20%, transparent)" }}>
               {isRunning ? <Pause size={36}/> : <Play size={36} style={{ marginLeft:4 }}/>}
             </motion.button>
             <button onClick={toggleFullscreen}
               className="w-14 h-14 rounded-full flex items-center justify-center transition-all hover:scale-110"
-              style={{ background:"rgba(255,255,255,0.08)", border:"1px solid rgba(255,255,255,0.15)", color:"rgba(255,255,255,0.7)" }}>
+              style={{ background:"color-mix(in srgb, var(--color-white) 8%, transparent)", border:"1px solid color-mix(in srgb, var(--color-white) 15%, transparent)", color:"color-mix(in srgb, var(--color-white) 70%, transparent)" }}>
               <Minimize2 size={20}/>
             </button>
           </div>
@@ -315,9 +315,9 @@ export default function FocusPage() {
                 onClick={() => handleSoundToggle(s.id)}
                 className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium transition-all"
                 style={{
-                  background: activeSound===s.id ? "rgba(255,255,255,0.2)" : "rgba(255,255,255,0.06)",
-                  border:     activeSound===s.id ? "1px solid rgba(255,255,255,0.4)" : "1px solid rgba(255,255,255,0.12)",
-                  color:      activeSound===s.id ? "#fff" : "rgba(255,255,255,0.5)",
+                  background: activeSound===s.id ? "color-mix(in srgb, var(--color-white) 20%, transparent)" : "color-mix(in srgb, var(--color-white) 6%, transparent)",
+                  border:     activeSound===s.id ? "1px solid color-mix(in srgb, var(--color-white) 40%, transparent)" : "1px solid color-mix(in srgb, var(--color-white) 12%, transparent)",
+                  color:      activeSound===s.id ? "#fff" : "color-mix(in srgb, var(--color-white) 50%, transparent)",
                 }}>
                 {s.emoji} {s.label}
                 {activeSound===s.id && <span className="ml-1 animate-pulse">▶</span>}
@@ -330,7 +330,7 @@ export default function FocusPage() {
               <button key={theme.id} onClick={() => setBgTheme(theme)}
                 className="w-7 h-7 rounded-full transition-all hover:scale-125"
                 style={{ ...theme.style,
-                  border: bgTheme.id===theme.id ? "2.5px solid rgba(255,255,255,0.9)" : "1px solid rgba(255,255,255,0.2)",
+                  border: bgTheme.id===theme.id ? "2.5px solid color-mix(in srgb, var(--color-white) 90%, transparent)" : "1px solid color-mix(in srgb, var(--color-white) 20%, transparent)",
                   transform: bgTheme.id===theme.id ? "scale(1.25)" : "scale(1)" }}/>
             ))}
           </div>
@@ -373,13 +373,13 @@ export default function FocusPage() {
                 <motion.div initial={{ opacity:0, y:8, scale:0.95 }} animate={{ opacity:1, y:0, scale:1 }}
                   exit={{ opacity:0, y:8, scale:0.95 }}
                   className="absolute right-0 top-12 z-50 rounded-2xl p-3 flex flex-col gap-2"
-                  style={{ background:"rgba(15,15,25,0.95)", border:"1px solid rgba(255,255,255,0.1)", backdropFilter:"blur(20px)", minWidth:170 }}>
+                  style={{ background:"var(--surface)", border:"1px solid color-mix(in srgb, var(--color-white) 10%, transparent)", backdropFilter:"blur(20px)", minWidth:170 }}>
                   <div className="text-xs font-semibold text-white/50 mb-1">Thème du fond</div>
                   {BG_THEMES.map(theme => (
                     <button key={theme.id} onClick={() => { setBgTheme(theme); setShowColorPicker(false) }}
                       className="flex items-center gap-2 px-2 py-1.5 rounded-lg transition-all hover:bg-white/[0.05]">
                       <div className="w-5 h-5 rounded-full flex-shrink-0" style={{ ...theme.style,
-                        border: bgTheme.id===theme.id ? "2px solid rgba(255,255,255,0.6)" : "1px solid rgba(255,255,255,0.2)" }}/>
+                        border: bgTheme.id===theme.id ? "2px solid color-mix(in srgb, var(--color-white) 60%, transparent)" : "1px solid color-mix(in srgb, var(--color-white) 20%, transparent)" }}/>
                       <span className="text-xs text-white/70">{theme.label}</span>
                       {bgTheme.id===theme.id && <span className="text-xs text-purple-400 ml-auto">✓</span>}
                     </button>
@@ -408,7 +408,7 @@ export default function FocusPage() {
         {sessionTypes.map(s => (
           <button key={s.id} onClick={() => handleSelectSession(s)}
             className={cn("flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-all duration-200",
-              selected.id===s.id ? `bg-gradient-to-r ${s.color} text-white shadow-lg` : "bg-white/[0.03] text-muted-foreground hover:bg-white/[0.06] hover:text-white")}>
+              selected.id===s.id ? "bg-brand text-on-brand shadow-lg" : "bg-white/[0.03] text-muted-foreground hover:bg-white/[0.06] hover:text-white")}>
             <Clock className="h-4 w-4"/>
             {s.name}
             <span className="text-xs opacity-75">{s.id==="creative" ? `${customDuration} min` : `${s.duration} min`}</span>
@@ -470,7 +470,7 @@ export default function FocusPage() {
                   className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center z-20"
                   style={{ background:"rgba(0,0,0,0.75)", backdropFilter:"blur(4px)" }}>
                   <motion.div animate={{ scale:[1,1.2,1] }} transition={{ duration:0.5, repeat:2 }} className="text-5xl mb-3">🎉</motion.div>
-                  <div className="text-xl font-black text-white mb-1" style={{ fontFamily:"var(--font-sora),sans-serif" }}>{finishedText}</div>
+                  <div className="text-xl font-black text-white mb-1" style={{ fontFamily:"var(--font-display)" }}>{finishedText}</div>
                   <div className="text-sm text-yellow-400 font-semibold">{finishedSub}</div>
                 </motion.div>
               )}
@@ -478,7 +478,7 @@ export default function FocusPage() {
 
             <div className="relative flex items-center justify-center">
               <svg className="h-72 w-72 sm:h-80 sm:w-80 -rotate-90">
-                <circle cx="50%" cy="50%" r="140" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="12"/>
+                <circle cx="50%" cy="50%" r="140" fill="none" style={{ stroke:"color-mix(in srgb, var(--color-white) 8%, transparent)" }} strokeWidth="12"/>
                 <motion.circle cx="50%" cy="50%" r="140" fill="none"
                   stroke="url(#timerGradient)" strokeWidth="12" strokeLinecap="round"
                   strokeDasharray={circumference}
@@ -486,8 +486,8 @@ export default function FocusPage() {
                   transition={{ duration:0.5 }}/>
                 <defs>
                   <linearGradient id="timerGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#a855f7"/>
-                    <stop offset="100%" stopColor="#22d3ee"/>
+                    <stop offset="0%" style={{ stopColor:"var(--brand)" }}/>
+                    <stop offset="100%" style={{ stopColor:"var(--gold)" }}/>
                   </linearGradient>
                 </defs>
               </svg>
@@ -519,8 +519,8 @@ export default function FocusPage() {
               <div className="relative">
                 <motion.button onClick={handlePlayClick}
                   whileHover={{ scale:1.05 }} whileTap={{ scale:0.95 }}
-                  className={cn("h-16 w-16 rounded-full text-white border-0 shadow-lg transition-all flex items-center justify-center",
-                    isRunning ? "bg-gradient-to-r from-orange-500 to-red-500" : "bg-violet-600")}>
+                  className={cn("h-16 w-16 rounded-full text-on-brand border-0 shadow-lg transition-all flex items-center justify-center",
+                    isRunning ? "bg-gradient-to-r from-orange-500 to-red-500" : "bg-brand")}>
                   {isRunning ? <Pause className="h-6 w-6"/> : <Play className="h-6 w-6 ml-1"/>}
                 </motion.button>
 
@@ -531,9 +531,9 @@ export default function FocusPage() {
                       className="absolute bottom-20 left-1/2 -translate-x-1/2 z-50 w-52"
                       style={{ filter:"drop-shadow(0 8px 24px rgba(0,0,0,0.5))" }}>
                       <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-4 h-4 rotate-45"
-                        style={{ background:"rgba(15,15,25,0.95)", borderRight:"1px solid rgba(255,255,255,0.1)", borderBottom:"1px solid rgba(255,255,255,0.1)" }}/>
+                        style={{ background:"var(--surface)", borderRight:"1px solid color-mix(in srgb, var(--color-white) 10%, transparent)", borderBottom:"1px solid color-mix(in srgb, var(--color-white) 10%, transparent)" }}/>
                       <div className="rounded-2xl overflow-hidden"
-                        style={{ background:"rgba(15,15,25,0.95)", border:"1px solid rgba(255,255,255,0.1)", backdropFilter:"blur(20px)" }}>
+                        style={{ background:"var(--surface)", border:"1px solid color-mix(in srgb, var(--color-white) 10%, transparent)", backdropFilter:"blur(20px)" }}>
                         <div className="px-4 py-2 border-b border-white/[0.06]">
                           <p className="text-xs text-white/40 text-center">Comment veux-tu démarrer ?</p>
                         </div>
@@ -617,11 +617,11 @@ export default function FocusPage() {
                     style={{
                       background: activeSound===sound.id
                         ? "linear-gradient(135deg,rgba(139,92,246,0.2),rgba(99,102,241,0.1))"
-                        : "rgba(255,255,255,0.03)",
+                        : "color-mix(in srgb, var(--color-white) 3%, transparent)",
                       border: activeSound===sound.id
                         ? "1px solid rgba(139,92,246,0.4)"
-                        : "1px solid rgba(255,255,255,0.06)",
-                      color: activeSound===sound.id ? "#c4b5fd" : "rgba(255,255,255,0.5)",
+                        : "1px solid color-mix(in srgb, var(--color-white) 6%, transparent)",
+                      color: activeSound===sound.id ? "#c4b5fd" : "color-mix(in srgb, var(--color-white) 50%, transparent)",
                     }}>
                     <span style={{ fontSize:18 }}>{sound.emoji}</span>
                     <span className="font-medium">{sound.label}</span>
@@ -647,7 +647,7 @@ export default function FocusPage() {
                 <input type="range" min={0} max={1} step={0.05} value={volume}
                   onChange={e => handleVolumeChange(parseFloat(e.target.value))}
                   className="w-full h-1.5 rounded-full appearance-none cursor-pointer"
-                  style={{ background:`linear-gradient(90deg, #7c3aed ${volume*100}%, rgba(255,255,255,0.1) ${volume*100}%)` }}/>
+                  style={{ background:`linear-gradient(90deg, var(--brand) ${volume*100}%, color-mix(in srgb, var(--color-white) 10%, transparent) ${volume*100}%)` }}/>
               </div>
             </GlassCard>
           </motion.div>

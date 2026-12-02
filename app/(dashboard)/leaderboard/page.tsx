@@ -103,7 +103,7 @@ export default function LeaderboardPage() {
           <motion.div key={i} initial={{ opacity:0, scale:0.9 }} animate={{ opacity:1, scale:1 }} transition={{ delay:0.08+i*0.04 }}>
             <GlassCard className="p-4 text-center">
               <div className="text-xl mb-1">{s.emoji}</div>
-              <div className="font-black text-lg" style={{ color:s.color, fontFamily:"var(--font-sora),sans-serif" }}>{s.value}</div>
+              <div className="font-black text-lg" style={{ color:s.color, fontFamily:"var(--font-display)" }}>{s.value}</div>
               <div className="text-[10px] text-white/30 mt-0.5">{s.label}</div>
             </GlassCard>
           </motion.div>
@@ -196,8 +196,8 @@ export default function LeaderboardPage() {
           <button key={t.id} onClick={() => setTab(t.id as typeof tab)}
             className={cn("flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold transition-all",
               tab===t.id
-                ? "bg-violet-600 hover:bg-violet-500 text-white shadow-lg shadow-violet-900/40"
-                : "bg-white/[0.03] text-white/40 border border-white/[0.07] hover:text-white hover:bg-white/[0.06]")}>
+                ? "bg-brand hover:bg-brand-hover text-on-brand shadow-lg shadow-violet-900/40"
+                : "bg-white/[0.03] text-white/40 border border-white/[0.07] hover:text-on-brand hover:bg-white/[0.06]")}>
             <t.icon className="h-3.5 w-3.5"/>{t.label}
           </button>
         ))}
@@ -216,7 +216,7 @@ export default function LeaderboardPage() {
                 initial={{ opacity:0, y:realRank===1?-10:10 }} animate={{ opacity:1, y:0 }}
                 transition={{ delay:0.2+i*0.05 }}
                 className={cn("rounded-2xl p-4 text-center relative overflow-hidden", isMe && "ring-2 ring-violet-500/50")}
-                style={{ background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.07)", marginTop:realRank===1?0:16 }}>
+                style={{ background:"color-mix(in srgb, var(--color-white) 2%, transparent)", border:"1px solid color-mix(in srgb, var(--color-white) 7%, transparent)", marginTop:realRank===1?0:16 }}>
                 <div className="absolute inset-0 pointer-events-none"
                   style={{ background:`radial-gradient(ellipse at 50% 0%,${rankStyle.shadow}15,transparent 70%)` }}/>
                 <div className={cn("mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br", rankStyle.gradient)}
@@ -235,7 +235,7 @@ export default function LeaderboardPage() {
                 )})()}
                 {isMe && <div className="text-[10px] text-violet-400 font-semibold">Toi</div>}
 
-                <div className="font-black text-white" style={{ fontFamily:"var(--font-sora),sans-serif", fontSize:18 }}>
+                <div className="font-black text-white" style={{ fontFamily:"var(--font-display)", fontSize:18 }}>
                   {tab==="xp" ? `${user.xp.toLocaleString()} XP`
                    : tab==="heures" ? `${Math.round(user.total_focus_hours)}h`
                    : `${user.streak}j`}
@@ -269,7 +269,7 @@ export default function LeaderboardPage() {
                     initial={{ opacity:0, x:-20 }} animate={{ opacity:1, x:0 }} transition={{ delay:index*0.03 }}
                     className={cn("flex items-center gap-4 rounded-xl px-4 py-3.5 transition-all",
                       isMe ? "border border-purple-500/20" : "hover:bg-white/[0.03]")}
-                    style={isMe ? { background:"linear-gradient(90deg,rgba(139,92,246,0.08),rgba(99,102,241,0.05))" } : { background:"rgba(255,255,255,0.01)" }}>
+                    style={isMe ? { background:"linear-gradient(90deg,rgba(139,92,246,0.08),rgba(99,102,241,0.05))" } : { background:"color-mix(in srgb, var(--color-white) 1%, transparent)" }}>
 
                     {/* Rang */}
                     {rankStyle ? (
@@ -279,7 +279,7 @@ export default function LeaderboardPage() {
                       </div>
                     ) : (
                       <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-sm font-bold text-white/50"
-                        style={{ background:"rgba(255,255,255,0.05)" }}>
+                        style={{ background:"color-mix(in srgb, var(--color-white) 5%, transparent)" }}>
                         {rank}
                       </div>
                     )}

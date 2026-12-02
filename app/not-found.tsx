@@ -8,7 +8,7 @@ import { Home, ArrowLeft } from "lucide-react"
 export default function NotFound() {
   return (
     <div className="relative min-h-screen flex items-center justify-center overflow-hidden px-4"
-      style={{ background:"#09090b" }}>
+      style={{ background:"var(--background)" }}>
 
       {/* Halos */}
       <div className="pointer-events-none fixed inset-0">
@@ -27,7 +27,7 @@ export default function NotFound() {
           className="flex items-center justify-center gap-2.5 mb-12">
           <Link href="/" className="flex items-center gap-2.5 group">
             <LogoMark size={36}/>
-            <span className="text-lg font-black text-white" style={{ fontFamily:"var(--font-sora),sans-serif" }}>FocusFlow</span>
+            <span className="text-lg font-black text-white" style={{ fontFamily:"var(--font-display)" }}>Kanzen</span>
           </Link>
         </motion.div>
 
@@ -36,7 +36,7 @@ export default function NotFound() {
           transition={{ type:"spring", stiffness:300, damping:24 }}
           className="relative mb-6">
           <div className="font-black text-center select-none"
-            style={{ fontSize:"clamp(100px,20vw,180px)", lineHeight:1, fontFamily:"var(--font-sora),sans-serif",
+            style={{ fontSize:"clamp(100px,20vw,180px)", lineHeight:1, fontFamily:"var(--font-display)",
               background:"linear-gradient(135deg,rgba(139,92,246,0.3),rgba(99,102,241,0.1))",
               WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent",
               filter:"drop-shadow(0 0 40px rgba(139,92,246,0.2))" }}>
@@ -54,7 +54,7 @@ export default function NotFound() {
 
         {/* Texte */}
         <motion.div initial={{ opacity:0, y:16 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.15 }}>
-          <h1 className="text-2xl font-black text-white mb-3" style={{ fontFamily:"var(--font-sora),sans-serif", letterSpacing:"-0.3px" }}>
+          <h1 className="text-2xl font-black text-white mb-3" style={{ fontFamily:"var(--font-display)", letterSpacing:"-0.3px" }}>
             Page introuvable
           </h1>
           <p className="text-white/40 text-sm leading-relaxed mb-8 max-w-sm mx-auto">
@@ -75,7 +75,7 @@ export default function NotFound() {
           <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
             onClick={() => window.history.back()}
             className="flex items-center gap-2 h-11 px-6 rounded-xl text-sm font-medium text-white/50 transition-all hover:text-white/80"
-            style={{ background:"rgba(255,255,255,0.04)", border:"1px solid rgba(255,255,255,0.08)" }}>
+            style={{ background:"color-mix(in srgb, var(--color-white) 4%, transparent)", border:"1px solid color-mix(in srgb, var(--color-white) 8%, transparent)" }}>
             <ArrowLeft className="h-4 w-4"/> Page précédente
           </motion.button>
         </motion.div>

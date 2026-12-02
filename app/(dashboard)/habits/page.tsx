@@ -74,7 +74,7 @@ function HabitGraph({ habit, entries30 }: { habit: Habit; entries30: HabitEntry[
 
   return (
     <div className="rounded-2xl p-5 relative overflow-hidden"
-      style={{ background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.06)" }}>
+      style={{ background:"color-mix(in srgb, var(--color-white) 2%, transparent)", border:"1px solid color-mix(in srgb, var(--color-white) 6%, transparent)" }}>
 
       {/* Halo couleur */}
       <div className="absolute -top-8 -right-8 w-24 h-24 rounded-full pointer-events-none"
@@ -109,10 +109,10 @@ function HabitGraph({ habit, entries30 }: { habit: Habit; entries30: HabitEntry[
               style={{
                 height: 28,
                 background: future
-                  ? "rgba(255,255,255,0.03)"
+                  ? "color-mix(in srgb, var(--color-white) 3%, transparent)"
                   : done
                   ? habit.color
-                  : "rgba(255,255,255,0.06)",
+                  : "color-mix(in srgb, var(--color-white) 6%, transparent)",
                 border: today ? `1px solid ${habit.color}` : "none",
                 opacity: future ? 0.3 : 1,
                 boxShadow: done ? `0 0 4px ${habit.color}40` : "none",
@@ -134,7 +134,7 @@ function HabitGraph({ habit, entries30 }: { habit: Habit; entries30: HabitEntry[
 
       {/* Barre de progression globale */}
       <div className="mt-3 relative z-10">
-        <div className="h-1 rounded-full overflow-hidden" style={{ background:"rgba(255,255,255,0.05)" }}>
+        <div className="h-1 rounded-full overflow-hidden" style={{ background:"color-mix(in srgb, var(--color-white) 5%, transparent)" }}>
           <motion.div className="h-full rounded-full"
             style={{ background:`linear-gradient(90deg,${habit.color}80,${habit.color})` }}
             initial={{ width:0 }} animate={{ width:`${pct}%` }} transition={{ duration:1, ease:"easeOut" }}/>
@@ -142,7 +142,7 @@ function HabitGraph({ habit, entries30 }: { habit: Habit; entries30: HabitEntry[
       </div>
 
       {/* Message tendance */}
-      <div className="mt-2 text-[10px] relative z-10" style={{ color:"rgba(255,255,255,0.3)" }}>
+      <div className="mt-2 text-[10px] relative z-10" style={{ color:"color-mix(in srgb, var(--color-white) 30%, transparent)" }}>
         {pct >= 80 ? "🔥 Excellente régularité !"
          : pct >= 50 ? "📈 Bonne progression, continue !"
          : pct >= 20 ? "🌱 En développement, tiens bon"
@@ -258,7 +258,7 @@ export default function HabitsPage() {
   }
 
   const getScoreMessage = () => {
-    if (successRate === 0) return { msg:"Lance-toi ! Chaque habitude compte 💪", color:"rgba(255,255,255,0.3)" }
+    if (successRate === 0) return { msg:"Lance-toi ! Chaque habitude compte 💪", color:"color-mix(in srgb, var(--color-white) 30%, transparent)" }
     if (successRate < 30)  return { msg:"Bon début, continue sur ta lancée 🌱", color:"#22c55e" }
     if (successRate < 60)  return { msg:"Tu es sur la bonne voie, ne lâche pas ! 🔥", color:"#f59e0b" }
     if (successRate < 80)  return { msg:"Excellente semaine, tu es en feu ! ⚡", color:"#8b5cf6" }
@@ -285,15 +285,15 @@ export default function HabitsPage() {
               onClick={() => setShowStats(!showStats)}
               className={cn("flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all border",
                 showStats
-                  ? "text-white bg-violet-600/20 border-violet-500/40"
-                  : "text-white/50 bg-white/[0.03] border-white/[0.08] hover:text-white hover:bg-white/[0.06]")}>
+                  ? "text-on-brand bg-brand/20 border-violet-500/40"
+                  : "text-white/50 bg-white/[0.03] border-white/[0.08] hover:text-on-brand hover:bg-white/[0.06]")}>
               <BarChart2 className="h-4 w-4"/>
               {showStats ? "Masquer stats" : "Stats 30 jours"}
             </motion.button>
           )}
           <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
             onClick={() => setShowAdd(true)}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white bg-violet-600 hover:bg-violet-500 shadow-lg shadow-violet-900/40 transition-all">
+            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-on-brand bg-brand hover:bg-brand-hover shadow-lg shadow-violet-900/40 transition-all">
             <Plus className="h-4 w-4"/> Nouvelle habitude
           </motion.button>
         </div>
@@ -326,7 +326,7 @@ export default function HabitsPage() {
       {habits.length > 0 && (
         <motion.div initial={{ opacity:0 }} animate={{ opacity:1 }} transition={{ delay:0.08 }}
           className="rounded-xl px-4 py-3 text-sm font-medium"
-          style={{ background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.06)", color:scoreMsg.color }}>
+          style={{ background:"color-mix(in srgb, var(--color-white) 2%, transparent)", border:"1px solid color-mix(in srgb, var(--color-white) 6%, transparent)", color:scoreMsg.color }}>
           {scoreMsg.msg}
         </motion.div>
       )}
@@ -352,7 +352,7 @@ export default function HabitsPage() {
                   <span>Complété</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <div className="w-3 h-3 rounded-sm" style={{ background:"rgba(255,255,255,0.06)" }}/>
+                  <div className="w-3 h-3 rounded-sm" style={{ background:"color-mix(in srgb, var(--color-white) 6%, transparent)" }}/>
                   <span>Manqué</span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -379,7 +379,7 @@ export default function HabitsPage() {
       {!loading && habits.length === 0 && (
         <motion.div initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.1 }}
           className="rounded-2xl p-8 text-center"
-          style={{ background:"rgba(255,255,255,0.02)", border:"1px dashed rgba(255,255,255,0.08)" }}>
+          style={{ background:"color-mix(in srgb, var(--color-white) 2%, transparent)", border:"1px dashed color-mix(in srgb, var(--color-white) 8%, transparent)" }}>
           <motion.div animate={{ y:[0,-8,0] }} transition={{ duration:3, repeat:Infinity }}>
             <span style={{ fontSize:52 }}>🌱</span>
           </motion.div>
@@ -396,7 +396,7 @@ export default function HabitsPage() {
                   whileHover={{ scale:1.05 }} whileTap={{ scale:0.95 }}
                   onClick={() => addHabit(s.name, s.color)}
                   className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-all"
-                  style={{ background:`${s.color}15`, border:`1px solid ${s.color}30`, color:"rgba(255,255,255,0.7)" }}>
+                  style={{ background:`${s.color}15`, border:`1px solid ${s.color}30`, color:"color-mix(in srgb, var(--color-white) 70%, transparent)" }}>
                   <span>{s.emoji}</span> {s.name}
                 </motion.button>
               ))}
@@ -404,7 +404,7 @@ export default function HabitsPage() {
           </div>
           <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
             onClick={() => setShowAdd(true)}
-            className="mt-6 flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white mx-auto bg-violet-600 hover:bg-violet-500 shadow-lg shadow-violet-900/40">
+            className="mt-6 flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-on-brand mx-auto bg-brand hover:bg-brand-hover shadow-lg shadow-violet-900/40">
             <Plus className="h-4 w-4"/> Créer une habitude personnalisée
           </motion.button>
         </motion.div>
@@ -528,7 +528,7 @@ export default function HabitsPage() {
               initial={{ scale:0.94, y:16, opacity:0 }} animate={{ scale:1, y:0, opacity:1 }}
               exit={{ scale:0.94, y:8, opacity:0 }} transition={{ type:"spring", stiffness:400, damping:30 }}
               className="w-full max-w-md rounded-2xl border border-white/[0.1] overflow-hidden"
-              style={{ background:"linear-gradient(135deg,rgba(255,255,255,0.05),rgba(255,255,255,0.02))", backdropFilter:"blur(24px)", boxShadow:"0 24px 80px rgba(0,0,0,0.6)" }}>
+              style={{ background:"linear-gradient(135deg,color-mix(in srgb, var(--color-white) 5%, transparent),color-mix(in srgb, var(--color-white) 2%, transparent))", backdropFilter:"blur(24px)", boxShadow:"0 24px 80px rgba(0,0,0,0.6)" }}>
               <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.07]">
                 <h3 className="text-sm font-semibold text-white">Nouvelle habitude</h3>
                 <motion.button whileHover={{ scale:1.1, rotate:90 }} whileTap={{ scale:0.9 }}
@@ -543,7 +543,7 @@ export default function HabitsPage() {
                   {HABIT_SUGGESTIONS.map((s,i) => (
                     <button key={i} onClick={() => { setNewHabitName(s.name); setNewHabitColor(s.color) }}
                       className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs transition-all"
-                      style={{ background:`${s.color}15`, border:`1px solid ${s.color}25`, color:"rgba(255,255,255,0.6)" }}>
+                      style={{ background:`${s.color}15`, border:`1px solid ${s.color}25`, color:"color-mix(in srgb, var(--color-white) 60%, transparent)" }}>
                       {s.emoji} {s.name}
                     </button>
                   ))}
@@ -570,7 +570,7 @@ export default function HabitsPage() {
                 <div className="flex gap-3 pt-2">
                   <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}
                     onClick={() => addHabit()} disabled={saving || !newHabitName.trim()}
-                    className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-violet-600 hover:bg-violet-500 shadow-lg transition-all disabled:opacity-50">
+                    className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-on-brand bg-brand hover:bg-brand-hover shadow-lg transition-all disabled:opacity-50">
                     {saving ? "Ajout..." : "Créer l'habitude"}
                   </motion.button>
                   <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}

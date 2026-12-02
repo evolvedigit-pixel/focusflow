@@ -86,7 +86,7 @@ function GoalCard({
     <motion.div layout initial={{ opacity:0, y:16 }} animate={{ opacity:1, y:0 }}
       exit={{ opacity:0, scale:0.95 }} transition={{ duration:0.3 }}
       className={cn("rounded-2xl overflow-hidden transition-all", goal.completed && "opacity-60")}
-      style={{ border:`1px solid ${goal.color}30`, background:`rgba(255,255,255,0.02)` }}>
+      style={{ border:`1px solid ${goal.color}30`, background:`color-mix(in srgb, var(--color-white) 2%, transparent)` }}>
 
       {/* Barre de couleur top */}
       <div className="h-1 w-full" style={{ background:`linear-gradient(90deg,${goal.color},${goal.color}60)` }}/>
@@ -114,7 +114,7 @@ function GoalCard({
             <div className="flex items-center gap-3 mt-2 flex-wrap">
               {daysLeft !== null && (
                 <div className="flex items-center gap-1 text-[10px] font-medium"
-                  style={{ color: daysLeft < 0 ? "#ef4444" : daysLeft < 7 ? "#f59e0b" : "rgba(255,255,255,0.3)" }}>
+                  style={{ color: daysLeft < 0 ? "#ef4444" : daysLeft < 7 ? "#f59e0b" : "color-mix(in srgb, var(--color-white) 30%, transparent)" }}>
                   <Calendar size={10}/>
                   {daysLeft < 0 ? `${Math.abs(daysLeft)}j de retard` : daysLeft === 0 ? "Aujourd'hui !" : `${daysLeft}j restants`}
                 </div>
@@ -146,7 +146,7 @@ function GoalCard({
               {progress}%
             </span>
           </div>
-          <div className="h-2 rounded-full overflow-hidden" style={{ background:"rgba(255,255,255,0.06)" }}>
+          <div className="h-2 rounded-full overflow-hidden" style={{ background:"color-mix(in srgb, var(--color-white) 6%, transparent)" }}>
             <motion.div className="h-full rounded-full"
               style={{ background: progress === 100
                 ? "linear-gradient(90deg,#22c55e,#4ade80)"
@@ -347,7 +347,7 @@ export default function GoalsPage() {
         </div>
         <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
           onClick={() => setShowAdd(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white bg-violet-600 hover:bg-violet-500 shadow-lg shadow-violet-900/40 transition-all">
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-on-brand bg-brand hover:bg-brand-hover shadow-lg shadow-violet-900/40 transition-all">
           <Plus className="h-4 w-4"/> Nouvel objectif
         </motion.button>
       </motion.div>
@@ -362,8 +362,8 @@ export default function GoalsPage() {
           ].map((s,i) => (
             <motion.div key={i} initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:i*0.05 }}>
               <div className="rounded-2xl px-4 py-3 text-center"
-                style={{ background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.07)" }}>
-                <div className="text-xl font-black" style={{ color:s.color, fontFamily:"var(--font-sora),sans-serif" }}>
+                style={{ background:"color-mix(in srgb, var(--color-white) 2%, transparent)", border:"1px solid color-mix(in srgb, var(--color-white) 7%, transparent)" }}>
+                <div className="text-xl font-black" style={{ color:s.color, fontFamily:"var(--font-display)" }}>
                   {s.value}
                 </div>
                 <div className="text-[10px] text-white/30 mt-0.5">{s.label}</div>
@@ -390,7 +390,7 @@ export default function GoalsPage() {
       {!loading && goals.length === 0 && (
         <motion.div initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }}
           className="rounded-2xl p-8 text-center"
-          style={{ background:"rgba(255,255,255,0.02)", border:"1px dashed rgba(255,255,255,0.08)" }}>
+          style={{ background:"color-mix(in srgb, var(--color-white) 2%, transparent)", border:"1px dashed color-mix(in srgb, var(--color-white) 8%, transparent)" }}>
           <motion.div animate={{ y:[0,-8,0] }} transition={{ duration:3, repeat:Infinity }}>
             <span style={{ fontSize:52 }}>🎯</span>
           </motion.div>
@@ -408,7 +408,7 @@ export default function GoalsPage() {
                   whileHover={{ scale:1.05 }} whileTap={{ scale:0.95 }}
                   onClick={() => handleAddGoal({ title:s.title, emoji:s.emoji, color:s.color })}
                   className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-all"
-                  style={{ background:`${s.color}15`, border:`1px solid ${s.color}30`, color:"rgba(255,255,255,0.7)" }}>
+                  style={{ background:`${s.color}15`, border:`1px solid ${s.color}30`, color:"color-mix(in srgb, var(--color-white) 70%, transparent)" }}>
                   <span>{s.emoji}</span> {s.title}
                 </motion.button>
               ))}
@@ -514,7 +514,7 @@ export default function GoalsPage() {
                 <div className="flex gap-3 pt-2">
                   <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}
                     onClick={() => handleAddGoal()} disabled={saving || !newTitle.trim()}
-                    className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-violet-600 hover:bg-violet-500 shadow-lg transition-all disabled:opacity-50">
+                    className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-on-brand bg-brand hover:bg-brand-hover shadow-lg transition-all disabled:opacity-50">
                     {saving ? "Création..." : "Créer l'objectif"}
                   </motion.button>
                   <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}

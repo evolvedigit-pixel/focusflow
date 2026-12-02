@@ -1,17 +1,20 @@
 import type { Metadata, Viewport } from "next"
-import { Geist, Geist_Mono, Sora } from "next/font/google"
+import { Geist_Mono, Shippori_Mincho, Zen_Kaku_Gothic_New } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
+import { themeInitScript } from "@/lib/theme"
 import "./globals.css"
 
-const geist = Geist({
+// Titres : Shippori Mincho (style estampe) · Texte : Zen Kaku Gothic New
+const mincho = Shippori_Mincho({
   subsets: ["latin"],
-  variable: "--font-geist-sans",
+  variable: "--font-mincho",
+  weight: ["500", "700", "800"],
 })
 
-const sora = Sora({
+const zen = Zen_Kaku_Gothic_New({
   subsets: ["latin"],
-  variable: "--font-sora",
-  weight: ["400", "600", "700", "800"],
+  variable: "--font-zen",
+  weight: ["400", "500", "700"],
 })
 
 const geistMono = Geist_Mono({
@@ -21,34 +24,37 @@ const geistMono = Geist_Mono({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://focusflow-omega-roan.vercel.app"
 const description =
-  "FocusFlow transforme tes révisions en jeu de progression : timer Pomodoro, XP, séries de jours, habitudes, planning et classement. Gratuit, pensé pour les étudiants."
+  "Kanzen transforme tes révisions en jeu de progression : timer Pomodoro, XP, séries de jours, habitudes, planning et classement. Gratuit, pensé pour les étudiants."
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "FocusFlow — Révise mieux, pas plus",
-    template: "%s · FocusFlow",
+    default: "Kanzen — Révise mieux, pas plus",
+    template: "%s · Kanzen",
   },
   description,
-  applicationName: "FocusFlow",
+  applicationName: "Kanzen",
   keywords: ["pomodoro", "révisions", "étudiant", "concentration", "productivité", "habitudes", "planning"],
   openGraph: {
     type: "website",
     locale: "fr_FR",
     url: "/",
-    siteName: "FocusFlow",
-    title: "FocusFlow — Révise mieux, pas plus",
+    siteName: "Kanzen",
+    title: "Kanzen — Révise mieux, pas plus",
     description,
   },
   twitter: {
     card: "summary_large_image",
-    title: "FocusFlow — Révise mieux, pas plus",
+    title: "Kanzen — Révise mieux, pas plus",
     description,
   },
 }
 
 export const viewport: Viewport = {
-  themeColor: "#09090b",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fff6f0" },
+    { media: "(prefers-color-scheme: dark)", color: "#150f1d" },
+  ],
   width: "device-width",
   initialScale: 1,
 }
@@ -59,9 +65,12 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="fr" className="dark bg-background">
+    <html lang="fr" className="dark bg-background" data-theme="night" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body
-        className={`${geist.variable} ${geistMono.variable} ${sora.variable} font-sans antialiased min-h-screen`}
+        className={`${mincho.variable} ${zen.variable} ${geistMono.variable} font-sans antialiased min-h-screen`}
       >
         {children}
         {process.env.NODE_ENV === "production" && <Analytics />}
