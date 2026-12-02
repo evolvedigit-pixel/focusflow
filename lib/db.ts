@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/client'
+import { awardXP, completeFocusSession } from './xp'
  
 // ─── Types ───────────────────────────────────────────────────────────────────
 export type Profile = {
@@ -153,31 +154,6 @@ export function getTaskXP(priority: string): number {
   return XP_RULES.TASK_LOW
 }
  
-// ─── Utilitaire dates ────────────────────────────────────────────────────────
-function toDateKey(date: Date): string {
-  return date.toISOString().split('T')[0]
-}
- 
-function todayKey(): string {
-  return toDateKey(new Date())
-}
- 
-function yesterdayKey(): string {
-  const d = new Date()
-  d.setDate(d.getDate() - 1)
-  return toDateKey(d)
-}
- 
-// ─── Calcul du nouveau streak ─────────────────────────────────────────────────
-function calcNewStreak(lastSessionDate: string | null, currentStreak: number): number {
-  if (!lastSessionDate) return 1
-  const today     = todayKey()
-  const yesterday = yesterdayKey()
-  if (lastSessionDate === today)     return currentStreak
-  if (lastSessionDate === yesterday) return currentStreak + 1
-  return 1
-}
- 
 // ─── Profile ─────────────────────────────────────────────────────────────────
 function normalizeProfile(data: any): Profile | null {
   if (!data) return null
@@ -217,28 +193,6 @@ export async function updateProfile(updates: Partial<Profile>) {
   if (error) throw error
 }
  
-// ─── Ajout XP centralisé ─────────────────────────────────────────────────────
-export async function addXP(amount: number): Promise<void> {
-  const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return
-  const { data: profile } = await supabase
-    .from('profiles').select('xp, level').eq('id', user.id).single()
-  if (!profile) return
-  let newXP    = (profile.xp ?? 0) + amount
-  let newLevel = profile.level ?? 1
-  while (newXP >= xpForLevel(newLevel)) {
-    newXP -= xpForLevel(newLevel)
-    newLevel++
-  }
-  await supabase.from('profiles').update({
-    xp: newXP,
-    level: newLevel,
-    xp_to_next_level: xpForLevel(newLevel),
-    updated_at: new Date().toISOString(),
-  }).eq('id', user.id)
-}
- 
 // ─── Todos ────────────────────────────────────────────────────────────────────
 export async function getTodos(): Promise<Todo[]> {
   const supabase = createClient()
@@ -267,19 +221,13 @@ export async function createTodo(
  
 export async function updateTodo(id: string, updates: Partial<Todo>) {
   const supabase = createClient()
-  if (updates.completed === true) {
-    const { data: todo } = await supabase
-      .from('todos').select('priority, completed').eq('id', id).single()
-    if (todo && !todo.completed) {
-      const xp = getTaskXP(todo.priority)
-      await addXP(xp)
-    }
-  }
   const { error } = await supabase
     .from('todos')
     .update({ ...updates, updated_at: new Date().toISOString() })
     .eq('id', id)
   if (error) throw error
+  // L'XP est accordée par le serveur, une seule fois par tâche
+  if (updates.completed === true) await awardXP('task', id)
 }
  
 export async function deleteTodo(id: string) {
@@ -352,52 +300,16 @@ export async function getRecentSessions(limit = 10): Promise<FocusSession[]> {
 export async function createFocusSession(session: {
   session_type: string
   duration: number
-  xp_earned?: number
-}): Promise<{ session: FocusSession; leveledUp: boolean; newLevel: number } | null> {
-  const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return null
- 
-  const { data: currentProfile } = await supabase
-    .from('profiles')
-    .select('xp, level, sessions_completed, total_focus_hours, streak, last_session_date')
-    .eq('id', user.id).single()
- 
-  const currentStreak   = currentProfile?.streak ?? 0
-  const lastSessionDate = currentProfile?.last_session_date ?? null
-  const previousLevel   = currentProfile?.level ?? 1
- 
-  const newStreak   = calcNewStreak(lastSessionDate, currentStreak)
-  const streakBonus = newStreak * XP_RULES.STREAK_BONUS_PER_DAY
-  const xp_earned   = (session.duration * XP_RULES.FOCUS_PER_MINUTE) + streakBonus
- 
-  const { data, error } = await supabase
-    .from('focus_sessions')
-    .insert({ ...session, xp_earned, user_id: user.id })
-    .select().single()
-  if (error) throw error
- 
-  const hoursToAdd = session.duration / 60
-  let newXP    = (currentProfile?.xp ?? 0) + xp_earned
-  let newLevel = previousLevel
-  while (newXP >= xpForLevel(newLevel)) {
-    newXP -= xpForLevel(newLevel)
-    newLevel++
+  subject?: string
+}): Promise<{ leveledUp: boolean; newLevel: number; xpEarned: number; multiplier: number } | null> {
+  const result = await completeFocusSession(session.session_type, session.duration, session.subject)
+  if (!result) return null
+  return {
+    leveledUp: !!result.leveled_up,
+    newLevel: result.level ?? 1,
+    xpEarned: result.awarded,
+    multiplier: result.multiplier ?? 1,
   }
- 
-  await supabase.from('profiles').update({
-    xp:                 newXP,
-    level:              newLevel,
-    xp_to_next_level:   xpForLevel(newLevel),
-    sessions_completed: (currentProfile?.sessions_completed ?? 0) + 1,
-    total_focus_hours:  (currentProfile?.total_focus_hours ?? 0) + hoursToAdd,
-    streak:             newStreak,
-    last_session_date:  todayKey(),
-    updated_at:         new Date().toISOString(),
-  }).eq('id', user.id)
- 
-  const leveledUp = newLevel > previousLevel
-  return { session: data, leveledUp, newLevel }
 }
  
 export async function getWeeklyActivity(): Promise<
@@ -424,12 +336,11 @@ export async function getWeeklyActivity(): Promise<
   return result
 }
  
-// ─── Habitudes — XP ───────────────────────────────────────────────────────────
-export async function addHabitXP(): Promise<void> {
-  await addXP(XP_RULES.HABIT)
+// ─── Habitudes / Journal — XP (accordée par le serveur) ─────────────────────
+export async function addHabitXP(habitId: string) {
+  return awardXP('habit', habitId)
 }
  
-// ─── Journal — XP ─────────────────────────────────────────────────────────────
-export async function addJournalXP(): Promise<void> {
-  await addXP(XP_RULES.JOURNAL)
+export async function addJournalXP(entryId: string) {
+  return awardXP('journal', entryId)
 }

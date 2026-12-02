@@ -1,465 +1,497 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { motion } from "framer-motion"
 import { createClient } from "@/lib/supabase/client"
 import { GlassCard } from "@/components/ui/glass-card"
-import { Loader2, TrendingUp, Clock, Zap, Target, Flame, BarChart2, Sun, Moon, Sunset } from "lucide-react"
+import { Loader2, TrendingUp, TrendingDown, Clock, Zap, Target, Flame, BarChart2, CalendarDays, BookOpen, Award, Minus } from "lucide-react"
 import {
   AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid,
-  Tooltip, ResponsiveContainer, RadarChart, Radar, PolarGrid,
-  PolarAngleAxis, PolarRadiusAxis, Cell,
+  Tooltip, ResponsiveContainer, Cell, ReferenceLine,
 } from "recharts"
 
-// ── Types ─────────────────────────────────────────────────────────────────────
-type Session = {
-  duration: number
-  xp_earned: number
-  session_type: string
-  completed_at: string
+// ── Palette des graphiques (validée daltonisme + contraste sur fond sombre) ──
+const C = {
+  primary: "#9887ef",          // série unique (violet de la marque)
+  context: "#5f5f70",          // élément de comparaison (semaine passée, autres heures)
+  goal:    "rgba(255,255,255,0.45)",
+  grid:    "rgba(255,255,255,0.06)",
+  axis:    "rgba(255,255,255,0.45)",
+  // Catégoriel : ordre fixe, jamais réordonné
+  series:  ["#338ced", "#e76624", "#00a888", "#d28e05"],
+  other:   "#5f5f70",
+  // Rampe du calendrier d'activité (peu → beaucoup)
+  ramp:    ["#4b3d9e", "#6652cf", "#8673eb", "#b2a7f6"],
+  empty:   "rgba(255,255,255,0.05)",
 }
 
-type Todo = {
-  completed: boolean
-  priority: string
-  created_at: string
+const TYPE_ORDER = ["deep-work", "pomodoro", "study", "creative"] as const
+const TYPE_NAMES: Record<string, string> = {
+  "deep-work": "Travail profond", pomodoro: "Pomodoro", study: "Études", creative: "Créatif",
 }
+const DAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"]
+const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 
-// ── Utilitaires ───────────────────────────────────────────────────────────────
-function getWeekLabel(date: Date) {
-  const d = new Date(date)
-  const day = d.getDay()
-  const diff = day === 0 ? -6 : 1 - day
-  d.setDate(d.getDate() + diff)
-  return `${d.getDate()}/${d.getMonth()+1}`
-}
+type Session = { duration: number; xp_earned: number; session_type: string; completed_at: string; subject: string | null }
 
-function getDayName(index: number) {
-  return ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"][index]
+// ── Utilitaires ──────────────────────────────────────────────────────────────
+function dayKey(d: Date) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 }
+function mondayOf(d: Date) {
+  const m = new Date(d); m.setHours(0, 0, 0, 0)
+  m.setDate(m.getDate() - ((m.getDay() + 6) % 7))
+  return m
+}
+/** 90 → « 1h30 », 45 → « 45 min » */
+function fmtMin(min: number) {
+  const m = Math.round(min)
+  if (m < 60) return `${m} min`
+  const h = Math.floor(m / 60), r = m % 60
+  return r ? `${h}h${String(r).padStart(2, "0")}` : `${h}h`
+}
+const dow = (d: Date) => (d.getDay() + 6) % 7
 
-const CATEGORY_COLORS: Record<string,string> = {
-  "deep-work": "#8b5cf6",
-  "pomodoro":  "#06b6d4",
-  "study":     "#ec4899",
-  "creative":  "#f59e0b",
-}
-const CATEGORY_NAMES: Record<string,string> = {
-  "deep-work": "Travail profond",
-  "pomodoro":  "Pomodoro",
-  "study":     "Études",
-  "creative":  "Créatif",
-}
-
-// ── Composant tooltip custom ──────────────────────────────────────────────────
-const CustomTooltip = ({ active, payload, label, unit }: any) => {
+// ── Infobulle commune ────────────────────────────────────────────────────────
+function ChartTooltip({ active, payload, label, valueFormat = fmtMin }: any) {
   if (!active || !payload?.length) return null
   return (
-    <div className="rounded-xl px-3 py-2 text-xs"
-      style={{ background:"rgba(10,10,18,0.95)", border:"1px solid rgba(255,255,255,0.1)" }}>
-      <p className="text-white/50 mb-1">{label}</p>
-      {payload.map((p: any, i: number) => (
-        <p key={i} className="font-bold" style={{ color:p.color ?? "#a855f7" }}>
-          {p.name}: {typeof p.value === "number" ? p.value.toFixed(1) : p.value}{unit ?? ""}
-        </p>
+    <div className="rounded-xl px-3 py-2 text-xs shadow-2xl"
+      style={{ background: "rgba(14,14,22,0.96)", border: "1px solid rgba(255,255,255,0.12)" }}>
+      <p className="mb-1 text-white/50">{label}</p>
+      {payload.map((p: any) => (
+        <div key={p.dataKey} className="flex items-center gap-2">
+          <span className="h-2.5 w-2.5 rounded-sm" style={{ background: p.color ?? p.payload?.fill ?? C.primary }} />
+          <span className="text-white/60">{p.name}</span>
+          <span className="ml-auto pl-3 font-semibold text-white">{valueFormat(p.value)}</span>
+        </div>
       ))}
     </div>
   )
 }
 
-export default function AnalyticsPage() {
-  const [loading, setLoading]             = useState(true)
-  const [sessions, setSessions]           = useState<Session[]>([])
-  const [todos, setTodos]                 = useState<Todo[]>([])
+const axisProps = { stroke: C.axis, fontSize: 11, tickLine: false, axisLine: false } as const
 
-  // Données calculées
-  const [productivityCurve, setProductivityCurve] = useState<any[]>([])
-  const [hourlyData, setHourlyData]               = useState<any[]>([])
-  const [weekdayData, setWeekdayData]             = useState<any[]>([])
-  const [weekComparison, setWeekComparison]       = useState<any[]>([])
-  const [categoryData, setCategoryData]           = useState<any[]>([])
-  const [bestHour, setBestHour]                   = useState<number|null>(null)
-  const [bestDay, setBestDay]                     = useState<number|null>(null)
-  const [totalStats, setTotalStats]               = useState({ sessions:0, hours:0, xp:0, avgPerDay:0 })
+function Section({ icon: Icon, title, subtitle, children, delay = 0, right }: any) {
+  return (
+    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay }}>
+      <GlassCard className="p-5 sm:p-6">
+        <div className="mb-5 flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <div className="flex items-center gap-2">
+              <Icon className="h-5 w-5 text-violet-300" />
+              <h2 className="font-semibold">{title}</h2>
+            </div>
+            {subtitle && <p className="mt-1 text-xs text-white/50">{subtitle}</p>}
+          </div>
+          {right}
+        </div>
+        {children}
+      </GlassCard>
+    </motion.div>
+  )
+}
+
+function Empty({ text = "Pas encore assez de données. Lance quelques sessions !" }) {
+  return <div className="flex h-40 items-center justify-center text-center text-sm text-white/40">{text}</div>
+}
+
+function Delta({ now, before }: { now: number; before: number }) {
+  if (before === 0 && now === 0) return null
+  const diff = before === 0 ? 100 : Math.round(((now - before) / before) * 100)
+  const up = diff > 0, flat = diff === 0
+  const Icon = flat ? Minus : up ? TrendingUp : TrendingDown
+  return (
+    <span className={`inline-flex items-center gap-1 text-xs font-medium ${flat ? "text-white/50" : up ? "text-green-400" : "text-red-400"}`}>
+      <Icon className="h-3.5 w-3.5" />{up ? "+" : ""}{diff} % vs semaine passée
+    </span>
+  )
+}
+
+// ── Calendrier d'activité sur 1 an ───────────────────────────────────────────
+function ActivityCalendar({ byDay }: { byDay: Map<string, number> }) {
+  const [hover, setHover] = useState<{ key: string; min: number; x: number; y: number } | null>(null)
+  const weeks = useMemo(() => {
+    const end = new Date(); end.setHours(0, 0, 0, 0)
+    const start = mondayOf(new Date(end.getTime() - 364 * 86400000))
+    const cols: { date: Date; key: string; min: number; future: boolean }[][] = []
+    for (let d = new Date(start); d <= end || dow(d) !== 0; d.setDate(d.getDate() + 1)) {
+      if (dow(d) === 0) cols.push([])
+      const key = dayKey(d)
+      cols[cols.length - 1].push({ date: new Date(d), key, min: byDay.get(key) ?? 0, future: d > end })
+    }
+    return cols
+  }, [byDay])
+
+  const level = (min: number) => (min === 0 ? -1 : min < 30 ? 0 : min < 60 ? 1 : min < 120 ? 2 : 3)
+  const activeDays = [...byDay.values()].filter(v => v > 0).length
+
+  return (
+    <div className="relative">
+      <div className="overflow-x-auto pb-2">
+        <div className="inline-flex flex-col gap-1">
+          <div className="ml-8 flex gap-[3px] text-[10px] text-white/40">
+            {weeks.map((w, i) => (
+              <div key={i} className="w-[12px]">
+                {w[0].date.getDate() <= 7 ? MONTHS[w[0].date.getMonth()] : ""}
+              </div>
+            ))}
+          </div>
+          <div className="flex gap-[3px]">
+            <div className="mr-1 flex w-7 flex-col gap-[3px] text-[10px] text-white/40">
+              {DAYS.map((d, i) => <div key={d} className="h-[12px] leading-[12px]">{i % 2 === 0 ? d : ""}</div>)}
+            </div>
+            {weeks.map((w, i) => (
+              <div key={i} className="flex flex-col gap-[3px]">
+                {w.map(cell => {
+                  const l = level(cell.min)
+                  return (
+                    <div key={cell.key}
+                      onMouseEnter={e => {
+                        const r = (e.target as HTMLElement).getBoundingClientRect()
+                        setHover({ key: cell.key, min: cell.min, x: r.left + r.width / 2, y: r.top })
+                      }}
+                      onMouseLeave={() => setHover(null)}
+                      className="h-[12px] w-[12px] rounded-[3px] transition-transform hover:scale-125"
+                      style={{ background: cell.future ? "transparent" : l < 0 ? C.empty : C.ramp[l] }} />
+                  )
+                })}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-white/50">
+        <span>{activeDays} jour{activeDays > 1 ? "s" : ""} actif{activeDays > 1 ? "s" : ""} sur les 12 derniers mois</span>
+        <div className="flex items-center gap-1.5">
+          Moins
+          <span className="h-[12px] w-[12px] rounded-[3px]" style={{ background: C.empty }} />
+          {C.ramp.map(c => <span key={c} className="h-[12px] w-[12px] rounded-[3px]" style={{ background: c }} />)}
+          Plus
+        </div>
+      </div>
+      {hover && (
+        <div className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-full rounded-lg px-2.5 py-1.5 text-xs shadow-xl"
+          style={{ left: hover.x, top: hover.y - 6, background: "rgba(14,14,22,0.96)", border: "1px solid rgba(255,255,255,0.12)" }}>
+          <span className="font-semibold text-white">{hover.min ? fmtMin(hover.min) : "Aucune session"}</span>
+          <span className="text-white/50"> · {new Date(hover.key).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })}</span>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ── Page ─────────────────────────────────────────────────────────────────────
+export default function AnalyticsPage() {
+  const [loading, setLoading] = useState(true)
+  const [sessions, setSessions] = useState<Session[]>([])
+  const [longestStreak, setLongestStreak] = useState(0)
+  const [weeklyGoal, setWeeklyGoal] = useState(10) // heures par semaine
 
   useEffect(() => {
+    try { const g = Number(localStorage.getItem("ff-weekly-goal")); if (g > 0) setWeeklyGoal(g) } catch {}
     async function load() {
       const supabase = createClient()
       const { data: { user } } = await supabase.auth.getUser()
-      if (!user) return
-
-      const threeMonthsAgo = new Date()
-      threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3)
-
-      const [{ data: sessData }, { data: todoData }] = await Promise.all([
+      if (!user) { setLoading(false); return }
+      const yearAgo = new Date(); yearAgo.setDate(yearAgo.getDate() - 371)
+      const [{ data }, { data: prof }] = await Promise.all([
         supabase.from("focus_sessions")
-          .select("duration, xp_earned, session_type, completed_at")
-          .eq("user_id", user.id)
-          .gte("completed_at", threeMonthsAgo.toISOString())
+          .select("duration, xp_earned, session_type, completed_at, subject")
+          .eq("user_id", user.id).gte("completed_at", yearAgo.toISOString())
           .order("completed_at", { ascending: true }),
-        supabase.from("todos")
-          .select("completed, priority, created_at")
-          .eq("user_id", user.id)
-          .gte("created_at", threeMonthsAgo.toISOString()),
+        supabase.from("profiles").select("longest_streak, streak").eq("id", user.id).single(),
       ])
-
-      const sess  = sessData ?? []
-      const todos = todoData ?? []
-      setSessions(sess)
-      setTodos(todos)
-
-      // ── 1. Courbe productivité sur 90 jours (par semaine) ──────────────────
-      const weekMap: Record<string, { hours:number; xp:number; count:number }> = {}
-      for (const s of sess) {
-        const d    = new Date(s.completed_at)
-        const week = getWeekLabel(d)
-        if (!weekMap[week]) weekMap[week] = { hours:0, xp:0, count:0 }
-        weekMap[week].hours += s.duration / 60
-        weekMap[week].xp    += s.xp_earned
-        weekMap[week].count += 1
-      }
-      const curve = Object.entries(weekMap).map(([week, v]) => ({
-        week,
-        heures: Math.round(v.hours * 10) / 10,
-        xp:     v.xp,
-        sessions: v.count,
-      }))
-      setProductivityCurve(curve)
-
-      // ── 2. Meilleure heure de la journée ──────────────────────────────────
-      const hourMap: Record<number, { minutes:number; count:number }> = {}
-      for (let h = 0; h < 24; h++) hourMap[h] = { minutes:0, count:0 }
-      for (const s of sess) {
-        const h = new Date(s.completed_at).getHours()
-        hourMap[h].minutes += s.duration
-        hourMap[h].count   += 1
-      }
-      const hourly = Object.entries(hourMap)
-        .filter(([h]) => parseInt(h) >= 6 && parseInt(h) <= 23)
-        .map(([h, v]) => ({
-          heure: `${h}h`,
-          minutes: v.minutes,
-          sessions: v.count,
-        }))
-      setHourlyData(hourly)
-      const bestH = Object.entries(hourMap).reduce((best, [h, v]) =>
-        v.minutes > hourMap[parseInt(best)].minutes ? h : best, "0")
-      setBestHour(parseInt(bestH))
-
-      // ── 3. Jours les plus productifs de la semaine ────────────────────────
-      const dayMap: Record<number, { minutes:number; count:number }> = {}
-      for (let d = 0; d < 7; d++) dayMap[d] = { minutes:0, count:0 }
-      for (const s of sess) {
-        const day = (new Date(s.completed_at).getDay() + 6) % 7 // 0=Lun
-        dayMap[day].minutes += s.duration
-        dayMap[day].count   += 1
-      }
-      const weekdays = Array.from({ length:7 }, (_,i) => ({
-        jour:     getDayName(i),
-        minutes:  dayMap[i].minutes,
-        sessions: dayMap[i].count,
-        heures:   Math.round(dayMap[i].minutes/60*10)/10,
-      }))
-      setWeekdayData(weekdays)
-      const bestD = Object.entries(dayMap).reduce((best, [d, v]) =>
-        v.minutes > dayMap[parseInt(best)].minutes ? d : best, "0")
-      setBestDay(parseInt(bestD))
-
-      // ── 4. Comparaison semaine vs semaine précédente ───────────────────────
-      const now        = new Date()
-      const thisMonday = new Date(now)
-      const day        = now.getDay()
-      thisMonday.setDate(now.getDate() - (day===0?6:day-1))
-      thisMonday.setHours(0,0,0,0)
-      const lastMonday = new Date(thisMonday)
-      lastMonday.setDate(thisMonday.getDate() - 7)
-
-      const thisWeek = sess.filter(s => new Date(s.completed_at) >= thisMonday)
-      const lastWeek = sess.filter(s => {
-        const d = new Date(s.completed_at)
-        return d >= lastMonday && d < thisMonday
-      })
-
-      const weekDays = ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"]
-      const comparison = weekDays.map((jour, i) => {
-        const thisDayMin = thisWeek
-          .filter(s => (new Date(s.completed_at).getDay()+6)%7===i)
-          .reduce((a,s) => a+s.duration, 0)
-        const lastDayMin = lastWeek
-          .filter(s => (new Date(s.completed_at).getDay()+6)%7===i)
-          .reduce((a,s) => a+s.duration, 0)
-        return {
-          jour,
-          "Cette semaine": Math.round(thisDayMin/60*10)/10,
-          "Semaine passée": Math.round(lastDayMin/60*10)/10,
-        }
-      })
-      setWeekComparison(comparison)
-
-      // ── 5. Répartition par type de session ────────────────────────────────
-      const catMap: Record<string, number> = {}
-      for (const s of sess) {
-        catMap[s.session_type] = (catMap[s.session_type]??0) + s.duration
-      }
-      const cats = Object.entries(catMap).map(([type, min]) => ({
-        name:    CATEGORY_NAMES[type] ?? type,
-        type,
-        valeur:  Math.round(min/60*10)/10,
-        color:   CATEGORY_COLORS[type] ?? "#8b5cf6",
-      })).sort((a,b) => b.valeur - a.valeur)
-      setCategoryData(cats)
-
-      // ── 6. Stats globales ─────────────────────────────────────────────────
-      const totalHours = sess.reduce((a,s) => a+s.duration, 0) / 60
-      const totalXP    = sess.reduce((a,s) => a+s.xp_earned, 0)
-      const days       = Math.ceil((Date.now() - threeMonthsAgo.getTime()) / 86400000)
-      setTotalStats({
-        sessions: sess.length,
-        hours:    Math.round(totalHours * 10) / 10,
-        xp:       totalXP,
-        avgPerDay: Math.round(totalHours / days * 60 * 10) / 10,
-      })
-
+      setSessions((data ?? []) as Session[])
+      setLongestStreak(Math.max(prof?.longest_streak ?? 0, prof?.streak ?? 0))
       setLoading(false)
     }
     load()
   }, [])
 
+  function changeGoal(v: number) {
+    const g = Math.min(80, Math.max(1, v))
+    setWeeklyGoal(g)
+    try { localStorage.setItem("ff-weekly-goal", String(g)) } catch {}
+  }
+
+  const a = useMemo(() => {
+    const now = new Date()
+    const thisMon = mondayOf(now)
+    const lastMon = new Date(thisMon); lastMon.setDate(lastMon.getDate() - 7)
+    const byDay = new Map<string, number>()
+    const hours = Array(24).fill(0)
+    const weekday = Array(7).fill(0)
+    const thisWeek = Array(7).fill(0), lastWeek = Array(7).fill(0)
+    const byType: Record<string, number> = {}
+    const bySubject: Record<string, number> = {}
+    const weeks: Record<string, number> = {}
+    let tw = { min: 0, n: 0, xp: 0 }, lw = { min: 0, n: 0, xp: 0 }
+    let early = false
+    const twelveWeeksAgo = new Date(thisMon); twelveWeeksAgo.setDate(twelveWeeksAgo.getDate() - 7 * 11)
+
+    for (const s of sessions) {
+      const d = new Date(s.completed_at)
+      const start = new Date(d.getTime() - s.duration * 60000) // heure de début de la session
+      byDay.set(dayKey(d), (byDay.get(dayKey(d)) ?? 0) + s.duration)
+      hours[start.getHours()] += s.duration
+      weekday[dow(d)] += s.duration
+      byType[s.session_type] = (byType[s.session_type] ?? 0) + s.duration
+      const subj = s.subject?.trim()
+      if (subj) bySubject[subj] = (bySubject[subj] ?? 0) + s.duration
+      if (start.getHours() < 8) early = true
+      if (d >= thisMon) { thisWeek[dow(d)] += s.duration; tw.min += s.duration; tw.n++; tw.xp += s.xp_earned }
+      else if (d >= lastMon) { lastWeek[dow(d)] += s.duration; lw.min += s.duration; lw.n++; lw.xp += s.xp_earned }
+      if (d >= twelveWeeksAgo) { const k = dayKey(mondayOf(d)); weeks[k] = (weeks[k] ?? 0) + s.duration }
+    }
+
+    const weekCurve = Array.from({ length: 12 }, (_, i) => {
+      const m = new Date(twelveWeeksAgo); m.setDate(m.getDate() + i * 7)
+      return { label: `${m.getDate()} ${MONTHS[m.getMonth()]}`, heures: Math.round(((weeks[dayKey(m)] ?? 0) / 60) * 10) / 10 }
+    })
+    const bestHour = hours.some(h => h > 0) ? hours.indexOf(Math.max(...hours)) : null
+    const bestDay = weekday.some(w => w > 0) ? weekday.indexOf(Math.max(...weekday)) : null
+    const types = TYPE_ORDER.map((t, i) => ({ name: TYPE_NAMES[t], min: byType[t] ?? 0, color: C.series[i] })).filter(t => t.min > 0)
+    const subjSorted = Object.entries(bySubject).sort((x, y) => y[1] - x[1])
+    const subjects = subjSorted.slice(0, 4).map(([name, min], i) => ({ name, min, color: C.series[i] }))
+    const otherMin = subjSorted.slice(4).reduce((acc, [, m]) => acc + m, 0)
+    if (otherMin > 0) subjects.push({ name: "Autres", min: otherMin, color: C.other })
+    const totalMin = sessions.reduce((acc, s) => acc + s.duration, 0)
+    const maxDay = Math.max(0, ...byDay.values())
+
+    const badges = [
+      { emoji: "🌱", name: "Premier pas", desc: "Terminer une session", ok: sessions.length >= 1 },
+      { emoji: "🔥", name: "Semaine parfaite", desc: "7 jours d'affilée", ok: longestStreak >= 7 },
+      { emoji: "🌕", name: "Mois de fer", desc: "30 jours d'affilée", ok: longestStreak >= 30 },
+      { emoji: "⏳", name: "10 heures", desc: "10 h de focus au total", ok: totalMin >= 600 },
+      { emoji: "💯", name: "Centurion", desc: "100 h de focus au total", ok: totalMin >= 6000 },
+      { emoji: "🏃", name: "Marathon", desc: "3 h de focus en un jour", ok: maxDay >= 180 },
+      { emoji: "🌅", name: "Lève-tôt", desc: "Une session avant 8 h", ok: early },
+      { emoji: "📚", name: "Polyvalent", desc: "3 matières travaillées", ok: Object.keys(bySubject).length >= 3 },
+    ]
+
+    return {
+      byDay, weekCurve, bestHour, bestDay, types, subjects, badges, totalMin,
+      hourly: hours.map((m, h) => ({ heure: `${h}h`, h, min: m })).filter(x => x.h >= 6),
+      weekday: weekday.map((m, i) => ({ jour: DAYS[i], min: m, i })),
+      comparison: DAYS.map((jour, i) => ({ jour, cette: thisWeek[i], passee: lastWeek[i] })),
+      tw, lw,
+    }
+  }, [sessions, longestStreak])
+
   if (loading) return (
-    <div className="flex min-h-[60vh] items-center justify-center">
-      <Loader2 className="h-8 w-8 animate-spin text-violet-400"/>
-    </div>
+    <div className="flex min-h-[60vh] items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-violet-400" /></div>
   )
 
-  const getBestHourLabel = () => {
-    if (bestHour === null) return "—"
-    if (bestHour >= 5  && bestHour < 12) return `${bestHour}h — Matin 🌅`
-    if (bestHour >= 12 && bestHour < 18) return `${bestHour}h — Après-midi ☀️`
-    return `${bestHour}h — Soir 🌙`
-  }
+  const goalPct = Math.min(100, Math.round((a.tw.min / 60 / weeklyGoal) * 100))
+  const bestHourText = a.bestHour === null ? null
+    : `${a.bestHour}h–${a.bestHour + 1}h${a.bestHour < 12 ? " 🌅" : a.bestHour < 18 ? " ☀️" : " 🌙"}`
 
   return (
     <div className="space-y-5">
-
-      {/* En-tête */}
-      <motion.div initial={{ opacity:0, y:-10 }} animate={{ opacity:1, y:0 }}>
+      <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
         <h1 className="text-2xl font-bold sm:text-3xl">Analyse</h1>
-        <p className="text-muted-foreground mt-1">Tes statistiques sur les 3 derniers mois</p>
+        <p className="mt-1 text-muted-foreground">Ta progression, semaine après semaine</p>
       </motion.div>
 
-      {/* ── STATS RAPIDES ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {[
-          { icon:Target, label:"Sessions totales",    value:totalStats.sessions,        suffix:"",    color:"from-purple-500 to-violet-600" },
-          { icon:Clock,  label:"Heures de focus",     value:totalStats.hours,           suffix:"h",   color:"from-cyan-500 to-teal-600"    },
-          { icon:Zap,    label:"XP gagnés",           value:totalStats.xp.toLocaleString(), suffix:"", color:"from-yellow-500 to-amber-600" },
-          { icon:Flame,  label:"Moy. par jour",       value:totalStats.avgPerDay,       suffix:"min", color:"from-orange-500 to-red-600"   },
-        ].map((s,i) => (
-          <motion.div key={i} initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:i*0.05 }}>
-            <GlassCard className="p-5">
-              <div className="flex items-center gap-3">
-                <div className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${s.color} opacity-80`}>
-                  <s.icon className="h-5 w-5 text-white"/>
+      {/* ── CETTE SEMAINE : le chiffre clé d'abord ── */}
+      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+        <GlassCard className="p-5 sm:p-6" glow="purple">
+          <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr_1fr_1fr] lg:items-center">
+            <div>
+              <p className="text-xs uppercase tracking-wider text-white/50">Cette semaine</p>
+              <p className="mt-1 text-4xl font-black" style={{ fontFamily: "var(--font-sora),sans-serif" }}>{fmtMin(a.tw.min)}</p>
+              <Delta now={a.tw.min} before={a.lw.min} />
+              <div className="mt-4">
+                <div className="mb-1.5 flex items-center justify-between text-xs text-white/50">
+                  <span>Objectif : <input type="number" value={weeklyGoal} min={1} max={80}
+                    onChange={e => changeGoal(Number(e.target.value))}
+                    className="w-10 rounded bg-white/[0.06] px-1 text-center text-white focus:outline-none" /> h / semaine</span>
+                  <span className="font-semibold text-white/80">{goalPct} %</span>
                 </div>
-                <div>
-                  <div className="text-xl font-bold text-white">{s.value}{s.suffix}</div>
-                  <div className="text-xs text-white/40">{s.label}</div>
+                <div className="h-2 overflow-hidden rounded-full bg-white/[0.06]">
+                  <motion.div className="h-full rounded-full" style={{ background: C.primary }}
+                    initial={{ width: 0 }} animate={{ width: `${goalPct}%` }} transition={{ duration: 0.8 }} />
                 </div>
               </div>
-            </GlassCard>
-          </motion.div>
-        ))}
-      </div>
+            </div>
+            {[
+              { icon: Target, label: "Sessions", now: a.tw.n, before: a.lw.n, fmt: (v: number) => String(v) },
+              { icon: Zap, label: "XP gagnée", now: a.tw.xp, before: a.lw.xp, fmt: (v: number) => v.toLocaleString("fr-FR") },
+              { icon: Clock, label: "Moyenne / jour", now: a.tw.min / Math.max(1, dow(new Date()) + 1), before: a.lw.min / 7, fmt: fmtMin },
+            ].map(k => (
+              <div key={k.label} className="rounded-2xl bg-white/[0.03] p-4">
+                <div className="flex items-center gap-2 text-xs text-white/50"><k.icon className="h-4 w-4" />{k.label}</div>
+                <p className="mt-1 text-2xl font-bold">{k.fmt(k.now)}</p>
+                <p className="text-xs text-white/40">semaine passée : {k.fmt(k.before)}</p>
+              </div>
+            ))}
+          </div>
+        </GlassCard>
+      </motion.div>
 
       {/* ── INSIGHTS ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid gap-3 sm:grid-cols-3">
         {[
-          { emoji:"⏰", label:"Meilleure heure",   value:getBestHourLabel(),                    color:"#8b5cf6" },
-          { emoji:"📅", label:"Meilleur jour",     value:bestDay!==null ? getDayName(bestDay) : "—", color:"#06b6d4" },
-          { emoji:"🏆", label:"Type favori",       value:categoryData[0] ? categoryData[0].name : "—", color:"#f59e0b" },
-        ].map((s,i) => (
-          <motion.div key={i} initial={{ opacity:0, scale:0.95 }} animate={{ opacity:1, scale:1 }} transition={{ delay:0.1+i*0.05 }}>
-            <div className="rounded-2xl px-5 py-4 flex items-center gap-4"
-              style={{ background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.07)" }}>
-              <span className="text-3xl">{s.emoji}</span>
-              <div>
-                <div className="text-xs text-white/40 mb-0.5">{s.label}</div>
-                <div className="text-sm font-bold" style={{ color:s.color }}>{s.value}</div>
-              </div>
+          { emoji: "⏰", label: "Ta meilleure heure pour te concentrer", value: bestHourText ?? "—" },
+          { emoji: "📅", label: "Ton jour le plus productif", value: a.bestDay !== null ? ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"][a.bestDay] : "—" },
+          { emoji: "🏆", label: "Ta plus longue série", value: longestStreak ? `${longestStreak} jour${longestStreak > 1 ? "s" : ""}` : "—" },
+        ].map((s, i) => (
+          <motion.div key={s.label} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.05 + i * 0.04 }}
+            className="flex items-center gap-4 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-5 py-4">
+            <span className="text-3xl">{s.emoji}</span>
+            <div>
+              <div className="text-xs text-white/50">{s.label}</div>
+              <div className="text-base font-bold text-white">{s.value}</div>
             </div>
           </motion.div>
         ))}
       </div>
 
-      {/* ── COURBE PRODUCTIVITÉ 3 MOIS ── */}
-      <motion.div initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.15 }}>
-        <GlassCard className="p-6">
-          <div className="flex items-center gap-2 mb-5">
-            <TrendingUp className="h-5 w-5 text-violet-400"/>
-            <h2 className="font-semibold">Courbe de productivité — 3 mois</h2>
-          </div>
-          {productivityCurve.length === 0 ? (
-            <div className="flex h-48 items-center justify-center text-white/30 text-sm">
-              Pas encore assez de données
-            </div>
-          ) : (
-            <ResponsiveContainer width="100%" height={220}>
-              <AreaChart data={productivityCurve}>
-                <defs>
-                  <linearGradient id="gradHeures" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%"  stopColor="#a855f7" stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor="#a855f7" stopOpacity={0}/>
-                  </linearGradient>
-                  <linearGradient id="gradXP" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%"  stopColor="#06b6d4" stopOpacity={0.2}/>
-                    <stop offset="95%" stopColor="#06b6d4" stopOpacity={0}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)"/>
-                <XAxis dataKey="week" stroke="rgba(255,255,255,0.3)" fontSize={11}/>
-                <YAxis stroke="rgba(255,255,255,0.3)" fontSize={11}/>
-                <Tooltip content={<CustomTooltip unit="h"/>}/>
-                <Area type="monotone" dataKey="heures" stroke="#a855f7" strokeWidth={2}
-                  fill="url(#gradHeures)" name="Heures"/>
-              </AreaChart>
-            </ResponsiveContainer>
-          )}
-        </GlassCard>
-      </motion.div>
+      {/* ── CALENDRIER ── */}
+      <Section icon={CalendarDays} title="Ton année de focus" subtitle="Chaque case est un jour. Plus elle est claire, plus tu as travaillé." delay={0.1}>
+        <ActivityCalendar byDay={a.byDay} />
+      </Section>
 
       {/* ── COMPARAISON SEMAINES ── */}
-      <motion.div initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.2 }}>
-        <GlassCard className="p-6">
-          <div className="flex items-center gap-2 mb-5">
-            <BarChart2 className="h-5 w-5 text-cyan-400"/>
-            <h2 className="font-semibold">Cette semaine vs semaine passée</h2>
+      <Section icon={BarChart2} title="Cette semaine vs semaine passée" delay={0.15}
+        right={
+          <div className="flex items-center gap-4 text-xs text-white/60">
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: C.primary }} />Cette semaine</span>
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: C.context }} />Semaine passée</span>
+            <span className="flex items-center gap-1.5"><span className="h-px w-4 border-t border-dashed border-white/60" />Objectif / jour</span>
           </div>
-          <ResponsiveContainer width="100%" height={200}>
-            <BarChart data={weekComparison} barGap={4}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)"/>
-              <XAxis dataKey="jour" stroke="rgba(255,255,255,0.3)" fontSize={11}/>
-              <YAxis stroke="rgba(255,255,255,0.3)" fontSize={11} tickFormatter={v => `${v}h`}/>
-              <Tooltip content={<CustomTooltip unit="h"/>}/>
-              <Bar dataKey="Cette semaine"  fill="#a855f7" radius={[4,4,0,0]} name="Cette semaine"/>
-              <Bar dataKey="Semaine passée" fill="rgba(168,85,247,0.25)" radius={[4,4,0,0]} name="Semaine passée"/>
+        }>
+        {a.tw.n + a.lw.n === 0 ? <Empty /> : (
+          <ResponsiveContainer width="100%" height={220}>
+            <BarChart data={a.comparison} barGap={2} barCategoryGap="25%">
+              <CartesianGrid vertical={false} stroke={C.grid} />
+              <XAxis dataKey="jour" {...axisProps} />
+              <YAxis {...axisProps} width={44} tickFormatter={v => fmtMin(v)} />
+              <Tooltip cursor={{ fill: "rgba(255,255,255,0.04)" }} content={<ChartTooltip />} />
+              <ReferenceLine y={(weeklyGoal * 60) / 7} stroke={C.goal} strokeDasharray="4 4" />
+              <Bar dataKey="passee" name="Semaine passée" fill={C.context} radius={[4, 4, 0, 0]} />
+              <Bar dataKey="cette" name="Cette semaine" fill={C.primary} radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
-          <div className="flex items-center gap-4 mt-3">
-            <div className="flex items-center gap-1.5">
-              <div className="w-3 h-3 rounded-sm" style={{ background:"#a855f7" }}/>
-              <span className="text-xs text-white/40">Cette semaine</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <div className="w-3 h-3 rounded-sm" style={{ background:"rgba(168,85,247,0.25)" }}/>
-              <span className="text-xs text-white/40">Semaine passée</span>
-            </div>
-          </div>
-        </GlassCard>
-      </motion.div>
+        )}
+      </Section>
+
+      {/* ── COURBE 12 SEMAINES ── */}
+      <Section icon={TrendingUp} title="Heures de focus par semaine" subtitle="Les 12 dernières semaines, avec ton objectif en pointillés" delay={0.2}>
+        {a.weekCurve.every(w => w.heures === 0) ? <Empty /> : (
+          <ResponsiveContainer width="100%" height={220}>
+            <AreaChart data={a.weekCurve}>
+              <defs>
+                <linearGradient id="ffArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={C.primary} stopOpacity={0.35} />
+                  <stop offset="100%" stopColor={C.primary} stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid vertical={false} stroke={C.grid} />
+              <XAxis dataKey="label" {...axisProps} interval="preserveStartEnd" />
+              <YAxis {...axisProps} width={36} tickFormatter={v => `${v}h`} />
+              <Tooltip cursor={{ stroke: "rgba(255,255,255,0.25)" }} content={<ChartTooltip valueFormat={(v: number) => fmtMin(v * 60)} />} />
+              <ReferenceLine y={weeklyGoal} stroke={C.goal} strokeDasharray="4 4"
+                label={{ value: `Objectif ${weeklyGoal}h`, position: "insideTopRight", fill: "rgba(255,255,255,0.6)", fontSize: 11 }} />
+              <Area type="monotone" dataKey="heures" name="Focus" stroke={C.primary} strokeWidth={2}
+                fill="url(#ffArea)" dot={false} activeDot={{ r: 5, stroke: "#121218", strokeWidth: 2 }} />
+            </AreaChart>
+          </ResponsiveContainer>
+        )}
+      </Section>
 
       <div className="grid gap-5 lg:grid-cols-2">
         {/* ── MEILLEURE HEURE ── */}
-        <motion.div initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.25 }}>
-          <GlassCard className="p-6">
-            <div className="flex items-center gap-2 mb-5">
-              <Clock className="h-5 w-5 text-amber-400"/>
-              <h2 className="font-semibold">Meilleure heure de travail</h2>
-            </div>
-            {hourlyData.every(h => h.minutes === 0) ? (
-              <div className="flex h-40 items-center justify-center text-white/30 text-sm">
-                Pas encore de données
-              </div>
-            ) : (
-              <ResponsiveContainer width="100%" height={180}>
-                <BarChart data={hourlyData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)"/>
-                  <XAxis dataKey="heure" stroke="rgba(255,255,255,0.3)" fontSize={10}
-                    interval={2} tick={{ fontSize:10 }}/>
-                  <YAxis stroke="rgba(255,255,255,0.3)" fontSize={10} tickFormatter={v => `${v}m`}/>
-                  <Tooltip content={<CustomTooltip unit=" min"/>}/>
-                  <Bar dataKey="minutes" radius={[3,3,0,0]} name="Minutes">
-                    {hourlyData.map((entry, index) => (
-                      <Cell key={index}
-                        fill={parseInt(entry.heure) === bestHour ? "#f59e0b" : "rgba(245,158,11,0.2)"}/>
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            )}
-          </GlassCard>
-        </motion.div>
+        <Section icon={Clock} title="Quand tu te concentres le mieux"
+          subtitle={bestHourText ? `Ton pic : ${bestHourText}. Place tes matières difficiles sur ce créneau.` : undefined} delay={0.25}>
+          {a.bestHour === null ? <Empty /> : (
+            <ResponsiveContainer width="100%" height={200}>
+              <BarChart data={a.hourly} barCategoryGap="15%">
+                <CartesianGrid vertical={false} stroke={C.grid} />
+                <XAxis dataKey="heure" {...axisProps} interval={2} />
+                <YAxis {...axisProps} width={44} tickFormatter={v => fmtMin(v)} />
+                <Tooltip cursor={{ fill: "rgba(255,255,255,0.04)" }} content={<ChartTooltip />} />
+                <Bar dataKey="min" name="Focus" radius={[4, 4, 0, 0]}>
+                  {a.hourly.map(e => <Cell key={e.h} fill={e.h === a.bestHour ? C.primary : C.context} />)}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          )}
+        </Section>
 
-        {/* ── JOURS LES PLUS PRODUCTIFS ── */}
-        <motion.div initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.3 }}>
-          <GlassCard className="p-6">
-            <div className="flex items-center gap-2 mb-5">
-              <Flame className="h-5 w-5 text-orange-400"/>
-              <h2 className="font-semibold">Jours les plus productifs</h2>
-            </div>
-            {weekdayData.every(d => d.minutes === 0) ? (
-              <div className="flex h-40 items-center justify-center text-white/30 text-sm">
-                Pas encore de données
-              </div>
-            ) : (
-              <div className="space-y-2.5">
-                {weekdayData.map((d, i) => {
-                  const max = Math.max(...weekdayData.map(x => x.minutes))
-                  const pct = max > 0 ? (d.minutes / max) * 100 : 0
-                  const isBest = i === bestDay
-                  return (
-                    <div key={d.jour} className="flex items-center gap-3">
-                      <span className={`text-xs font-medium w-8 flex-shrink-0 ${isBest ? "text-orange-400" : "text-white/40"}`}>
-                        {d.jour}
-                      </span>
-                      <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background:"rgba(255,255,255,0.06)" }}>
-                        <motion.div className="h-full rounded-full"
-                          style={{ background: isBest ? "linear-gradient(90deg,#f97316,#ef4444)" : "rgba(249,115,22,0.35)" }}
-                          initial={{ width:0 }} animate={{ width:`${pct}%` }}
-                          transition={{ duration:0.8, delay:i*0.05 }}/>
-                      </div>
-                      <span className="text-xs text-white/30 w-12 text-right flex-shrink-0">
-                        {d.heures}h
-                      </span>
-                      {isBest && <span className="text-xs">🏆</span>}
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-          </GlassCard>
-        </motion.div>
-      </div>
-
-      {/* ── RÉPARTITION PAR TYPE ── */}
-      {categoryData.length > 0 && (
-        <motion.div initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.35 }}>
-          <GlassCard className="p-6">
-            <div className="flex items-center gap-2 mb-5">
-              <Target className="h-5 w-5 text-pink-400"/>
-              <h2 className="font-semibold">Répartition par type de session</h2>
-            </div>
+        {/* ── JOURS ── */}
+        <Section icon={Flame} title="Tes jours les plus productifs" delay={0.3}>
+          {a.bestDay === null ? <Empty /> : (
             <div className="space-y-3">
-              {categoryData.map((cat, i) => {
-                const total = categoryData.reduce((a,c) => a+c.valeur, 0)
-                const pct   = total > 0 ? Math.round((cat.valeur/total)*100) : 0
+              {a.weekday.map(d => {
+                const max = Math.max(...a.weekday.map(x => x.min))
+                const best = d.i === a.bestDay
                 return (
-                  <div key={cat.type} className="flex items-center gap-3">
-                    <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ background:cat.color }}/>
-                    <span className="text-sm text-white/70 flex-1">{cat.name}</span>
-                    <div className="flex-1 h-2 rounded-full overflow-hidden max-w-40" style={{ background:"rgba(255,255,255,0.06)" }}>
-                      <motion.div className="h-full rounded-full"
-                        style={{ background:cat.color }}
-                        initial={{ width:0 }} animate={{ width:`${pct}%` }}
-                        transition={{ duration:0.8, delay:i*0.1 }}/>
+                  <div key={d.jour} className="flex items-center gap-3">
+                    <span className={`w-8 text-xs font-medium ${best ? "text-white" : "text-white/50"}`}>{d.jour}</span>
+                    <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/[0.05]">
+                      <motion.div className="h-full rounded-full" style={{ background: best ? C.primary : C.context }}
+                        initial={{ width: 0 }} animate={{ width: `${max ? (d.min / max) * 100 : 0}%` }} transition={{ duration: 0.7 }} />
                     </div>
-                    <span className="text-xs text-white/40 w-16 text-right">{cat.valeur}h ({pct}%)</span>
+                    <span className="w-14 text-right text-xs text-white/60">{fmtMin(d.min)}</span>
                   </div>
                 )
               })}
             </div>
-          </GlassCard>
-        </motion.div>
-      )}
+          )}
+        </Section>
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        {/* ── PAR MATIÈRE ── */}
+        <Section icon={BookOpen} title="Par matière" subtitle="Choisis ta matière avant chaque session pour la voir ici" delay={0.35}>
+          {a.subjects.length === 0 ? <Empty text="Aucune matière renseignée pour l'instant." /> : <Distribution items={a.subjects} />}
+        </Section>
+        {/* ── PAR TYPE ── */}
+        <Section icon={Target} title="Par type de session" delay={0.4}>
+          {a.types.length === 0 ? <Empty /> : <Distribution items={a.types} />}
+        </Section>
+      </div>
+
+      {/* ── SUCCÈS ── */}
+      <Section icon={Award} title="Succès" subtitle={`${a.badges.filter(b => b.ok).length} / ${a.badges.length} débloqués`} delay={0.45}>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {a.badges.map(b => (
+            <div key={b.name} className={`rounded-2xl border p-4 text-center transition-all ${b.ok ? "border-violet-400/30 bg-violet-400/[0.07]" : "border-white/[0.06] bg-white/[0.02] opacity-50 grayscale"}`}>
+              <div className="text-3xl">{b.emoji}</div>
+              <div className="mt-2 text-sm font-semibold">{b.name}</div>
+              <div className="text-xs text-white/50">{b.desc}</div>
+              {b.ok && <div className="mt-1.5 text-[11px] font-semibold text-green-400">✓ Débloqué</div>}
+            </div>
+          ))}
+        </div>
+      </Section>
+    </div>
+  )
+}
+
+/** Barre empilée + légende avec valeurs (lisible même sans distinguer les couleurs) */
+function Distribution({ items }: { items: { name: string; min: number; color: string }[] }) {
+  const total = items.reduce((acc, i) => acc + i.min, 0)
+  return (
+    <div>
+      <div className="flex h-4 gap-[2px] overflow-hidden rounded-full">
+        {items.map(i => (
+          <motion.div key={i.name} title={`${i.name} : ${fmtMin(i.min)}`} style={{ background: i.color }}
+            initial={{ width: 0 }} animate={{ width: `${(i.min / total) * 100}%` }} transition={{ duration: 0.8 }} />
+        ))}
+      </div>
+      <div className="mt-4 space-y-2">
+        {items.map(i => (
+          <div key={i.name} className="flex items-center gap-3 text-sm">
+            <span className="h-3 w-3 flex-shrink-0 rounded-sm" style={{ background: i.color }} />
+            <span className="flex-1 truncate text-white/80">{i.name}</span>
+            <span className="text-white/60">{fmtMin(i.min)}</span>
+            <span className="w-12 text-right font-semibold text-white">{Math.round((i.min / total) * 100)} %</span>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

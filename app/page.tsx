@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { useEffect, useState } from "react"
 import { motion } from "framer-motion"
 import {
   Sparkles, ArrowRight, Timer, Trophy, BarChart3,
@@ -9,16 +10,22 @@ import {
 import { Button } from "@/components/ui/button"
 import { GlassCard } from "@/components/ui/glass-card"
 
+const highlights = [
+  { icon:Timer, title:"Un timer qui te tient", color:"from-purple-500 to-blue-500",
+    description:"Pomodoro, travail profond ou durée libre, en plein écran immersif avec sons d'ambiance. Pauses automatiques, matière par matière, et le timer reste exact même si tu changes d'onglet." },
+  { icon:Zap, title:"De l'XP pour chaque effort", color:"from-yellow-500 to-amber-500",
+    description:"Sessions, tâches, habitudes, journal : tout rapporte de l'XP. Des quêtes du jour te donnent un objectif clair et ta série de jours multiplie tes gains jusqu'à ×1,5." },
+  { icon:Flame, title:"Une série à ne pas casser", color:"from-orange-500 to-red-500",
+    description:"Chaque jour travaillé allonge ta série. Le calendrier de l'année te montre tes efforts d'un coup d'œil, et FocusFlow te prévient quand ta série est en danger." },
+]
+
 const features = [
-  { icon:Timer,       title:"Focus Timer",          description:"Timer Pomodoro en plein écran immersif, avec ambiances sonores et couleurs selon ton humeur.", color:"from-purple-500 to-blue-500"   },
-  { icon:Zap,         title:"Système XP",            description:"Gagne de l'XP à chaque session, tâche complétée et habitude cochée. Monte en niveau et progresse.", color:"from-yellow-500 to-amber-500"   },
-  { icon:Flame,       title:"Chaîne de discipline",  description:"Ne brise jamais ta chaîne. Visualise tes jours actifs comme GitHub et maintiens ta régularité.",    color:"from-orange-500 to-red-500"     },
-  { icon:CheckSquare, title:"Tâches intelligentes",  description:"Organise tes intentions du jour par priorité. Chaque tâche complétée te rapporte des XP.",          color:"from-green-500 to-emerald-500"  },
-  { icon:Calendar,    title:"Planificateur",          description:"Planifie ta semaine visuellement. Note 3 à 5 choses à accomplir chaque jour pour rester focalisé.",  color:"from-cyan-500 to-teal-500"      },
-  { icon:BookOpen,    title:"Journal de bord",        description:"Écris tes apprentissages quotidiens. Des prompts guidés t'aident à réfléchir et progresser.",       color:"from-pink-500 to-rose-500"      },
-  { icon:Trophy,      title:"Classement",             description:"Compare ta progression avec d'autres utilisateurs. Grimpe dans le classement semaine après semaine.", color:"from-amber-500 to-yellow-500"   },
-  { icon:BarChart3,   title:"Analytics",              description:"Suis tes habitudes avec des graphiques clairs. Identifie tes meilleurs jours et optimise ta routine.", color:"from-indigo-500 to-purple-500"  },
-  { icon:Target,      title:"Objectifs",              description:"Fixe des objectifs quotidiens, hebdomadaires et mensuels, et garde le cap jusqu'aux examens.",      color:"from-violet-500 to-purple-500"  },
+  { icon:CheckSquare, title:"Tâches",          description:"Organise tes tâches par priorité. Chaque tâche terminée rapporte de l'XP." },
+  { icon:Calendar,    title:"Planning",        description:"Planifie ta semaine visuellement, créneau par créneau." },
+  { icon:BookOpen,    title:"Journal",         description:"Note ce que tu as appris chaque jour." },
+  { icon:Target,      title:"Objectifs",       description:"Découpe tes grands objectifs en étapes concrètes." },
+  { icon:BarChart3,   title:"Statistiques",    description:"Ta meilleure heure, tes matières, ta progression semaine après semaine." },
+  { icon:Trophy,      title:"Classement",      description:"Compare ta progression avec les autres étudiants." },
 ]
 
 const useCases = [
@@ -41,6 +48,54 @@ const steps = [
   { num:"03", title:"Construis tes habitudes", desc:"Ajoute tes habitudes quotidiennes et ne brise jamais ta chaîne de discipline.", emoji:"🔥" },
   { num:"04", title:"Monte en niveau", desc:"Complète des tâches, écris dans ton journal et grimpe dans le classement.", emoji:"🏆" },
 ]
+
+function LiveTimer() {
+  const TOTAL = 25 * 60
+  const [left, setLeft] = useState(18 * 60 + 42)
+  useEffect(() => {
+    const id = setInterval(() => setLeft(l => (l <= 1 ? TOTAL : l - 1)), 1000)
+    return () => clearInterval(id)
+  }, [])
+  const R = 55, CIRC = 2 * Math.PI * R
+  const done = (TOTAL - left) / TOTAL
+  return (
+    <div className="relative mb-4 flex h-32 w-32 items-center justify-center">
+      <svg className="absolute h-full w-full -rotate-90" viewBox="0 0 128 128">
+        <circle cx="64" cy="64" r={R} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="8"/>
+        <circle cx="64" cy="64" r={R} fill="none" stroke="url(#grad)" strokeWidth="8" strokeLinecap="round"
+          strokeDasharray={CIRC} strokeDashoffset={CIRC * (1 - done)} style={{ transition:"stroke-dashoffset 1s linear" }}/>
+        <defs>
+          <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#7c3aed"/>
+            <stop offset="100%" stopColor="#22d3ee"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <span className="text-3xl font-black tabular-nums text-white" style={{ fontFamily:"var(--font-sora),sans-serif" }}>
+        {String(Math.floor(left / 60)).padStart(2, "0")}:{String(left % 60).padStart(2, "0")}
+      </span>
+    </div>
+  )
+}
+
+function StickyMobileCta() {
+  const [show, setShow] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setShow(window.scrollY > 520)
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive:true })
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [])
+  return (
+    <div className={`fixed inset-x-0 bottom-0 z-50 border-t border-white/[0.08] bg-black/70 p-3 backdrop-blur-xl transition-transform duration-300 sm:hidden ${show ? "translate-y-0" : "translate-y-full"}`}
+      style={{ paddingBottom:"max(12px, env(safe-area-inset-bottom))" }}>
+      <Link href="/login" className="flex h-12 w-full items-center justify-center gap-2 rounded-xl font-bold text-white"
+        style={{ background:"linear-gradient(135deg,#7c3aed,#6366f1)" }}>
+        Commencer gratuitement <ArrowRight className="h-4 w-4"/>
+      </Link>
+    </div>
+  )
+}
 
 export default function LandingPage() {
   return (
@@ -151,20 +206,7 @@ export default function LandingPage() {
 
                   {/* Timer */}
                   <div className="flex flex-col items-center justify-center rounded-2xl bg-white/[0.03] p-6">
-                    <div className="relative mb-4 flex h-32 w-32 items-center justify-center">
-                      <svg className="absolute h-full w-full -rotate-90">
-                        <circle cx="64" cy="64" r="55" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="8"/>
-                        <circle cx="64" cy="64" r="55" fill="none" stroke="url(#grad)" strokeWidth="8"
-                          strokeLinecap="round" strokeDasharray={`${0.72*345.4} 345.4`}/>
-                        <defs>
-                          <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                            <stop offset="0%" stopColor="#7c3aed"/>
-                            <stop offset="100%" stopColor="#22d3ee"/>
-                          </linearGradient>
-                        </defs>
-                      </svg>
-                      <span className="text-3xl font-black text-white" style={{ fontFamily:"var(--font-sora),sans-serif" }}>32:18</span>
-                    </div>
+                    <LiveTimer/>
                     <p className="text-sm text-white/40">Session Focus</p>
                     <div className="mt-3 flex items-center gap-1.5 rounded-full px-3 py-1"
                       style={{ background:"rgba(74,222,128,0.12)", border:"1px solid rgba(74,222,128,0.2)" }}>
@@ -274,23 +316,35 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {features.map((feature,i) => (
-              <div key={feature.title} className="reveal">
-                <GlassCard className="h-full p-6 group hover:border-white/[0.12] transition-all">
-                  <div className={`mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${feature.color} opacity-80 group-hover:opacity-100 transition-opacity`}>
-                    <feature.icon className="h-6 w-6 text-white"/>
+          <div className="grid gap-4 lg:grid-cols-3">
+            {highlights.map((f) => (
+              <div key={f.title} className="reveal">
+                <GlassCard className="h-full p-7" glow="purple">
+                  <div className={`mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${f.color}`}>
+                    <f.icon className="h-7 w-7 text-white"/>
                   </div>
-                  <h3 className="mb-2 text-base font-bold text-white">{feature.title}</h3>
-                  <p className="text-sm text-white/55 leading-relaxed">{feature.description}</p>
+                  <h3 className="mb-2 text-xl font-bold text-white" style={{ fontFamily:"var(--font-sora),sans-serif" }}>{f.title}</h3>
+                  <p className="text-sm leading-relaxed text-white/60">{f.description}</p>
                 </GlassCard>
               </div>
             ))}
           </div>
+
+          <div className="reveal mt-8">
+            <p className="mb-4 text-center text-sm text-white/50">Et aussi :</p>
+            <div className="flex flex-wrap justify-center gap-2">
+              {features.map((feature) => (
+                <span key={feature.title} title={feature.description}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-4 py-2 text-sm text-white/70">
+                  <feature.icon className="h-4 w-4 text-violet-300"/> {feature.title}
+                </span>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* ── POUR LES ÉTUDIANTS ── */}
+            {/* ── POUR LES ÉTUDIANTS ── */}
       <section className="relative py-24 px-6">
         <div className="mx-auto max-w-7xl">
           <div className="reveal mb-16 text-center">
@@ -368,6 +422,8 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      <StickyMobileCta/>
 
       {/* ── FOOTER ── */}
       <footer className="border-t border-white/[0.06] py-10 px-6">

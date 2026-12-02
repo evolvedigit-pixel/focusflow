@@ -5,8 +5,8 @@ import { motion, AnimatePresence } from "framer-motion"
 import { GlassCard } from "@/components/ui/glass-card"
 import { Button } from "@/components/ui/button"
 import { sessionTypes, createFocusSession } from "@/lib/db"
+import { useFocusTimer, breakMinutesFor, type TimerState } from "@/hooks/use-focus-timer"
 import { toggleAmbientSound, stopAllSounds, setAmbientVolume, type AmbientSound } from "@/lib/ambient-sounds"
-import { LevelUpPopup } from "@/components/level-up-popup"
 import {
   Play, Pause, RotateCcw, Maximize2, Minimize2,
   Volume2, VolumeX, Zap, Clock, Target, Edit3, Palette, Bell, BellOff,
@@ -60,31 +60,114 @@ function playCompletionSound() {
 export default function FocusPage() {
   const [selected, setSelected]           = useState(sessionTypes[0])
   const [customDuration, setCustomDuration] = useState(60)
-  const [timeLeft, setTimeLeft]           = useState(sessionTypes[0].duration * 60)
-  const [isRunning, setIsRunning]         = useState(false)
   const [isFullscreen, setIsFullscreen]   = useState(false)
   const [notifEnabled, setNotifEnabled]   = useState(true)
-  const [sessionsCompleted, setSessionsCompleted] = useState(0)
-  const [totalXpEarned, setTotalXpEarned] = useState(0)
+  const [autoBreak, setAutoBreak]         = useState(true)
+  const [todayStats, setTodayStats]       = useState({ sessions:0, xp:0, minutes:0 })
+  const [lastXp, setLastXp]               = useState<number | null>(null)
+  const [subjects, setSubjects]           = useState<string[]>([])
   const [bgTheme, setBgTheme]             = useState(BG_THEMES[0])
   const [showColorPicker, setShowColorPicker] = useState(false)
   const [showModeChoice, setShowModeChoice]   = useState(false)
-  const [justFinished, setJustFinished]       = useState(false)
+  const [justFinished, setJustFinished]       = useState<null | "focus" | "break">(null)
   const [activeSound, setActiveSound]         = useState<AmbientSound>(null)
-  const [levelUpData, setLevelUpData]         = useState<{ newLevel: number } | null>(null)
   const [volume, setVolume]                   = useState(0.4)
-  const modeChoiceTimeout = useRef<NodeJS.Timeout>()
+  const modeChoiceTimeout = useRef<NodeJS.Timeout | undefined>(undefined)
 
   const isCreative     = selected.id === "creative"
   const activeDuration = isCreative ? customDuration : selected.duration
-  const totalTime      = activeDuration * 60
-  const progress       = ((totalTime - timeLeft) / totalTime) * 100
+
+  // Valeurs lues au moment où une phase se termine
+  const prefs = useRef({ autoBreak, notifEnabled, activeDuration })
+  prefs.current = { autoBreak, notifEnabled, activeDuration }
+
+  const timer = useFocusTimer({ total: activeDuration * 60, type: selected.id }, handlePhaseEnd)
+  const { state, running: isRunning, timeLeft } = timer
+  const isBreak   = state.phase === "break"
+  const totalTime = state.total || 1
+  const progress  = ((totalTime - timeLeft) / totalTime) * 100
+  const hasStarted = isRunning || (state.remaining > 0 && state.remaining < state.total)
   const circumference  = 2 * Math.PI * 140
 
   const fmt = (s: number) =>
     `${String(Math.floor(s / 60)).padStart(2,"0")}:${String(s % 60).padStart(2,"0")}`
 
+  function notify(title: string, body: string) {
+    if (!prefs.current.notifEnabled) return
+    playCompletionSound()
+    if ("Notification" in window && Notification.permission === "granted") {
+      try { new Notification(title, { body, icon:"/icon.svg" }) } catch {}
+    }
+  }
+
+  function handlePhaseEnd(ended: TimerState) {
+    if (ended.phase === "focus") {
+      const minutes = Math.round(ended.total / 60)
+      const cycle   = ended.cycle + 1
+      notify("🎉 Session terminée !", `${minutes} min de focus${ended.subject ? ` en ${ended.subject}` : ""}. Bien joué !`)
+      setLastXp(null)
+      setJustFinished("focus")
+      setTimeout(() => setJustFinished(null), 3500)
+      createFocusSession({ session_type: ended.type, duration: minutes, subject: ended.subject })
+        .then(r => {
+          if (!r) return
+          setLastXp(r.xpEarned)
+          setTodayStats(p => ({ sessions:p.sessions+1, xp:p.xp+r.xpEarned, minutes:p.minutes+minutes }))
+        })
+      if (prefs.current.autoBreak) {
+        timer.setPhase("break", breakMinutesFor(minutes, cycle) * 60, { cycle }, true)
+      } else {
+        timer.setPhase("focus", ended.total, { cycle })
+      }
+    } else {
+      notify("⏰ Pause terminée", "Prêt pour la prochaine session ?")
+      setJustFinished("break")
+      setTimeout(() => setJustFinished(null), 3500)
+      timer.setPhase("focus", prefs.current.activeDuration * 60)
+    }
+  }
+
   useEffect(() => () => stopAllSounds(), [])
+
+  // Préférences locales (pauses auto, matières déjà utilisées)
+  useEffect(() => {
+    try {
+      const ab = localStorage.getItem("ff-auto-break")
+      if (ab !== null) setAutoBreak(ab === "1")
+      setSubjects(JSON.parse(localStorage.getItem("ff-subjects") ?? "[]"))
+    } catch {}
+  }, [])
+  useEffect(() => { try { localStorage.setItem("ff-auto-break", autoBreak ? "1" : "0") } catch {} }, [autoBreak])
+
+  function rememberSubject(subject: string) {
+    const s = subject.trim()
+    if (!s) return
+    setSubjects(prev => {
+      const next = [s, ...prev.filter(x => x.toLowerCase() !== s.toLowerCase())].slice(0, 12)
+      try { localStorage.setItem("ff-subjects", JSON.stringify(next)) } catch {}
+      return next
+    })
+  }
+
+  // Après rechargement : remettre le bon type de session
+  useEffect(() => {
+    if (!timer.restored) return
+    const t = sessionTypes.find(s => s.id === state.type)
+    if (t) {
+      setSelected(t)
+      if (t.id === "creative" && state.phase === "focus") setCustomDuration(Math.round(state.total / 60))
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timer.restored])
+
+  // Temps restant dans le titre de l'onglet
+  useEffect(() => {
+    if (!hasStarted) return
+    const original = document.title
+    document.title = `${fmt(timeLeft)} · ${isBreak ? "Pause" : "Focus"} — FocusFlow`
+    return () => { document.title = original }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timeLeft, hasStarted, isBreak])
 
   // Charger les sessions du jour au démarrage
   useEffect(() => {
@@ -97,39 +180,46 @@ export default function FocusPage() {
         .from("focus_sessions").select("duration, xp_earned")
         .eq("user_id", user.id).gte("completed_at", todayStart.toISOString())
       if (data && data.length > 0) {
-        setSessionsCompleted(data.length)
-        setTotalXpEarned(data.reduce((a:number,s:any) => a+(s.xp_earned||0), 0))
+        setTodayStats({
+          sessions: data.length,
+          xp: data.reduce((a:number,s:any) => a+(s.xp_earned||0), 0),
+          minutes: data.reduce((a:number,s:any) => a+(s.duration||0), 0),
+        })
       }
     }
     loadTodaySessions()
   }, [])
 
   const handleReset = useCallback(() => {
-    setIsRunning(false)
-    setTimeLeft((isCreative ? customDuration : selected.duration) * 60)
-    setJustFinished(false)
-  }, [selected.duration, isCreative, customDuration])
+    timer.setPhase("focus", activeDuration * 60)
+    setJustFinished(null)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeDuration])
 
   const handleSelectSession = (s: typeof sessionTypes[0]) => {
     setSelected(s)
-    setTimeLeft((s.id==="creative" ? customDuration : s.duration) * 60)
-    setIsRunning(false)
+    timer.setPhase("focus", (s.id==="creative" ? customDuration : s.duration) * 60, { type: s.id })
     setShowModeChoice(false)
-    setJustFinished(false)
+    setJustFinished(null)
   }
 
-  const startHere = () => { setShowModeChoice(false); setIsRunning(true) }
+  const beginRun = () => { if (state.subject) rememberSubject(state.subject); timer.start() }
+  const startHere = () => { setShowModeChoice(false); beginRun() }
   const startFullscreen = () => {
-    setShowModeChoice(false); setIsRunning(true)
+    setShowModeChoice(false); beginRun()
     if (!document.fullscreenElement) document.documentElement.requestFullscreen()
   }
+  const toggleRun = () => (isRunning ? timer.pause() : beginRun())
 
   const handlePlayClick = () => {
-    if (isRunning) { setIsRunning(false); return }
+    if (isRunning) { timer.pause(); return }
+    if (hasStarted || isBreak) { beginRun(); return }
     clearTimeout(modeChoiceTimeout.current)
     setShowModeChoice(true)
     modeChoiceTimeout.current = setTimeout(() => setShowModeChoice(false), 4000)
   }
+
+  const skipBreak = () => timer.setPhase("focus", activeDuration * 60)
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen()
@@ -147,34 +237,6 @@ export default function FocusPage() {
   }
 
   useEffect(() => {
-    let id: NodeJS.Timeout
-    if (isRunning && timeLeft > 0) {
-      id = setInterval(() => setTimeLeft(p => p - 1), 1000)
-    } else if (timeLeft === 0 && isRunning) {
-      setIsRunning(false); setJustFinished(true)
-      if (notifEnabled) playCompletionSound()
-      if (notifEnabled && "Notification" in window && Notification.permission === "granted") {
-        new Notification("🎉 Session terminée !", {
-          body:`Tu as complété ${activeDuration} minutes de focus. +${activeDuration} XP !`,
-          icon:"/favicon.ico",
-        })
-      }
-      setSessionsCompleted(p => p + 1)
-      const xp = activeDuration * 1
-      setTotalXpEarned(p => p + xp)
-      createFocusSession({ session_type:selected.id, duration:activeDuration, xp_earned:xp })
-        .then(result => {
-          if (result?.leveledUp) setLevelUpData({ newLevel: result.newLevel })
-          // Notifier la sidebar de rafraîchir le profil
-          window.dispatchEvent(new Event("focusSessionCompleted"))
-        })
-        .catch(console.error)
-      setTimeout(() => { handleReset(); setJustFinished(false) }, 3000)
-    }
-    return () => clearInterval(id)
-  }, [isRunning, timeLeft, activeDuration, selected.id, notifEnabled, handleReset])
-
-  useEffect(() => {
     if ("Notification" in window && Notification.permission === "default") {
       Notification.requestPermission()
     }
@@ -185,6 +247,10 @@ export default function FocusPage() {
     document.addEventListener("fullscreenchange", onChange)
     return () => document.removeEventListener("fullscreenchange", onChange)
   }, [])
+
+  const phaseLabel = isBreak ? "Pause" : `Session ${selected.name}`
+  const finishedText = justFinished === "break" ? "Pause terminée !" : "Session terminée !"
+  const finishedSub  = justFinished === "break" ? "On repart ?" : lastXp !== null ? `+${lastXp} XP gagnés` : "Enregistrement…"
 
   // ── MODE PLEIN ÉCRAN ──────────────────────────────────────────────────────
   if (isFullscreen) {
@@ -198,8 +264,8 @@ export default function FocusPage() {
               className="absolute inset-0 flex flex-col items-center justify-center z-20"
               style={{ background:"rgba(0,0,0,0.5)", backdropFilter:"blur(4px)" }}>
               <motion.div animate={{ scale:[1,1.15,1] }} transition={{ duration:0.6, repeat:2 }} className="text-8xl mb-4">🎉</motion.div>
-              <div className="text-4xl font-black text-white mb-2" style={{ fontFamily:"var(--font-sora),sans-serif" }}>Session terminée !</div>
-              <div className="text-white/60 text-lg">+{activeDuration} XP gagnés</div>
+              <div className="text-4xl font-black text-white mb-2" style={{ fontFamily:"var(--font-sora),sans-serif" }}>{finishedText}</div>
+              <div className="text-white/60 text-lg">{finishedSub}</div>
             </motion.div>
           )}
         </AnimatePresence>
@@ -219,7 +285,7 @@ export default function FocusPage() {
                 {fmt(timeLeft)}
               </motion.div>
               <div className="mt-3 text-sm font-medium uppercase tracking-widest" style={{ color:"rgba(255,255,255,0.4)" }}>
-                Session {selected.name}
+                {phaseLabel}{state.subject && !isBreak ? ` · ${state.subject}` : ""}
               </div>
             </div>
           </div>
@@ -230,7 +296,7 @@ export default function FocusPage() {
               style={{ background:"rgba(255,255,255,0.08)", border:"1px solid rgba(255,255,255,0.15)", color:"rgba(255,255,255,0.7)" }}>
               <RotateCcw size={20}/>
             </button>
-            <motion.button onClick={() => setIsRunning(p => !p)}
+            <motion.button onClick={toggleRun}
               whileHover={{ scale:1.08 }} whileTap={{ scale:0.95 }}
               className="w-24 h-24 rounded-full flex items-center justify-center text-white"
               style={{ background:"rgba(255,255,255,0.2)", border:"1px solid rgba(255,255,255,0.4)", boxShadow:"0 0 60px rgba(255,255,255,0.2)" }}>
@@ -356,16 +422,15 @@ export default function FocusPage() {
           <motion.div initial={{ opacity:0, y:-8 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0, y:-8 }} className="mb-6">
             <div className="flex items-center gap-3 p-4 rounded-2xl bg-white/[0.03] border border-white/[0.07] w-fit">
               <span className="text-sm text-white/50">Durée :</span>
-              <input type="number" min={1} max={480} value={customDuration}
+              <input type="number" min={1} max={180} value={customDuration}
                 onChange={e => {
                   const val = Number(e.target.value)
                   setCustomDuration(val)
-                  if (!isRunning) setTimeLeft(val * 60)
                 }}
-                disabled={isRunning}
+                disabled={hasStarted}
                 className="w-20 bg-white/[0.06] border border-white/[0.1] rounded-lg px-3 py-1.5 text-sm text-white text-center focus:outline-none disabled:opacity-40"/>
               <span className="text-sm text-white/50">min</span>
-              <button onClick={() => { setTimeLeft(customDuration*60); setIsRunning(false) }} disabled={isRunning}
+              <button onClick={() => timer.setPhase("focus", Math.min(180, Math.max(1, customDuration))*60, { type:"creative" })} disabled={hasStarted}
                 className="px-4 py-1.5 rounded-lg text-xs font-medium text-white bg-gradient-to-r from-amber-500 to-orange-500 disabled:opacity-40">
                 Appliquer
               </button>
@@ -373,6 +438,28 @@ export default function FocusPage() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.15 }}
+        className="mb-6 flex flex-wrap items-center gap-3">
+        <div className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2">
+          <span className="text-sm text-white/50">📚 Matière</span>
+          <input list="ff-subjects" value={state.subject} disabled={hasStarted && !isBreak}
+            onChange={e => timer.update({ subject: e.target.value.slice(0, 40) })}
+            placeholder="ex. Maths, Histoire…"
+            className="w-40 bg-transparent text-sm text-white placeholder:text-white/30 focus:outline-none disabled:opacity-50"/>
+          <datalist id="ff-subjects">{subjects.map(s => <option key={s} value={s}/>)}</datalist>
+        </div>
+        <button onClick={() => setAutoBreak(v => !v)}
+          className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2 text-sm text-white/60 hover:text-white">
+          <span className={cn("relative h-5 w-9 rounded-full transition-colors", autoBreak ? "bg-violet-500" : "bg-white/[0.12]")}>
+            <span className={cn("absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all", autoBreak ? "left-[18px]" : "left-0.5")}/>
+          </span>
+          Pauses automatiques
+        </button>
+        {state.cycle > 0 && (
+          <span className="text-xs text-white/40">🍅 {state.cycle} session{state.cycle > 1 ? "s" : ""} dans cette série</span>
+        )}
+      </motion.div>
 
       <div className="flex flex-col items-center justify-center gap-8 lg:flex-row lg:items-start lg:gap-12">
         <motion.div initial={{ opacity:0, scale:0.9 }} animate={{ opacity:1, scale:1 }} transition={{ delay:0.2 }}>
@@ -383,8 +470,8 @@ export default function FocusPage() {
                   className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center z-20"
                   style={{ background:"rgba(0,0,0,0.75)", backdropFilter:"blur(4px)" }}>
                   <motion.div animate={{ scale:[1,1.2,1] }} transition={{ duration:0.5, repeat:2 }} className="text-5xl mb-3">🎉</motion.div>
-                  <div className="text-xl font-black text-white mb-1" style={{ fontFamily:"var(--font-sora),sans-serif" }}>Session terminée !</div>
-                  <div className="text-sm text-yellow-400 font-semibold">+{activeDuration} XP gagnés</div>
+                  <div className="text-xl font-black text-white mb-1" style={{ fontFamily:"var(--font-sora),sans-serif" }}>{finishedText}</div>
+                  <div className="text-sm text-yellow-400 font-semibold">{finishedSub}</div>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -407,7 +494,13 @@ export default function FocusPage() {
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                 <motion.span key={timeLeft} initial={{ scale:1.05, opacity:0.8 }} animate={{ scale:1, opacity:1 }}
                   className="text-5xl font-bold tracking-tight sm:text-6xl">{fmt(timeLeft)}</motion.span>
-                <p className="mt-2 text-sm text-muted-foreground">Session {selected.name}</p>
+                <p className="mt-2 text-sm text-muted-foreground">{phaseLabel}</p>
+                {state.subject && !isBreak && <p className="text-xs text-violet-300/80">{state.subject}</p>}
+                {isBreak && (
+                  <button onClick={skipBreak} className="mt-2 text-xs text-white/50 underline underline-offset-2 hover:text-white">
+                    Passer la pause
+                  </button>
+                )}
                 {activeSound && (
                   <div className="flex items-center gap-1 mt-1 text-[10px] text-white/30">
                     <span className="animate-pulse">♪</span>
@@ -463,7 +556,7 @@ export default function FocusPage() {
                           </div>
                           <div>
                             <div className="text-sm font-semibold text-white">Grand écran ✨</div>
-                            <div className="text-[10px] text-white/30">Mode aesthetic</div>
+                            <div className="text-[10px] text-white/30">Mode immersif</div>
                           </div>
                         </button>
                       </div>
@@ -486,9 +579,9 @@ export default function FocusPage() {
               <h3 className="mb-4 font-semibold">Progrès du jour</h3>
               <div className="space-y-4">
                 {[
-                  { icon:Target, color:"bg-purple-500/20", iconColor:"text-purple-400", label:"Sessions",    value:sessionsCompleted },
-                  { icon:Zap,    color:"bg-cyan-500/20",   iconColor:"text-cyan-400",   label:"XP gagnés",  value:`+${totalXpEarned}`, green:true },
-                  { icon:Clock,  color:"bg-amber-500/20",  iconColor:"text-amber-400",  label:"Temps focus", value:`${Math.floor(sessionsCompleted*activeDuration/60)}h ${sessionsCompleted*activeDuration%60}min` },
+                  { icon:Target, color:"bg-purple-500/20", iconColor:"text-purple-400", label:"Sessions",    value:todayStats.sessions },
+                  { icon:Zap,    color:"bg-cyan-500/20",   iconColor:"text-cyan-400",   label:"XP gagnés",  value:`+${todayStats.xp}`, green:true },
+                  { icon:Clock,  color:"bg-amber-500/20",  iconColor:"text-amber-400",  label:"Temps focus", value:`${Math.floor(todayStats.minutes/60)}h ${todayStats.minutes%60}min` },
                 ].map((s,i) => (
                   <div key={i} className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -578,9 +671,6 @@ export default function FocusPage() {
           </motion.div>
         </div>
       </div>
-      {levelUpData && (
-        <LevelUpPopup newLevel={levelUpData.newLevel} onClose={() => setLevelUpData(null)}/>
-      )}
     </div>
   )
 }
