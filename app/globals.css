@@ -304,3 +304,10 @@ html[data-theme="day"] .kz-night, html[data-theme="night"] .kz-day { display: no
   background-clip: text;
   filter: drop-shadow(0 0 28px color-mix(in srgb, var(--brand) 28%, transparent));
 }
+
+/* Mode calme : plus de pétales ni de clignotements décoratifs */
+html[data-calm="1"] .kz-petal { display: none; }
+html[data-calm="1"] .animate-pulse { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse { animation: none; }
+}

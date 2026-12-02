@@ -28,7 +28,7 @@ export function SkyBackdrop({ className = "fixed inset-0", petals = true, fujiX 
   // Pendant une session Focus, l'astre suit la progression de la session (« alchimie »)
   const session = useSessionSky()
   const vivid = session !== null
-  const dim = soft && !vivid
+  const calm = soft && !vivid
 
   // Position de l'astre sur son demi-cercle
   const orb = useMemo(() => {
@@ -96,10 +96,10 @@ export function SkyBackdrop({ className = "fixed inset-0", petals = true, fujiX 
         {/* Lueur et astre (dessinés avant le Fuji : ils passent derrière) */}
         {day ? (
           <>
-            <circle cx={orb.x} cy={orb.y} r={150 + glow * 90} fill="url(#kzSun)" opacity={(0.55 + glow * 0.35) * (dim ? 0.55 : 1)} style={{ transition: "cx 1s linear, cy 1s linear, r 1s linear" }} />
-            <g opacity={dim ? 0.55 : 1}>
-              <circle cx={orb.x} cy={orb.y} r="46" fill="#ffc98f" style={{ transition: "cx 1s linear, cy 1s linear" }} />
-              <circle cx={orb.x} cy={orb.y} r="38" fill="#ffdca8" style={{ transition: "cx 1s linear, cy 1s linear" }} />
+            <circle cx={orb.x} cy={orb.y} r={calm ? 70 + glow * 30 : 150 + glow * 90} fill="url(#kzSun)" opacity={(0.55 + glow * 0.35) * (calm ? 0.4 : 1)} style={{ transition: "cx 1s linear, cy 1s linear, r 1s linear" }} />
+            <g opacity={calm ? 0.5 : 1}>
+              <circle cx={orb.x} cy={orb.y} r={calm ? 22 : 46} fill="#ffc98f" style={{ transition: "cx 1s linear, cy 1s linear" }} />
+              <circle cx={orb.x} cy={orb.y} r={calm ? 18 : 38} fill="#ffdca8" style={{ transition: "cx 1s linear, cy 1s linear" }} />
             </g>
           </>
         ) : (
@@ -108,13 +108,15 @@ export function SkyBackdrop({ className = "fixed inset-0", petals = true, fujiX 
               <circle key={i} cx={(i * 137) % W} cy={((i * 71) % 300) + 10} r={i % 4 === 0 ? 1.6 : 1}
                 fill="#f3e9f0" opacity={0.25 + (i % 5) * 0.1} />
             ))}
-            <circle cx={orb.x} cy={orb.y} r={120} fill="url(#kzMoonGlow)" />
-            <circle cx={orb.x} cy={orb.y} r="26" fill="#f6e7ef" mask="url(#kzCrescent)" opacity=".9" />
+            <circle cx={orb.x} cy={orb.y} r={calm ? 60 : 120} fill="url(#kzMoonGlow)" opacity={calm ? 0.6 : 1} />
+            <circle cx={orb.x} cy={orb.y} r="26" fill="#f6e7ef" mask="url(#kzCrescent)" opacity={calm ? 0.5 : 0.9}
+              transform={calm ? `translate(${orb.x} ${orb.y}) scale(.6) translate(${-orb.x} ${-orb.y})` : undefined} />
           </>
         )}
 
         {/* Mont Fuji, dessin manga */}
-        <g transform={`translate(${fujiX * W - 500} 0)`}>
+        <g transform={calm ? `translate(${fujiX * W - 500} 0) translate(500 600) scale(.62) translate(-500 -600)` : `translate(${fujiX * W - 500} 0)`}
+          opacity={calm ? 0.45 : 1}>
           <FujiManga day={day} uid={`kzFuji${day ? "d" : "n"}`} />
         </g>
         {/* Collines et brume */}
@@ -122,7 +124,7 @@ export function SkyBackdrop({ className = "fixed inset-0", petals = true, fujiX 
       </svg>
 
       {/* Pétales de sakura qui tombent */}
-      {petals && petalList.map((p, i) => (
+      {petals && petalList.slice(0, calm ? 2 : petalList.length).map((p, i) => (
         <span key={i} className="kz-petal absolute top-0 block"
           style={{
             left: `${p.left}%`, width: p.size, height: p.size * 0.65,

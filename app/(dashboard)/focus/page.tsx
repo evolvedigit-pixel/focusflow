@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { setSessionSky } from "@/lib/sky-store"
+import { setSessionCalm } from "@/lib/calm"
 import { SkyBackdrop } from "@/components/sky-backdrop"
 import { sessionTypes, createFocusSession } from "@/lib/db"
 import { getStudyProfile, rememberSubject as rememberSubjectInDb } from "@/lib/study"
@@ -244,6 +245,9 @@ export default function FocusPage() {
     setSessionSky({ progress: hasStarted || isBreak ? Math.max(0.04, progress / 100) : 0.04 })
   }, [progress, hasStarted, isBreak])
   useEffect(() => () => setSessionSky(null), [])
+  // Mode calme automatique pendant que le timer tourne
+  useEffect(() => { setSessionCalm(isRunning) }, [isRunning])
+  useEffect(() => () => setSessionCalm(false), [])
 
   const glass = "border border-[color-mix(in_srgb,var(--color-white)_18%,transparent)] bg-[color-mix(in_srgb,var(--panel)_55%,transparent)] backdrop-blur-xl"
 

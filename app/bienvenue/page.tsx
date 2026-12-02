@@ -117,7 +117,7 @@ export default function Bienvenue() {
 
   return (
     <div className="relative isolate flex min-h-screen flex-col items-center justify-center px-4 py-10">
-      <SkyBackdrop soft />
+      <SkyBackdrop />
       <div className="w-full max-w-xl">
         <div className="mb-8 flex items-center justify-between">
           <Logo size={34} />

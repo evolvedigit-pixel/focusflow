@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import { createClient } from "@/lib/supabase/client"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { StudySettings } from "@/components/study-settings"
+import { CalmToggle } from "@/components/calm-toggle"
 import { GlassCard } from "@/components/ui/glass-card"
 import { Input } from "@/components/ui/input"
 import { useRouter } from "next/navigation"
@@ -154,6 +155,7 @@ export default function SettingsPage() {
             Le soleil, puis la lune, suivent l'heure réelle dans le ciel.
           </p>
           <ThemeToggle />
+          <CalmToggle />
         </GlassCard>
       </motion.div>
 
