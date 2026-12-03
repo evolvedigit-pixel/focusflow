@@ -9,6 +9,7 @@ import Link from "next/link"
 import { motion } from "framer-motion"
 import { Mail, Lock, Eye, EyeOff, Loader2, ArrowRight } from "lucide-react"
 import { Input } from "@/components/ui/input"
+import { currentNext } from "@/lib/next-path"
 
 export default function LoginPage() {
   const [email, setEmail]               = useState("")
@@ -29,7 +30,7 @@ export default function LoginPage() {
       setError("Email ou mot de passe incorrect.")
       setLoading(false)
     } else {
-      router.push("/dashboard")
+      router.push(currentNext())
       router.refresh()
     }
   }
@@ -39,7 +40,7 @@ export default function LoginPage() {
     const supabase = createClient()
     await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${location.origin}/auth/callback?next=/dashboard` },
+      options: { redirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(currentNext())}` },
     })
   }
 
@@ -162,7 +163,7 @@ export default function LoginPage() {
           {/* Lien inscription */}
           <p className="mt-6 text-center text-sm text-white/55">
             Pas encore de compte ?{" "}
-            <Link href="/signup" className="text-violet-400 hover:text-violet-300 font-semibold transition-colors">
+            <Link href="/signup" onClick={e => { const n = currentNext(""); if (n) { e.preventDefault(); router.push(`/signup?next=${encodeURIComponent(n)}`) } }} className="text-violet-400 hover:text-violet-300 font-semibold transition-colors">
               Créer un compte gratuit
             </Link>
           </p>

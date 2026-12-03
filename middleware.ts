@@ -34,10 +34,20 @@ export async function middleware(request: NextRequest) {
   const protectedPaths = [
     '/dashboard', '/planner', '/habits', '/tasks',
     '/focus', '/journal', '/leaderboard', '/profile', '/share',
-    '/analytics', '/daily', '/goals', '/settings', '/bienvenue', '/reviser',
+    '/analytics', '/daily', '/goals', '/settings', '/bienvenue', '/reviser', '/salle',
   ]
   const isProtected = protectedPaths.some(p => pathname.startsWith(p))
  
+  // Lien d'invitation d'une salle : page d'accueil publique si pas connecté
+  const salle = pathname.match(/^\/salle\/([A-Za-z0-9]{4,12})\/?$/)
+  if (salle && !user) {
+    return NextResponse.redirect(new URL(`/rejoindre/${salle[1].toUpperCase()}`, request.url))
+  }
+  const rejoindre = pathname.match(/^\/rejoindre\/([A-Za-z0-9]{4,12})\/?$/)
+  if (rejoindre && user) {
+    return NextResponse.redirect(new URL(`/salle/${rejoindre[1].toUpperCase()}`, request.url))
+  }
+
   if (isProtected && !user) {
     return NextResponse.redirect(new URL('/', request.url))
   }

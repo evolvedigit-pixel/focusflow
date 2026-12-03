@@ -12,8 +12,9 @@ import { toggleAmbientSound, stopAllSounds, setAmbientVolume, type AmbientSound 
 import {
   Play, Pause, RotateCcw, Maximize2, Minimize2,
   Volume2, Zap, Clock, Target, Edit3, Bell, BellOff, SkipForward,
-  CloudRain, Trees, Waves, Flame, Moon, BookOpen, SlidersHorizontal,
+  CloudRain, Trees, Waves, Flame, Moon, BookOpen, SlidersHorizontal, Users,
 } from "lucide-react"
+import Link from "next/link"
 import { cn } from "@/lib/utils"
 
 const AMBIENT_SOUNDS = [
@@ -444,6 +445,9 @@ export default function FocusPage() {
             </span>
           ))}
         </div>
+        <Link href="/salle" className={cn("mt-1 flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white/80 hover:text-white", glass)}>
+          <Users className="h-4 w-4 text-brand"/> Réviser à plusieurs
+        </Link>
       </div>
     </div>
   )

@@ -11,6 +11,7 @@ import { Mail, Lock, User, Eye, EyeOff, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { GlassCard } from "@/components/ui/glass-card"
+import { currentNext } from "@/lib/next-path"
 
 export default function SignupPage() {
   const [name, setName] = useState("")
@@ -33,7 +34,7 @@ export default function SignupPage() {
       password,
       options: {
         data: { full_name: name },
-        emailRedirectTo: `${location.origin}/auth/callback?next=/dashboard`,
+        emailRedirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(currentNext())}`,
       },
     })
 
@@ -159,7 +160,7 @@ export default function SignupPage() {
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
             Déjà un compte ?{" "}
-            <Link href="/login" className="text-purple-400 hover:text-purple-300 font-medium transition-colors">
+            <Link href="/login" onClick={e => { const n = currentNext(""); if (n) { e.preventDefault(); router.push(`/login?next=${encodeURIComponent(n)}`) } }} className="text-purple-400 hover:text-purple-300 font-medium transition-colors">
               Se connecter
             </Link>
           </p>
