@@ -163,7 +163,7 @@ export default function SallePage() {
         .on("presence", { event: "sync" }, () => {
           const st = ch.presenceState<Presence>()
           const next: Record<string, Presence> = {}
-          for (const [k, metas] of Object.entries(st)) if (metas[0]) next[k] = metas[0]
+          for (const [k, metas] of Object.entries(st)) if (metas.length) next[k] = metas[metas.length - 1] // la plus récente
           setOnline(next)
         })
         .on("presence", { event: "join" }, () => { getPeople(id).then(p => { if (!cancelled) setPeople(p) }) })
