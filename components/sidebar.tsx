@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 import {
   Sun, Timer, Trophy, User, Layers, MoreHorizontal,
-  X, CalendarDays, BookOpen, LogOut, CheckSquare, Activity, Settings, BarChart2, Star, Flame,
+  X, CalendarDays, BookOpen, LogOut, CheckSquare, Activity, Settings, BarChart2, Star, Flame, Users,
 } from "lucide-react"
 import { countDueCards } from "@/lib/flashcards"
 import { XP_EVENT } from "@/lib/xp"
@@ -21,6 +21,7 @@ const navGroups = [
     { href:"/dashboard",   icon:Sun,             label:"Aujourd'hui"     },
     { href:"/focus",       icon:Timer,           label:"Focus"           },
     { href:"/reviser",     icon:Layers,          label:"Réviser"         },
+    { href:"/salle",       icon:Users,           label:"Salle d'étude"   },
     { href:"/tasks",       icon:CheckSquare,     label:"Tâches"          },
   ]},
   { title:"Organiser", items:[
@@ -37,6 +38,7 @@ const navGroups = [
 
 // Tout le reste, dans la feuille « Plus »
 const moreItems = [
+  { href:"/salle",       icon:Users,       label:"Salle d'étude" },
   { href:"/tasks",       icon:CheckSquare, label:"Tâches"      },
   { href:"/habits",      icon:Activity,    label:"Habitudes"   },
   { href:"/goals",       icon:Star,        label:"Objectifs"   },
