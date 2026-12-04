@@ -273,6 +273,10 @@ function OneOffTasks() {
         </motion.button>
       </motion.div>
 
+      {loading && todos.length===0 && (
+        <div className="flex h-40 items-center justify-center"><Loader2 className="h-7 w-7 animate-spin text-brand"/></div>
+      )}
+
       {/* ÉTAT VIDE */}
       {!loading && todos.length===0 && (
         <motion.div initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.1 }}
@@ -314,10 +318,10 @@ function OneOffTasks() {
           className="rounded-2xl border border-white/[0.07] bg-white/[0.02] backdrop-blur-md px-5 py-4">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm font-medium text-white/70">{completedCount} / {todos.length} tâches terminées</span>
-            <span className="text-sm font-bold text-violet-400">{progressPct}%</span>
+            <span className="text-sm font-bold text-brand">{progressPct}%</span>
           </div>
           <div className="h-2 rounded-full bg-white/[0.08] overflow-hidden">
-            <motion.div className="h-full rounded-full bg-gradient-to-r from-violet-500 to-cyan-500"
+            <motion.div className="h-full rounded-full bg-brand"
               initial={{ width:0 }} animate={{ width:`${progressPct}%` }} transition={{ duration:0.8, ease:"easeOut" }}/>
           </div>
           {progressMsg && <p className="mt-2 text-xs font-medium" style={{ color:progressMsg.color }}>{progressMsg.msg}</p>}
@@ -397,7 +401,7 @@ function OneOffTasks() {
 
           {loading ? (
             <div className="flex h-32 items-center justify-center">
-              <Loader2 className="h-6 w-6 animate-spin text-violet-400"/>
+              <Loader2 className="h-6 w-6 animate-spin text-brand"/>
             </div>
           ) : filtered.length===0 ? (
             <div className="flex flex-col items-center justify-center h-32 text-white/55 gap-2">

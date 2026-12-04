@@ -1,5 +1,7 @@
 "use client"
 
+import Link from "next/link"
+
 import { ExamPlanner } from "@/components/exam-planner"
 
 import { useState, useEffect, useCallback, useRef } from "react"
@@ -7,7 +9,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import {
   Plus, CheckCircle2, Circle, Trash2, Edit3, Clock,
   ChevronLeft, ChevronRight, X, Loader2, Zap, Calendar,
-  Flag, Tag, Sparkles, AlarmClock, Repeat,
+  Flag, Tag, Sparkles, AlarmClock, Repeat, CheckSquare,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -194,15 +196,20 @@ export default function PlannerPage() {
 
         <div className="flex gap-2">
           <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
-            onClick={() => setShowAddTask(true)}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-on-brand bg-brand hover:bg-brand-hover shadow-lg shadow-violet-900/40 transition-all">
+            onClick={() => {
+              // Par défaut : aujourd'hui, à l'heure suivante (sur la semaine affichée)
+              const now = new Date()
+              const todayIdx = weekOffset === 0 ? (now.getDay() + 6) % 7 : 0
+              setNewTask(p => ({ ...p, day: todayIdx, startHour: Math.min(21, Math.max(7, now.getHours() + 1)) }))
+              setShowAddTask(true)
+            }}
+            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-on-brand bg-brand hover:bg-brand-hover shadow-lg transition-all">
             <Calendar className="h-4 w-4"/> Ajouter un événement
           </motion.button>
-          <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
-            onClick={() => setShowAddTodo(true)}
+          <Link href="/tasks"
             className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white/80 bg-white/[0.06] border border-white/[0.1] hover:bg-white/[0.1] transition-all">
-            <Plus className="h-4 w-4"/> Ajouter une tâche
-          </motion.button>
+            <CheckSquare className="h-4 w-4"/> Mes tâches
+          </Link>
         </div>
       </motion.div>
 
@@ -298,60 +305,6 @@ export default function PlannerPage() {
                 </div>
               ))}
             </div>
-          )}
-        </div>
-      </motion.div>
-
-      {/* Liste tâches */}
-      <motion.div initial={{ opacity:0, y:16 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.18 }}
-        className="rounded-2xl border border-line bg-panel backdrop-blur-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-white/[0.06] flex items-center justify-between flex-wrap gap-3">
-          <div>
-            <h2 className="font-semibold text-white text-sm">Liste de tâches</h2>
-            <div className="flex items-center gap-2 mt-1">
-              <div className="h-1.5 w-28 rounded-full bg-white/[0.08] overflow-hidden">
-                <motion.div className="h-full rounded-full bg-gradient-to-r from-violet-500 to-cyan-500"
-                  initial={{ width:0 }} animate={{ width:`${progressPct}%` }} transition={{ duration:0.8 }}/>
-              </div>
-              <span className="text-xs text-white/65">{completedCount}/{todos.length}</span>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="flex rounded-lg border border-white/[0.08] bg-white/[0.03] p-0.5">
-              {(["all","active","done"] as const).map((f) => (
-                <button key={f} onClick={() => setTodoFilter(f)}
-                  className={cn("px-3 py-1 rounded-md text-xs font-medium transition-all",
-                    todoFilter===f?"bg-white/[0.12] text-white":"text-white/65 hover:text-white/70")}>
-                  {f==="all"?"Tous":f==="active"?"Actifs":"Terminés"}
-                </button>
-              ))}
-            </div>
-            <motion.button whileHover={{ scale:1.05 }} whileTap={{ scale:0.95 }}
-              onClick={() => setShowAddTodo(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-white bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 shadow-md shadow-cyan-900/30 transition-all">
-              <Plus className="h-3.5 w-3.5"/> Ajouter
-            </motion.button>
-          </div>
-        </div>
-        <div className="divide-y divide-white/[0.04]">
-          {loadingTodos ? (
-            <div className="flex h-20 items-center justify-center">
-              <Loader2 className="h-5 w-5 animate-spin text-violet-400"/>
-            </div>
-          ) : filteredTodos.length===0 ? (
-            <div className="flex flex-col items-center justify-center h-24 text-white/55 text-sm gap-2">
-              <Sparkles className="h-6 w-6 opacity-40"/>
-              <p className="text-xs">{todoFilter==="done"?"Aucune tâche terminée":"Aucune tâche — ajoutez-en une !"}</p>
-            </div>
-          ) : (
-            <AnimatePresence initial={false}>
-              {filteredTodos.map((todo) => (
-                <TodoRow key={todo.id} todo={todo}
-                  onToggle={() => handleToggleTodo(todo)}
-                  onEdit={() => setEditingTodo(todo)}
-                  onDelete={() => handleDeleteTodo(todo.id)}/>
-              ))}
-            </AnimatePresence>
           )}
         </div>
       </motion.div>

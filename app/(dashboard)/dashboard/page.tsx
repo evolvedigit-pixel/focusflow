@@ -61,7 +61,7 @@ function DayPlan({ steps }: { steps: Step[] }) {
           const isNext = s === next
           return (
             <li key={s.key}
-              className={`flex items-center gap-3 rounded-2xl border p-3.5 transition-colors ${isNext ? "border-[color-mix(in_srgb,var(--brand)_40%,transparent)] bg-[color-mix(in_srgb,var(--brand)_9%,transparent)]" : "border-line bg-white/[0.02]"}`}>
+              className={`flex items-center gap-2.5 rounded-2xl border p-3 transition-colors sm:gap-3 sm:p-3.5 ${isNext ? "border-[color-mix(in_srgb,var(--brand)_40%,transparent)] bg-[color-mix(in_srgb,var(--brand)_9%,transparent)]" : "border-line bg-white/[0.02]"}`}>
               {s.onDone && !s.done ? (
                 <button onClick={s.onDone} aria-label={`Terminer : ${s.title}`}
                   className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-white/25 text-white/50 hover:border-green-400 hover:text-green-400">
@@ -73,12 +73,12 @@ function DayPlan({ steps }: { steps: Step[] }) {
                 </span>
               )}
               <div className="min-w-0 flex-1">
-                <p className={`truncate font-semibold ${s.done ? "text-white/55 line-through decoration-white/30" : ""}`}>{s.title}</p>
-                <p className="truncate text-xs text-white/60">{s.detail}</p>
+                <p className={`font-semibold leading-snug ${s.done ? "text-white/55 line-through decoration-white/30" : ""}`}>{s.title}</p>
+                <p className="mt-0.5 line-clamp-2 text-xs text-white/60">{s.detail}</p>
               </div>
               {!s.done && (
                 <Link href={s.href}
-                  className={`flex flex-shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold ${isNext ? "bg-brand text-on-brand hover:bg-brand-hover" : "text-white/75 hover:bg-white/[0.06]"}`}>
+                  className={`flex flex-shrink-0 items-center gap-1 rounded-xl px-2.5 py-2 text-sm font-semibold sm:gap-1.5 sm:px-3.5 ${isNext ? "bg-brand text-on-brand hover:bg-brand-hover" : "text-white/75 hover:bg-white/[0.06]"}`}>
                   {s.cta} <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               )}

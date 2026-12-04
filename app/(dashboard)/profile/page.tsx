@@ -6,7 +6,7 @@ import { GlassCard } from "@/components/ui/glass-card"
 import { Progress } from "@/components/ui/progress"
 import { AnimatedCounter } from "@/components/animated-counter"
 import { getProfile, getLeague, getTotalXP, type Profile } from "@/lib/db"
-import { Trophy, Flame, Clock, Zap, Target, Loader2, Edit3, Check, X, Camera } from "lucide-react"
+import { Trophy, Flame, Clock, Zap, Target, Loader2, Edit3, Check, X, Camera, Play, CalendarCheck, Crown, Gem, Star, Award, Lock } from "lucide-react"
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
 import { createClient } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
@@ -16,21 +16,26 @@ function getHeatmapColor(count: number) {
   if (count === 1) return "color-mix(in srgb, var(--brand) 25%, transparent)"
   if (count === 2) return "color-mix(in srgb, var(--brand) 50%, transparent)"
   if (count === 3) return "color-mix(in srgb, var(--brand) 70%, transparent)"
-  return "#8b5cf6"
+  return "var(--brand)"
 }
 
-function getBadges(p: Profile | null, totalSessions: number) {
-  const badges = []
-  if (totalSessions >= 1)  badges.push({ emoji:"🎯", name:"Premier pas",    desc:"1ère session focus" })
-  if (totalSessions >= 10) badges.push({ emoji:"🔥", name:"En feu",         desc:"10 sessions complétées" })
-  if (totalSessions >= 50) badges.push({ emoji:"⚡", name:"Électrique",     desc:"50 sessions complétées" })
-  if ((p?.total_focus_hours??0) >= 10)  badges.push({ emoji:"⏱️",  name:"Concentré",    desc:"10h de focus total" })
-  if ((p?.total_focus_hours??0) >= 50)  badges.push({ emoji:"🏆", name:"Champion",      desc:"50h de focus total" })
-  if ((p?.streak??0) >= 3)  badges.push({ emoji:"📅", name:"Régulier",      desc:"3 jours de suite" })
-  if ((p?.streak??0) >= 7)  badges.push({ emoji:"👑", name:"Invincible",    desc:"7 jours de suite" })
-  if ((p?.xp??0) >= 500)   badges.push({ emoji:"💎", name:"Précieux",       desc:"500 XP gagnés" })
-  if ((p?.xp??0) >= 1000)  badges.push({ emoji:"🌟", name:"Étoile",         desc:"1000 XP gagnés" })
-  return badges
+type Badge = { icon: typeof Trophy; name: string; desc: string; have: number; need: number }
+
+// Les 9 badges : débloqués en couleur, les autres grisés avec la progression
+function getBadges(p: Profile | null, totalSessions: number, totalXP: number): Badge[] {
+  const hours = p?.total_focus_hours ?? 0
+  const bestStreak = Math.max(p?.streak ?? 0, (p as (Profile & { longest_streak?: number }) | null)?.longest_streak ?? 0)
+  return [
+    { icon: Play,      name: "Premier pas", desc: "1re session de focus",  have: totalSessions, need: 1 },
+    { icon: Flame,     name: "Lancé·e",     desc: "10 sessions",           have: totalSessions, need: 10 },
+    { icon: Zap,       name: "Machine",     desc: "50 sessions",           have: totalSessions, need: 50 },
+    { icon: Clock,     name: "Concentré·e", desc: "10 h de focus",         have: hours,         need: 10 },
+    { icon: Trophy,    name: "Champion·ne", desc: "50 h de focus",         have: hours,         need: 50 },
+    { icon: CalendarCheck, name: "Régulier·e", desc: "3 jours de suite",   have: bestStreak,    need: 3 },
+    { icon: Crown,     name: "Inarrêtable", desc: "7 jours de suite",      have: bestStreak,    need: 7 },
+    { icon: Gem,       name: "Précieux·se", desc: "500 XP gagnés",         have: totalXP,       need: 500 },
+    { icon: Star,      name: "Étoile",      desc: "1000 XP gagnés",        have: totalXP,       need: 1000 },
+  ]
 }
 
 export default function ProfilePage() {
@@ -143,18 +148,18 @@ export default function ProfilePage() {
 
   if (loading) return (
     <div className="flex min-h-[60vh] items-center justify-center">
-      <Loader2 className="h-8 w-8 animate-spin text-purple-400"/>
+      <Loader2 className="h-8 w-8 animate-spin text-brand"/>
     </div>
   )
 
   const p          = profile
   const xpProgress = p ? (p.xp/p.xp_to_next_level)*100 : 0
   const totalHours = p?.total_focus_hours ?? 0
-  const badges     = getBadges(p, totalSessions)
   const initials   = displayName.slice(0,2).toUpperCase()
 
-  // Ligue
-  const totalXP  = getTotalXP(p?.level??1, p?.xp??0)
+  // XP cumulée (gardée par le serveur) et ligue
+  const totalXP  = (p as (Profile & { total_xp?: number }) | null)?.total_xp ?? getTotalXP(p?.level??1, p?.xp??0)
+  const badges   = getBadges(p, totalSessions, totalXP)
   const league   = getLeague(totalXP)
   const nextLeagueIdx = Math.min(
     (["Bronze","Argent","Or","Platine","Diamant","Expert","Champion","Élite","Maître","Grand Maître","Légendaire","Ultime"]
@@ -356,41 +361,34 @@ export default function ProfilePage() {
       {/* Badges */}
       <motion.div initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.2 }}>
         <GlassCard className="p-6">
-          <div className="flex items-center gap-2 mb-4">
-            <span className="text-lg">🏅</span>
-            <h2 className="font-semibold">Badges débloqués</h2>
-            <span className="text-xs px-2 py-0.5 rounded-full ml-auto"
+          <div className="mb-4 flex items-center gap-2">
+            <Award className="h-5 w-5 text-gold" />
+            <h2 className="font-semibold">Badges</h2>
+            <span className="ml-auto rounded-full px-2 py-0.5 text-xs"
               style={{ background:"color-mix(in srgb, var(--brand) 10%, transparent)", color:"var(--brand)", border:"1px solid color-mix(in srgb, var(--brand) 20%, transparent)" }}>
-              {badges.length} / 9
+              {badges.filter(b => b.have >= b.need).length} / {badges.length}
             </span>
           </div>
-          {badges.length === 0 ? (
-            <div className="flex h-20 items-center justify-center text-muted-foreground text-sm">
-              Complète des sessions pour débloquer des badges 🎯
-            </div>
-          ) : (
-            <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
-              {badges.map((badge,i) => (
-                <motion.div key={i}
-                  initial={{ opacity:0, scale:0.8 }} animate={{ opacity:1, scale:1 }} transition={{ delay:0.25+i*0.05 }}
-                  className="flex flex-col items-center gap-1.5 rounded-xl p-3 text-center"
-                  style={{ background:"color-mix(in srgb, var(--color-white) 3%, transparent)", border:"1px solid color-mix(in srgb, var(--color-white) 7%, transparent)" }}
-                  title={badge.desc}>
-                  <span style={{ fontSize:28 }}>{badge.emoji}</span>
-                  <span className="text-xs font-semibold text-white/70">{badge.name}</span>
-                  <span className="text-xs text-white/55">{badge.desc}</span>
-                </motion.div>
-              ))}
-              {Array.from({ length: Math.max(0, 9-badges.length) }).map((_,i) => (
-                <div key={`locked-${i}`}
-                  className="flex flex-col items-center gap-1.5 rounded-xl p-3 text-center"
-                  style={{ background:"color-mix(in srgb, var(--color-white) 1%, transparent)", border:"1px dashed color-mix(in srgb, var(--color-white) 6%, transparent)" }}>
-                  <span style={{ fontSize:28, filter:"grayscale(1)", opacity:0.2 }}>🔒</span>
-                  <span className="text-xs text-white/55">Verrouillé</span>
+          <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
+            {badges.map((badge, i) => {
+              const ok = badge.have >= badge.need
+              const Icon = ok ? badge.icon : Lock
+              return (
+                <div key={i} title={badge.desc}
+                  className={cn("flex flex-col items-center gap-1.5 rounded-xl border p-3 text-center",
+                    ok ? "border-[color-mix(in_srgb,var(--gold)_35%,transparent)] bg-[color-mix(in_srgb,var(--gold)_8%,transparent)]" : "border-dashed border-line")}>
+                  <span className={cn("flex h-10 w-10 items-center justify-center rounded-full",
+                    ok ? "bg-[color-mix(in_srgb,var(--gold)_18%,transparent)] text-gold" : "bg-white/[0.04] text-white/40")}>
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className={cn("text-xs font-semibold", ok ? "text-white/90" : "text-white/60")}>{badge.name}</span>
+                  <span className="text-xs text-white/55">
+                    {ok ? badge.desc : `${badge.desc} · ${Math.min(Math.floor(badge.have), badge.need)}/${badge.need}`}
+                  </span>
                 </div>
-              ))}
-            </div>
-          )}
+              )
+            })}
+          </div>
         </GlassCard>
       </motion.div>
 
