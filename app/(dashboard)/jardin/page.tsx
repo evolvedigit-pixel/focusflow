@@ -238,7 +238,7 @@ function Garden() {
             <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 20, opacity: 0 }}
               className="flex flex-wrap items-center gap-2 border-t border-line bg-surface/95 p-2.5">
               <ItemPreview item={mode.item} className="h-11 w-11 flex-shrink-0" />
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-[calc(100%-3.5rem)] sm:basis-auto">
                 <p className="truncate text-sm font-bold text-white">{modeItem.name}{mode.kind === "buy" && <span className="ml-1.5 whitespace-nowrap font-semibold text-gold">{modeItem.price} pièces</span>}</p>
                 <p className="text-xs text-white/65">
                   {!ghostAt ? (modeItem.cat === "sol" ? "Touche les cases à peindre." : "Touche une case pour choisir l'emplacement.")
@@ -263,7 +263,7 @@ function Garden() {
             <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 20, opacity: 0 }}
               className="flex flex-wrap items-center gap-2 border-t border-line bg-surface/95 p-2.5">
               <ItemPreview item={sel.item} className="h-11 w-11 flex-shrink-0" />
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-[calc(100%-3.5rem)] sm:basis-auto">
                 <p className="truncate text-sm font-bold text-white">{ITEM[sel.item]?.name}</p>
                 <p className="truncate text-xs text-white/65">{ITEM[sel.item]?.text}</p>
               </div>
