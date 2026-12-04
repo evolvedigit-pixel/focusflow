@@ -89,13 +89,13 @@ function SortableTodoRow({
       )}>
 
       {/* Poignée drag */}
-      <button {...attributes} {...listeners}
+      <button {...attributes} {...listeners} aria-label="Déplacer la tâche"
         className="flex-shrink-0 cursor-grab active:cursor-grabbing text-white/55 hover:text-white/50 transition-colors touch-none">
         <GripVertical className="h-4 w-4"/>
       </button>
 
       {/* Checkbox */}
-      <button onClick={onToggle} className="flex-shrink-0 transition-transform hover:scale-110">
+      <button onClick={onToggle} aria-label={todo.completed ? `Rouvrir : ${todo.title}` : `Terminer : ${todo.title}`} className="flex-shrink-0 transition-transform hover:scale-110">
         {todo.completed
           ? <motion.div initial={{ scale:0.5 }} animate={{ scale:1 }} transition={{ type:"spring", stiffness:500 }}>
               <CheckCircle2 style={{ width:20, height:20 }} className="text-green-400"/>
@@ -148,11 +148,11 @@ function SortableTodoRow({
         </span>
         <div className={cn("flex items-center gap-1 transition-opacity",
           todo.completed ? "opacity-0" : "opacity-0 group-hover:opacity-100")}>
-          <button onClick={onEdit}
+          <button onClick={onEdit} aria-label="Modifier"
             className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-white/80 hover:bg-white/[0.08] transition-all">
             <Edit3 className="h-3.5 w-3.5"/>
           </button>
-          <button onClick={onDelete}
+          <button onClick={onDelete} aria-label="Supprimer"
             className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-red-400 hover:bg-red-500/10 transition-all">
             <Trash2 className="h-3.5 w-3.5"/>
           </button>
@@ -423,7 +423,7 @@ function OneOffTasks() {
                       transition={{ duration:0.9 }}
                       className={cn("flex items-center gap-3 px-5 py-4 group transition-colors hover:bg-white/[0.02]")}>
                       <div className="w-4 flex-shrink-0"/>
-                      <button onClick={() => handleToggle(todo)} className="flex-shrink-0 transition-transform hover:scale-110">
+                      <button onClick={() => handleToggle(todo)} aria-label={todo.completed ? `Rouvrir : ${todo.title}` : `Terminer : ${todo.title}`} className="flex-shrink-0 transition-transform hover:scale-110">
                         {todo.completed
                           ? <CheckCircle2 style={{ width:20, height:20 }} className="text-green-400"/>
                           : <Circle style={{ width:20, height:20 }} className="text-white/55 hover:text-white/50"/>}
@@ -443,11 +443,11 @@ function OneOffTasks() {
                         </div>
                       </div>
                       <div className="flex items-center gap-2 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button onClick={() => setEditingTodo(todo)}
+                        <button onClick={() => setEditingTodo(todo)} aria-label="Modifier"
                           className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-white/80 hover:bg-white/[0.08] transition-all">
                           <Edit3 className="h-3.5 w-3.5"/>
                         </button>
-                        <button onClick={() => handleDelete(todo.id)}
+                        <button onClick={() => handleDelete(todo.id)} aria-label="Supprimer"
                           className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-red-400 hover:bg-red-500/10 transition-all">
                           <Trash2 className="h-3.5 w-3.5"/>
                         </button>
