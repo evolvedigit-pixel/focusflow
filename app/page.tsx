@@ -301,6 +301,7 @@ export default function LandingPage() {
             <a href="#faq" className="transition-colors hover:text-white">FAQ</a>
             <Link href="/mentions-legales" className="transition-colors hover:text-white">Mentions légales</Link>
             <Link href="/confidentialite" className="transition-colors hover:text-white">Confidentialité</Link>
+            <Link href="/conditions" className="transition-colors hover:text-white">Conditions</Link>
           </nav>
           <p className="text-sm text-white/65">© {new Date().getFullYear()} Kanzen</p>
         </div>

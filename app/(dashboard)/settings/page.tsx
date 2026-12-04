@@ -104,16 +104,9 @@ export default function SettingsPage() {
     const supabase = createClient()
     const { data: { user } } = await supabase.auth.getUser()
     if (user) {
-      // Supprimer les données utilisateur
-      await Promise.all([
-        supabase.from("todos").delete().eq("user_id", user.id),
-        supabase.from("habits").delete().eq("user_id", user.id),
-        supabase.from("habit_entries").delete().eq("user_id", user.id),
-        supabase.from("focus_sessions").delete().eq("user_id", user.id),
-        supabase.from("journal_entries").delete().eq("user_id", user.id),
-        supabase.from("planner_tasks").delete().eq("user_id", user.id),
-      ])
-      await supabase.from("profiles").delete().eq("id", user.id)
+      // Supprime le compte et, en cascade, toutes ses données (profil, sessions, tâches, jardin…)
+      const { error } = await supabase.rpc("delete_my_account")
+      if (error) { setDeletingAccount(false); flash("La suppression n'a pas marché. Réessaie ou écris-nous.", "error"); return }
       await supabase.auth.signOut()
     }
     router.push("/login")

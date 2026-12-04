@@ -138,7 +138,10 @@ export default function LoginPage() {
 
             {/* Mot de passe */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-white/65 uppercase tracking-wider">Mot de passe</label>
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-white/65 uppercase tracking-wider">Mot de passe</label>
+                <Link href="/mot-de-passe-oublie" className="text-xs font-semibold text-violet-400 hover:text-violet-300">Mot de passe oublié ?</Link>
+              </div>
               <div className="relative">
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-white/55"/>
                 <Input type={showPassword?"text":"password"} placeholder="••••••••" value={password}
