@@ -38,10 +38,11 @@ function gap(a: Climber, me: Climber, tab: Tab) {
   return `${d + 1} jour${d + 1 > 1 ? "s" : ""} de série`
 }
 
-// Repère du décor : 1000 × 640, le sommet du Fuji vers (500, 135)
+// Repère du décor : 1000 × 640, le sommet du Fuji vers (500, 170).
+// Chaque point est l'endroit où le grimpeur pose les pieds, toujours sur la pente.
 const W = 1000, H = 640
 const SPOTS: [number, number][] = [
-  [500, 122], [574, 204], [434, 280], [590, 352], [406, 420], [622, 480], [378, 538],
+  [500, 174], [560, 244], [430, 308], [585, 370], [395, 430], [620, 486], [375, 538],
 ]
 const ON_MOUNTAIN = SPOTS.length
 const TRAIL = (() => {
@@ -124,7 +125,7 @@ function MountainScene({ climbers, tab, day }: { climbers: Climber[]; tab: Tab; 
         {/* Sentier des grimpeurs */}
         <path d={TRAIL} fill="none" stroke={day ? "rgba(74,51,102,.35)" : "rgba(246,238,244,.35)"} strokeWidth="3" strokeDasharray="2 10" strokeLinecap="round" />
         {/* Drapeau planté au sommet */}
-        <g transform="translate(500 122)">
+        <g transform="translate(548 176)">
           <line x1="0" y1="0" x2="0" y2="-74" stroke={day ? "#4a3366" : "#efe4f1"} strokeWidth="3" strokeLinecap="round" />
           <motion.path d="M1 -73 C 18 -78, 30 -64, 50 -70 L 50 -44 C 30 -38, 18 -52, 1 -47 Z" fill="var(--brand)"
             animate={{ skewY: [0, -4, 0, 3, 0] }} transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }} />
