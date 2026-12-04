@@ -100,7 +100,7 @@ function Garden() {
       </motion.div>
 
       {/* La scène */}
-      <div className="relative isolate aspect-[4/3] w-full overflow-hidden rounded-3xl border border-line shadow-[0_24px_60px_rgba(40,10,40,0.18)] sm:aspect-[5/3]">
+      <div className="relative isolate aspect-[5/3] w-full overflow-hidden rounded-3xl border border-line shadow-[0_24px_60px_rgba(40,10,40,0.18)]">
         <ZenGarden ref={svgRef} points={g.points} active7={g.active7} day={day} className="absolute inset-0 h-full w-full" />
         {treeUnlocked && bloom > 0 && petals.slice(0, Math.ceil(petals.length * bloom)).map((p, i) => (
           <span key={i} aria-hidden="true" className="kz-petal pointer-events-none absolute top-0 block"
