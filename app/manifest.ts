@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Kanzen — Révise mieux, pas plus",
     short_name: "Kanzen",
-    description: "Focus, fiches de révision, planning et progression pour les étudiants.",
+    description: "Focus, jardin zen, planning et progression pour les étudiants.",
     lang: "fr",
     start_url: "/dashboard",
     scope: "/",
@@ -21,7 +21,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       { name: "Lancer une session", url: "/focus" },
-      { name: "Réviser mes fiches", url: "/reviser/session" },
+      { name: "Mon jardin", url: "/jardin" },
     ],
   }
 }

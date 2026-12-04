@@ -5,22 +5,21 @@
 import { useMemo, useState } from "react"
 import Link from "next/link"
 import { AnimatePresence, motion } from "framer-motion"
-import { Feather, Shuffle, Play, X, Layers, ListChecks, BookOpen, Timer } from "lucide-react"
+import { Feather, Shuffle, Play, X, ListChecks, BookOpen, Timer } from "lucide-react"
 
-type Idea = { key: string; icon: typeof Layers; title: string; detail: string; href: string }
+type Idea = { key: string; icon: typeof Timer; title: string; detail: string; href: string }
 
-export function JustFive({ cardsDue, tasks, subjects }: { cardsDue: number; tasks: string[]; subjects: string[] }) {
+export function JustFive({ tasks, subjects }: { tasks: string[]; subjects: string[] }) {
   const [open, setOpen] = useState(false)
   const [i, setI] = useState(0)
 
   const ideas = useMemo<Idea[]>(() => {
     const list: Idea[] = []
-    if (cardsDue > 0) list.push({ key: "cards", icon: Layers, title: `Revoir ${Math.min(5, cardsDue)} fiche${cardsDue > 1 ? "s" : ""}`, detail: "Une à la fois. Tu t'arrêtes quand tu veux.", href: "/reviser/session?juste=5" })
     for (const t of tasks.slice(0, 3)) list.push({ key: `t-${t}`, icon: ListChecks, title: `5 min sur « ${t} »`, detail: "Pas besoin de finir : juste commencer.", href: `/focus?juste=5&matiere=${encodeURIComponent(t.slice(0, 40))}` })
     for (const s of [...subjects].sort(() => Math.random() - 0.5).slice(0, 3)) list.push({ key: `s-${s}`, icon: BookOpen, title: `5 min de ${s}`, detail: "Relis une page de ton cours, ou refais un exercice.", href: `/focus?juste=5&matiere=${encodeURIComponent(s)}` })
     list.push({ key: "focus", icon: Timer, title: "5 minutes de focus", detail: "Choisis n'importe quoi de petit, et lance le minuteur.", href: "/focus?juste=5" })
     return list
-  }, [cardsDue, tasks, subjects])
+  }, [tasks, subjects])
 
   const idea = ideas[i % ideas.length]
 

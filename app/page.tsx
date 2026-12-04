@@ -5,40 +5,11 @@ import { useEffect, useState } from "react"
 import { motion } from "framer-motion"
 import {
   ArrowRight, Timer, Trophy, BarChart3, Zap, Target, Flame, BookOpen,
-  CheckSquare, Calendar, ChevronDown, Check, GraduationCap, Lightbulb, Layers,
+  CheckSquare, Calendar, ChevronDown, Check, GraduationCap, Lightbulb, Flower2,
 } from "lucide-react"
 import { Logo } from "@/components/logo"
 import { SkyBackdrop } from "@/components/sky-backdrop"
-
-// Aperçu d'une fiche de révision (dessiné en code, s'adapte au thème)
-function FlashcardMock() {
-  const [shown, setShown] = useState(false)
-  useEffect(() => { const id = setInterval(() => setShown(s => !s), 2600); return () => clearInterval(id) }, [])
-  return (
-    <div className="relative mx-auto max-w-md">
-      <div className="absolute inset-x-6 -bottom-3 h-full rounded-3xl border border-line bg-panel opacity-60" />
-      <div className="absolute inset-x-3 -bottom-1.5 h-full rounded-3xl border border-line bg-panel opacity-80" />
-      <div className="relative rounded-3xl border border-line bg-surface p-7 shadow-2xl">
-        <div className="mb-5 flex items-center justify-between text-xs text-white/60">
-          <span>Histoire · Révolution</span><span>3 / 12</span>
-        </div>
-        <p className="text-xs font-semibold uppercase tracking-wider text-white/55">Question</p>
-        <p className="mt-2 text-2xl font-semibold">En quelle année a eu lieu la prise de la Bastille ?</p>
-        <div className={`mt-6 border-t border-line pt-5 transition-opacity duration-500 ${shown ? "opacity-100" : "opacity-0"}`}>
-          <p className="text-xs font-semibold uppercase tracking-wider text-brand">Réponse</p>
-          <p className="mt-2 text-xl text-white/90">14 juillet 1789</p>
-        </div>
-        <div className={`mt-6 grid grid-cols-4 gap-2 text-center text-xs transition-opacity duration-500 ${shown ? "opacity-100" : "opacity-30"}`}>
-          {[["À revoir", "séance"], ["Difficile", "demain"], ["Bien", "dans 3 j"], ["Facile", "dans 8 j"]].map(([a, b], i) => (
-            <div key={a} className={`rounded-xl border px-1 py-2 ${i === 2 ? "border-[color-mix(in_srgb,var(--brand)_45%,transparent)] bg-[color-mix(in_srgb,var(--brand)_12%,transparent)]" : "border-line"}`}>
-              <p className="font-semibold">{a}</p><p className="text-white/60">{b}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  )
-}
+import { GardenDemo } from "@/components/garden-demo"
 
 // ── Contenu ──────────────────────────────────────────────────────────────────
 const highlights = [
@@ -50,16 +21,16 @@ const highlights = [
     img: "/landing/focus.jpg", alt: "Le timer Alchimie de Kanzen pendant une session Pomodoro de maths, devant le mont Fuji",
   },
   {
-    icon: Layers, tag: "Mémoriser", color: "var(--brand)",
-    title: "Des fiches qui reviennent au bon moment",
-    text: "Écris tes fiches question / réponse ou colle une liste entière d'un coup. Kanzen te les redemande juste avant que tu les oublies : le lendemain, puis 3 jours après, puis une semaine…",
-    points: ["Répétition espacée automatique", "Un paquet par matière", "+2 XP par fiche révisée"],
+    icon: Flower2, tag: "Ton jardin", color: "var(--brand)",
+    title: "Un jardin zen qui pousse avec toi",
+    text: "Chaque minute de focus fait pousser ton jardin : une pierre, des bambous, un étang, des carpes koï, un cerisier… Si tu quittes l'onglet pendant une session, quelques pétales tombent. Essaie : fais glisser le temps de focus.",
+    points: ["14 éléments à débloquer", "Le cerisier fleurit quand tu viens souvent", "Visite le jardin de tes amis"],
     img: "", alt: "",
   },
   {
     icon: Zap, tag: "Motivation", color: "var(--gold)",
     title: "De l'XP pour chaque effort",
-    text: "Sessions, fiches, tâches, habitudes, journal : tout rapporte de l'XP. Trois quêtes par jour te donnent un objectif clair, et ta série de jours multiplie tes gains jusqu'à ×1,5.",
+    text: "Sessions, tâches, habitudes, journal : tout rapporte de l'XP. Trois quêtes par jour te donnent un objectif clair, et ta série de jours multiplie tes gains jusqu'à ×1,5.",
     points: ["Quêtes du jour", "Niveaux et classement", "Bonus de série"],
     img: "/landing/dashboard.jpg", alt: "La page Aujourd'hui avec le plan du jour et les quêtes",
   },
@@ -197,7 +168,7 @@ export default function LandingPage() {
               Révise mieux,<br /><span className="text-brand">pas plus.</span>
             </h1>
             <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-white/60">
-              Des sessions de focus courtes, des fiches qui reviennent au bon moment et tes progrès sous les yeux. Pour que réviser devienne une habitude, pas une corvée.
+              Des sessions de focus courtes, un jardin zen qui pousse avec chaque minute de travail et tes progrès sous les yeux. Pour que réviser devienne une habitude, pas une corvée.
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link href="/signup">
@@ -251,7 +222,7 @@ export default function LandingPage() {
                 </ul>
               </div>
               <div className={i % 2 === 1 ? "lg:order-1" : ""}>
-                {f.img ? <BrowserFrame src={f.img} alt={f.alt} /> : <FlashcardMock />}
+                {f.img ? <BrowserFrame src={f.img} alt={f.alt} /> : <GardenDemo />}
               </div>
             </div>
           ))}

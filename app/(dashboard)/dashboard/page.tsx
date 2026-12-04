@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { motion } from "framer-motion"
-import { Loader2, Play, Check, ArrowRight, CalendarDays, Flame, Zap, Layers, Timer, ListChecks, AlertTriangle, Moon } from "lucide-react"
+import { Loader2, Play, Check, ArrowRight, CalendarDays, Flame, Zap, Flower2, Timer, ListChecks, AlertTriangle, Moon } from "lucide-react"
 import { GlassCard } from "@/components/ui/glass-card"
 import { Button } from "@/components/ui/button"
 import { SmartQuote } from "@/components/smart-quote"
@@ -15,7 +15,7 @@ import { usePrefs, effectiveStreak, isRestDay } from "@/lib/prefs"
 import { JustFive } from "@/components/just-five"
 import { createClient } from "@/lib/supabase/client"
 import { getStudyProfile, daysUntil } from "@/lib/study"
-import { countDueCards } from "@/lib/flashcards"
+import { nextItem, fmtMinutes, type GardenData } from "@/lib/garden"
 
 // Couleurs avec un sens fixe dans toute l'app
 //   violet = action · orange = série · ambre = XP · vert = réussi
@@ -154,9 +154,7 @@ export default function DashboardPage() {
   const [sessions, setSessions] = useState<SessionLite[]>([])
   const [goalH, setGoalH] = useState(10)
   const [exam, setExam] = useState<{ name: string; days: number } | null>(null)
-  const [cardsDue, setCardsDue] = useState(0)
-  const [reviewedToday, setReviewedToday] = useState(0)
-  const [hasCards, setHasCards] = useState(false)
+  const [gardenPts, setGardenPts] = useState(0)
   const [tasksToday, setTasksToday] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -168,16 +166,14 @@ export default function DashboardPage() {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) { setLoading(false); return }
     const monday = mondayOf(new Date())
-    const [{ data: p }, t, { data: s }, due, { count: reviewed }, { count: nCards }, { count: tasksDone }] = await Promise.all([
+    const [{ data: p }, t, { data: s }, { data: g }, { count: tasksDone }] = await Promise.all([
       supabase.from("profiles")
         .select("name, display_name, level, xp, xp_to_next_level, streak, last_session_date, onboarding_completed")
         .eq("id", user.id).single(),
       getTodos(),
       supabase.from("focus_sessions").select("duration, completed_at")
         .eq("user_id", user.id).gte("completed_at", monday.toISOString()),
-      countDueCards(),
-      supabase.from("xp_events").select("id", { count: "exact", head: true }).eq("source", "review").eq("day", localDay()),
-      supabase.from("cards").select("id", { count: "exact", head: true }),
+      supabase.rpc("garden"),
       supabase.from("xp_events").select("id", { count: "exact", head: true }).in("source", ["task", "daily"]).eq("day", localDay()),
     ])
     // Nouvel inscrit : parcours d'accueil d'abord
@@ -188,7 +184,7 @@ export default function DashboardPage() {
     setProfile(p as ProfileLite)
     setTodos(t ?? [])
     setSessions(s ?? [])
-    setCardsDue(due); setReviewedToday(reviewed ?? 0); setHasCards((nCards ?? 0) > 0); setTasksToday(tasksDone ?? 0)
+    setGardenPts((g as GardenData | null)?.points ?? 0); setTasksToday(tasksDone ?? 0)
     setLoading(false)
   }
 
@@ -237,17 +233,9 @@ export default function DashboardPage() {
   pending.sort((a, b) => (order[a.priority] ?? 1) - (order[b.priority] ?? 1))
   const nextTask = pending[0]
   const doneTodayTasks = tasksToday > 0
+  const garden = nextItem(gardenPts)
 
   const steps: Step[] = [
-    hasCards ? {
-      key: "cards", icon: Layers, href: "/reviser/session", cta: "Réviser",
-      title: cardsDue > 0 ? `Revoir ${cardsDue} fiche${cardsDue > 1 ? "s" : ""}` : "Fiches à jour",
-      detail: cardsDue > 0 ? `≈ ${Math.max(1, Math.round(cardsDue * 8 / 60))} min · +2 XP par fiche` : `${reviewedToday} révisée${reviewedToday > 1 ? "s" : ""} aujourd'hui`,
-      done: cardsDue === 0,
-    } : {
-      key: "cards", icon: Layers, href: "/reviser", cta: "Créer",
-      title: "Crée tes premières fiches", detail: "Question / réponse : Kanzen te les redemande au bon moment", done: false,
-    },
     {
       key: "focus", icon: Timer, href: "/focus", cta: "Lancer",
       title: todayMinutes >= dailyGoal ? `${fmtMin(todayMinutes)} de focus` : `${fmtMin(dailyGoal)} de focus`,
@@ -262,6 +250,12 @@ export default function DashboardPage() {
       key: "task", icon: ListChecks, href: "/tasks", cta: "Ajouter",
       title: doneTodayTasks ? "Tâches terminées" : "Note une tâche à faire", detail: doneTodayTasks ? "Plus rien en attente" : "Un devoir, un exposé, un chapitre…",
       done: doneTodayTasks,
+    },
+    {
+      key: "garden", icon: Flower2, href: "/jardin", cta: "Voir",
+      title: todayMinutes > 0 ? `Ton jardin a poussé de ${fmtMin(todayMinutes)}` : "Fais pousser ton jardin",
+      detail: garden ? `Encore ${fmtMinutes(garden.at - gardenPts)} de focus pour ${garden.name.charAt(0).toLowerCase() + garden.name.slice(1)}` : "Ton jardin est complet. Bravo !",
+      done: todayMinutes > 0,
     },
   ]
 
@@ -310,7 +304,7 @@ export default function DashboardPage() {
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="min-w-0">
           <DayPlan steps={steps} />
           <div className="mt-4">
-            <JustFive cardsDue={cardsDue} tasks={pending.map(t => t.title)} subjects={subjects} />
+            <JustFive tasks={pending.map(t => t.title)} subjects={subjects} />
           </div>
         </motion.div>
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="flex min-w-0 flex-col gap-5">
