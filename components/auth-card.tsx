@@ -34,5 +34,5 @@ export function AuthCard({ title, subtitle, children }: { title: string; subtitl
 }
 
 export const authInput = "pl-10 h-12 bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl text-white placeholder:text-white/55"
-export const authButton = "w-full h-12 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+export const authButton = "w-full h-12 rounded-xl text-sm font-bold text-on-brand flex items-center justify-center gap-2 transition-all disabled:opacity-50"
 export const authButtonStyle = { background: "var(--brand)", boxShadow: "0 8px 24px color-mix(in srgb, var(--brand) 35%, transparent)" }
