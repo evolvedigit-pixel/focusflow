@@ -206,7 +206,7 @@ export default function LandingPage() {
         <div className="mx-auto max-w-6xl space-y-28">
           {highlights.map((f, i) => (
             <div key={f.title} className="reveal grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-              <div className={i % 2 === 1 ? "lg:order-2" : ""}>
+              <div className={i % 2 === 1 ? "min-w-0 lg:order-2" : "min-w-0"}>
                 <p className="mb-3 inline-flex items-center gap-2 text-sm font-semibold" style={{ color: f.color }}>
                   <f.icon className="h-4 w-4" /> {f.tag}
                 </p>
@@ -221,7 +221,7 @@ export default function LandingPage() {
                   ))}
                 </ul>
               </div>
-              <div className={i % 2 === 1 ? "lg:order-1" : ""}>
+              <div className={i % 2 === 1 ? "min-w-0 lg:order-1" : "min-w-0"}>
                 {f.img ? <BrowserFrame src={f.img} alt={f.alt} /> : <TownDemo />}
               </div>
             </div>

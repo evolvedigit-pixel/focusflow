@@ -59,7 +59,7 @@ export function TownDemo() {
   const ghost = buying && hover ? { item: buying, x: hover.x, y: hover.y, flip: false, ok: free(buying, hover.x, hover.y) } : null
 
   return (
-    <div className="relative mx-auto max-w-xl">
+    <div className="relative mx-auto w-full min-w-0 max-w-xl">
       <div className="overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl">
         <div className="relative">
           <TownMap objects={objects} ground={START_GROUND} night={theme === "night"} ghost={ghost} showGrid={!!buying}
