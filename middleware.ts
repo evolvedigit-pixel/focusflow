@@ -34,9 +34,14 @@ export async function middleware(request: NextRequest) {
   const protectedPaths = [
     '/dashboard', '/planner', '/habits', '/tasks',
     '/focus', '/journal', '/leaderboard', '/profile', '/share',
-    '/analytics', '/daily', '/goals', '/settings', '/bienvenue', '/reviser', '/salle',
+    '/analytics', '/daily', '/goals', '/settings', '/bienvenue', '/reviser', '/salle', '/jardin',
   ]
   const isProtected = protectedPaths.some(p => pathname.startsWith(p))
+
+  // Les anciennes fiches de révision ont laissé place au jardin
+  if (pathname === '/reviser' || pathname.startsWith('/reviser/')) {
+    return NextResponse.redirect(new URL(user ? '/jardin' : '/', request.url))
+  }
  
   // Lien d'invitation d'une salle : page d'accueil publique si pas connecté
   const salle = pathname.match(/^\/salle\/([A-Za-z0-9]{4,12})\/?$/)

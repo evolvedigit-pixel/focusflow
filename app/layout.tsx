@@ -25,7 +25,7 @@ const geistMono = Geist_Mono({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://focusflow-omega-roan.vercel.app"
 const description =
-  "Kanzen transforme tes révisions en jeu de progression : timer Pomodoro, fiches de révision à répétition espacée, XP, séries de jours, planning et classement. Gratuit, pensé pour les étudiants."
+  "Kanzen transforme tes révisions en jeu de progression : timer Pomodoro, un jardin japonais à construire avec tes sessions, XP, séries de jours, planning et classement. Gratuit, pensé pour les étudiants."
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   description,
   applicationName: "Kanzen",
   appleWebApp: { capable: true, title: "Kanzen", statusBarStyle: "default" },
-  keywords: ["pomodoro", "révisions", "fiches de révision", "flashcards", "répétition espacée", "étudiant", "concentration", "productivité", "habitudes", "planning"],
+  keywords: ["pomodoro", "révisions", "jardin zen", "motivation", "étudiant", "concentration", "productivité", "habitudes", "planning"],
   openGraph: {
     type: "website",
     locale: "fr_FR",

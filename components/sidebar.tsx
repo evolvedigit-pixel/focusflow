@@ -5,11 +5,10 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 import {
-  Sun, Timer, Trophy, User, Layers, MoreHorizontal,
+  Sun, Timer, Trophy, User, MoreHorizontal,
   X, CalendarDays, BookOpen, LogOut, CheckSquare, Activity, Settings, BarChart2, Star, Flame, Users,
+  Flower2,
 } from "lucide-react"
-import { countDueCards } from "@/lib/flashcards"
-import { XP_EVENT } from "@/lib/xp"
 import { Logo } from "@/components/logo"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { useState, useEffect } from "react"
@@ -21,7 +20,6 @@ const navGroups = [
   { title:"Travailler", items:[
     { href:"/dashboard",   icon:Sun,             label:"Aujourd'hui"     },
     { href:"/focus",       icon:Timer,           label:"Focus"           },
-    { href:"/reviser",     icon:Layers,          label:"Réviser"         },
     { href:"/salle",       icon:Users,           label:"Salle d'étude"   },
     { href:"/tasks",       icon:CheckSquare,     label:"Tâches"          },
   ]},
@@ -31,6 +29,7 @@ const navGroups = [
     { href:"/goals",       icon:Star,            label:"Objectifs"       },
   ]},
   { title:"Progresser", items:[
+    { href:"/jardin",      icon:Flower2,         label:"Mon jardin"      },
     { href:"/analytics",   icon:BarChart2,       label:"Analyse"         },
     { href:"/leaderboard", icon:Trophy,          label:"Classement"      },
     { href:"/journal",     icon:BookOpen,        label:"Journal"         },
@@ -54,7 +53,7 @@ const moreItems = [
 const tabs = [
   { href:"/dashboard", icon:Sun,          label:"Aujourd'hui" },
   { href:"/focus",     icon:Timer,        label:"Focus"       },
-  { href:"/reviser",   icon:Layers,       label:"Réviser"     },
+  { href:"/jardin",    icon:Flower2,      label:"Jardin"      },
   { href:"/planner",   icon:CalendarDays, label:"Planning"    },
 ]
 
@@ -87,15 +86,8 @@ export function Sidebar() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [profile, setProfile]       = useState<Profile|null>(null)
   const [avatarUrl, setAvatarUrl]   = useState<string|null>(null)
-  const [dueCount, setDueCount]     = useState(0)
 
   useEffect(() => { setMobileOpen(false) }, [pathname])
-  useEffect(() => {
-    const refresh = () => { countDueCards().then(setDueCount).catch(() => {}) }
-    refresh()
-    window.addEventListener(XP_EVENT, refresh)
-    return () => window.removeEventListener(XP_EVENT, refresh)
-  }, [pathname])
 
   useEffect(() => {
     const supabase = createClient()
@@ -165,9 +157,6 @@ export function Sidebar() {
                 className={cn("relative flex flex-col items-center gap-0.5 py-2.5 text-xs font-medium", active ? "text-brand" : "text-white/60")}>
                 <span className="relative">
                   <t.icon className="h-[22px] w-[22px]"/>
-                  {t.href === "/reviser" && dueCount > 0 && (
-                    <span className="absolute -right-2.5 -top-1.5 min-w-[18px] rounded-full bg-brand px-1 text-center text-[11px] font-bold leading-[18px] text-on-brand">{dueCount > 99 ? "99+" : dueCount}</span>
-                  )}
                 </span>
                 {t.label}
               </Link>

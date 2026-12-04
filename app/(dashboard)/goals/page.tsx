@@ -46,7 +46,7 @@ const GOAL_SUGGESTIONS = [
   { title:"Avoir mon bac avec mention", emoji:"🎓", color:"var(--brand)" },
   { title:"Valider mon semestre",       emoji:"📚", color:"var(--brand)" },
   { title:"Gagner 2 points en maths",   emoji:"📈", color:"var(--gold)" },
-  { title:"Finir mes fiches avant les partiels", emoji:"🗂️", color:"var(--brand)" },
+  { title:"Revoir tout le programme avant les partiels", emoji:"🗂️", color:"var(--brand)" },
   { title:"Réviser 1 h chaque jour",    emoji:"⏱️", color:"var(--gold)" },
   { title:"Préparer mon dossier Parcoursup", emoji:"📝", color:"var(--brand)" },
 ]

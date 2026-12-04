@@ -213,7 +213,7 @@ export default function AnalyticsPage() {
           .eq("user_id", user.id).gte("completed_at", yearAgo.toISOString())
           .order("completed_at", { ascending: true }),
         supabase.from("profiles").select("longest_streak, streak").eq("id", user.id).single(),
-        // Toute l'XP (focus, fiches, tâches, journal…), pas seulement celle des sessions
+        // Toute l'XP (focus, tâches, journal…), pas seulement celle des sessions
         supabase.from("xp_events").select("day, amount").eq("user_id", user.id).gte("day", dayKey(twoWeeks)),
       ])
       setXpDays((xp ?? []) as { day: string; amount: number }[])
