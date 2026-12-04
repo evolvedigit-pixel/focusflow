@@ -70,6 +70,7 @@ export async function loadPrefs(): Promise<Prefs> {
   const supabase = createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return getPrefs()
+  await queue // ne pas relire la base pendant qu'un enregistrement est en cours
   const { data } = await supabase.from("profiles").select("prefs").eq("id", user.id).single()
   const p = merge(data?.prefs)
   cache(p)
@@ -82,14 +83,20 @@ export async function loadPrefs(): Promise<Prefs> {
 export async function savePrefs(patch: Partial<Prefs>): Promise<Prefs> {
   const next = merge({ ...getPrefs(), ...patch, tz: patch.tz ?? getPrefs().tz ?? browserTz() })
   cache(next)
-  const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (user) {
-    const { error } = await supabase.from("profiles").update({ prefs: next }).eq("id", user.id)
+  // Les enregistrements partent l'un après l'autre, et chacun envoie la version la plus récente :
+  // deux clics rapides ne peuvent plus s'écraser.
+  const run = queue.then(async () => {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return
+    const { error } = await supabase.from("profiles").update({ prefs: getPrefs() }).eq("id", user.id)
     if (error) throw error
-  }
+  })
+  queue = run.catch(() => {})
+  await run
   return next
 }
+let queue: Promise<void> = Promise.resolve()
 
 /** Préférences à jour en direct dans un composant */
 export function usePrefs() {
