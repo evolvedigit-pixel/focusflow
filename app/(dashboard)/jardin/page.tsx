@@ -236,10 +236,10 @@ function Garden() {
         <AnimatePresence>
           {mode && modeItem && (
             <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 20, opacity: 0 }}
-              className="absolute inset-x-3 bottom-3 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface/95 p-2.5 shadow-xl backdrop-blur">
+              className="flex flex-wrap items-center gap-2 border-t border-line bg-surface/95 p-2.5">
               <ItemPreview item={mode.item} className="h-11 w-11 flex-shrink-0" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-white">{modeItem.name}{mode.kind === "buy" && <span className="ml-1.5 font-semibold text-gold">· {modeItem.price} pièces</span>}</p>
+                <p className="truncate text-sm font-bold text-white">{modeItem.name}{mode.kind === "buy" && <span className="ml-1.5 whitespace-nowrap font-semibold text-gold">{modeItem.price} pièces</span>}</p>
                 <p className="text-xs text-white/65">
                   {!ghostAt ? (modeItem.cat === "sol" ? "Touche les cases à peindre." : "Touche une case pour choisir l'emplacement.")
                     : ghost?.ok ? "Touche encore la case, ou valide." : modeItem.cat === "sol" && balance < modeItem.price ? "Plus assez de pièces." : "Place impossible ici."}
@@ -261,7 +261,7 @@ function Garden() {
         <AnimatePresence>
           {!mode && sel && (
             <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 20, opacity: 0 }}
-              className="absolute inset-x-3 bottom-3 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface/95 p-2.5 shadow-xl backdrop-blur">
+              className="flex flex-wrap items-center gap-2 border-t border-line bg-surface/95 p-2.5">
               <ItemPreview item={sel.item} className="h-11 w-11 flex-shrink-0" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-bold text-white">{ITEM[sel.item]?.name}</p>
