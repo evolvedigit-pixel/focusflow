@@ -1,5 +1,6 @@
 "use client"
 
+import { loadPrefs } from "@/lib/prefs"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
@@ -109,6 +110,7 @@ export function Sidebar() {
     }
 
     loadProfile()
+    loadPrefs().catch(() => {})
 
     // Rafraîchir quand une session focus est terminée
     const handler = () => loadProfile()

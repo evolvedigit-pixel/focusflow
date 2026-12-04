@@ -492,3 +492,11 @@ html[data-theme="day"] {
   --color-rose-500: #d9487c;
   --color-rose-600: #d9487c;
 }
+
+/* Classement : l'élève connecté pulse doucement sur la montagne */
+@keyframes kz-me-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 55%, transparent); }
+  50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--brand) 0%, transparent); }
+}
+.kz-me-pulse { animation: kz-me-pulse 2.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .kz-me-pulse { animation: none; } }
