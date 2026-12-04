@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Kanzen — Révise mieux, pas plus",
     short_name: "Kanzen",
-    description: "Focus, jardin zen, planning et progression pour les étudiants.",
+    description: "Focus, jardin japonais, planning et progression pour les étudiants.",
     lang: "fr",
     start_url: "/dashboard",
     scope: "/",

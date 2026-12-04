@@ -25,7 +25,7 @@ const geistMono = Geist_Mono({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://focusflow-omega-roan.vercel.app"
 const description =
-  "Kanzen transforme tes révisions en jeu de progression : timer Pomodoro, un jardin zen qui pousse avec chaque minute de travail, XP, séries de jours, planning et classement. Gratuit, pensé pour les étudiants."
+  "Kanzen transforme tes révisions en jeu de progression : timer Pomodoro, un jardin japonais à construire avec tes sessions, XP, séries de jours, planning et classement. Gratuit, pensé pour les étudiants."
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

@@ -9,7 +9,7 @@ import {
 } from "lucide-react"
 import { Logo } from "@/components/logo"
 import { SkyBackdrop } from "@/components/sky-backdrop"
-import { GardenDemo } from "@/components/garden-demo"
+import { TownDemo } from "@/components/town-demo"
 
 // ── Contenu ──────────────────────────────────────────────────────────────────
 const highlights = [
@@ -22,9 +22,9 @@ const highlights = [
   },
   {
     icon: Flower2, tag: "Ton jardin", color: "var(--brand)",
-    title: "Un jardin zen qui pousse avec toi",
-    text: "Chaque minute de focus fait pousser ton jardin : une pierre, des bambous, un étang, des carpes koï, un cerisier… Si tu quittes l'onglet pendant une session, quelques pétales tombent. Essaie : fais glisser le temps de focus.",
-    points: ["14 éléments à débloquer", "Le cerisier fleurit quand tu viens souvent", "Visite le jardin de tes amis"],
+    title: "Construis ton jardin japonais",
+    text: "Chaque session de focus te rapporte des pièces, et plus elle est longue, plus le bonus est grand. Avec tes pièces, achète cerisiers, ponts rouges, lanternes, maisons, temples ou pagodes, et place-les où tu veux. Essaie ici :",
+    points: ["Plus de 30 éléments japonais", "Une session de 90 min rapporte le double", "Visite le jardin de tes amis"],
     img: "", alt: "",
   },
   {
@@ -168,7 +168,7 @@ export default function LandingPage() {
               Révise mieux,<br /><span className="text-brand">pas plus.</span>
             </h1>
             <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-white/60">
-              Des sessions de focus courtes, un jardin zen qui pousse avec chaque minute de travail et tes progrès sous les yeux. Pour que réviser devienne une habitude, pas une corvée.
+              Des sessions de focus courtes, un jardin japonais à construire avec chaque session et tes progrès sous les yeux. Pour que réviser devienne une habitude, pas une corvée.
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link href="/signup">
@@ -222,7 +222,7 @@ export default function LandingPage() {
                 </ul>
               </div>
               <div className={i % 2 === 1 ? "lg:order-1" : ""}>
-                {f.img ? <BrowserFrame src={f.img} alt={f.alt} /> : <GardenDemo />}
+                {f.img ? <BrowserFrame src={f.img} alt={f.alt} /> : <TownDemo />}
               </div>
             </div>
           ))}

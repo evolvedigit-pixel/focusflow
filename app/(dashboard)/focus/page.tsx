@@ -17,6 +17,7 @@ import {
   CloudRain, Trees, Waves, Flame, Moon, BookOpen, SlidersHorizontal, Users,
 } from "lucide-react"
 import Link from "next/link"
+import { coinsFor } from "@/lib/town"
 import { cn } from "@/lib/utils"
 
 const AMBIENT_SOUNDS = [
@@ -45,7 +46,7 @@ export default function FocusPage() {
   const [petalsFalling, setPetalsFalling]     = useState<string | null>(null)
   const [askContinue, setAskContinue]         = useState(false)
   const [stoppedProud, setStoppedProud]       = useState(false)
-  // Temps passé hors de Kanzen pendant la session en cours (le jardin pousse moitié moins au-delà d'1 min)
+  // Temps passé hors de Kanzen pendant la session en cours (moitié moins de pièces au-delà d'1 min)
   const awaySec  = useRef(0)
   const hiddenAt = useRef<number | null>(null)
   const modeChoiceTimeout = useRef<NodeJS.Timeout | undefined>(undefined)
@@ -89,7 +90,7 @@ export default function FocusPage() {
       let away = awaySec.current
       if (hiddenAt.current !== null) away += Math.max(0, (Math.min(Date.now(), ended.endAt ?? Date.now()) - hiddenAt.current) / 1000)
       const distracted = away >= 60
-      setGardenGain(distracted ? Math.round(minutes / 2) : minutes)
+      setGardenGain(coinsFor(minutes, distracted))
       awaySec.current = 0; hiddenAt.current = document.hidden ? Date.now() : null
       createFocusSession({ session_type: ended.type, duration: minutes, subject: ended.subject, distracted })
         .then(r => {
@@ -132,10 +133,10 @@ export default function FocusPage() {
       const label = dt < 60 ? `${Math.round(dt)} s` : `${Math.round(dt / 60)} min`
       setPetalsFalling(
         awaySec.current >= 60 && before < 60
-          ? `Tu as quitté Kanzen ${label} : des pétales sont tombés. Cette session ne fera pousser ton jardin qu'à moitié.`
+          ? `Tu as quitté Kanzen ${label} : des pétales sont tombés. Cette session rapportera moitié moins de pièces.`
           : awaySec.current >= 60
             ? `Encore ${label} hors de Kanzen : des pétales tombent.`
-            : `Tu as quitté Kanzen ${label}. Au-delà d'une minute, des pétales tombent de ton cerisier.`)
+            : `Tu as quitté Kanzen ${label}. Au-delà d'une minute, ta session rapporte moitié moins de pièces.`)
       setTimeout(() => setPetalsFalling(null), 6500)
     }
     document.addEventListener("visibilitychange", onVis)
@@ -336,7 +337,7 @@ export default function FocusPage() {
             <span className="font-display font-extrabold text-white" style={{ fontSize: big ? 120 : 84, lineHeight: 1 }}>{finishedText}</span>
             <span className="mt-3 text-2xl font-bold text-gold">{finishedSub}</span>
             {justFinished === "focus" && gardenGain !== null && (
-              <Link href="/jardin" className="mt-2 text-sm font-semibold text-white/75 hover:text-white">+{gardenGain} min dans ton jardin</Link>
+              <Link href="/jardin" className="mt-2 text-sm font-semibold text-white/75 hover:text-white">+{gardenGain} pièces pour ton jardin</Link>
             )}
           </motion.div>
         ) : (

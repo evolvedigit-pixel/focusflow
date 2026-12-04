@@ -15,7 +15,7 @@ import { usePrefs, effectiveStreak, isRestDay } from "@/lib/prefs"
 import { JustFive } from "@/components/just-five"
 import { createClient } from "@/lib/supabase/client"
 import { getStudyProfile, daysUntil } from "@/lib/study"
-import { nextItem, fmtMinutes, type GardenData } from "@/lib/garden"
+import { coinsFor } from "@/lib/town"
 
 // Couleurs avec un sens fixe dans toute l'app
 //   violet = action · orange = série · ambre = XP · vert = réussi
@@ -154,7 +154,7 @@ export default function DashboardPage() {
   const [sessions, setSessions] = useState<SessionLite[]>([])
   const [goalH, setGoalH] = useState(10)
   const [exam, setExam] = useState<{ name: string; days: number } | null>(null)
-  const [gardenPts, setGardenPts] = useState(0)
+  const [coins, setCoins] = useState(0)
   const [tasksToday, setTasksToday] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -173,7 +173,7 @@ export default function DashboardPage() {
       getTodos(),
       supabase.from("focus_sessions").select("duration, completed_at")
         .eq("user_id", user.id).gte("completed_at", monday.toISOString()),
-      supabase.rpc("garden"),
+      supabase.rpc("town_balance"),
       supabase.from("xp_events").select("id", { count: "exact", head: true }).in("source", ["task", "daily"]).eq("day", localDay()),
     ])
     // Nouvel inscrit : parcours d'accueil d'abord
@@ -184,7 +184,7 @@ export default function DashboardPage() {
     setProfile(p as ProfileLite)
     setTodos(t ?? [])
     setSessions(s ?? [])
-    setGardenPts((g as GardenData | null)?.points ?? 0); setTasksToday(tasksDone ?? 0)
+    setCoins((g as number | null) ?? 0); setTasksToday(tasksDone ?? 0)
     setLoading(false)
   }
 
@@ -233,7 +233,6 @@ export default function DashboardPage() {
   pending.sort((a, b) => (order[a.priority] ?? 1) - (order[b.priority] ?? 1))
   const nextTask = pending[0]
   const doneTodayTasks = tasksToday > 0
-  const garden = nextItem(gardenPts)
 
   const steps: Step[] = [
     {
@@ -253,8 +252,8 @@ export default function DashboardPage() {
     },
     {
       key: "garden", icon: Flower2, href: "/jardin", cta: "Voir",
-      title: todayMinutes > 0 ? `Ton jardin a poussé de ${fmtMin(todayMinutes)}` : "Fais pousser ton jardin",
-      detail: garden ? `Encore ${fmtMinutes(garden.at - gardenPts)} de focus pour ${garden.name.charAt(0).toLowerCase() + garden.name.slice(1)}` : "Ton jardin est complet. Bravo !",
+      title: todayMinutes > 0 ? "Ton jardin a reçu des pièces" : "Gagne des pièces pour ton jardin",
+      detail: todayMinutes > 0 ? `Tu as ${coins.toLocaleString("fr-FR")} pièces : passe à la boutique` : `Une session de 25 min rapporte ${coinsFor(25)} pièces`,
       done: todayMinutes > 0,
     },
   ]
