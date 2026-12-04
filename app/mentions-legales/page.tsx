@@ -11,9 +11,9 @@ export default function MentionsLegales() {
         <h2>Éditeur du site</h2>
         <ul>
           <li>Nom : {EDITOR.name}</li>
-          <li>Statut : {EDITOR.status}</li>
+          {EDITOR.status && <li>Statut : {EDITOR.status}</li>}
           <li>Contact : <a href={`mailto:${EDITOR.email}`}>{EDITOR.email}</a></li>
-          <li>Directeur de la publication : {EDITOR.name}</li>
+          <li>Directeur de la publication : {EDITOR.director || EDITOR.name}</li>
         </ul>
       </section>
       <section>
