@@ -44,7 +44,7 @@ export default function ReviserPage() {
           <p className="mt-1 text-sm text-white/65">Tes fiches reviennent juste avant que tu les oublies.</p>
         </div>
         <button onClick={() => setCreating(true)}
-          className="flex items-center gap-1.5 rounded-xl border border-line bg-panel px-3 py-2 text-sm font-medium hover:border-[color-mix(in_srgb,var(--brand)_40%,transparent)]">
+          className="flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-line bg-panel px-3 py-2 text-sm font-medium hover:border-[color-mix(in_srgb,var(--brand)_40%,transparent)]">
           <Plus className="h-4 w-4" /> Nouveau paquet
         </button>
       </div>

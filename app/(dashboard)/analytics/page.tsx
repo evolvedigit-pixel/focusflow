@@ -195,6 +195,7 @@ export default function AnalyticsPage() {
   const [loading, setLoading] = useState(true)
   const [sessions, setSessions] = useState<Session[]>([])
   const [longestStreak, setLongestStreak] = useState(0)
+  const [xpDays, setXpDays] = useState<{ day: string; amount: number }[]>([])
   const [weeklyGoal, setWeeklyGoal] = useState(10) // heures par semaine
   const goalSave = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
@@ -205,13 +206,17 @@ export default function AnalyticsPage() {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) { setLoading(false); return }
       const yearAgo = new Date(); yearAgo.setDate(yearAgo.getDate() - 371)
-      const [{ data }, { data: prof }] = await Promise.all([
+      const twoWeeks = new Date(); twoWeeks.setDate(twoWeeks.getDate() - 15)
+      const [{ data }, { data: prof }, { data: xp }] = await Promise.all([
         supabase.from("focus_sessions")
           .select("duration, xp_earned, session_type, completed_at, subject")
           .eq("user_id", user.id).gte("completed_at", yearAgo.toISOString())
           .order("completed_at", { ascending: true }),
         supabase.from("profiles").select("longest_streak, streak").eq("id", user.id).single(),
+        // Toute l'XP (focus, fiches, tâches, journal…), pas seulement celle des sessions
+        supabase.from("xp_events").select("day, amount").eq("user_id", user.id).gte("day", dayKey(twoWeeks)),
       ])
+      setXpDays((xp ?? []) as { day: string; amount: number }[])
       setSessions((data ?? []) as Session[])
       setLongestStreak(Math.max(prof?.longest_streak ?? 0, prof?.streak ?? 0))
       setLoading(false)
@@ -251,9 +256,16 @@ export default function AnalyticsPage() {
       const subj = s.subject?.trim()
       if (subj) bySubject[subj] = (bySubject[subj] ?? 0) + s.duration
       if (start.getHours() < 8) early = true
-      if (d >= thisMon) { thisWeek[dow(d)] += s.duration; tw.min += s.duration; tw.n++; tw.xp += s.xp_earned }
-      else if (d >= lastMon) { lastWeek[dow(d)] += s.duration; lw.min += s.duration; lw.n++; lw.xp += s.xp_earned }
+      if (d >= thisMon) { thisWeek[dow(d)] += s.duration; tw.min += s.duration; tw.n++ }
+      else if (d >= lastMon) { lastWeek[dow(d)] += s.duration; lw.min += s.duration; lw.n++ }
       if (d >= twelveWeeksAgo) { const k = dayKey(mondayOf(d)); weeks[k] = (weeks[k] ?? 0) + s.duration }
+    }
+
+    for (const e of xpDays) {
+      const [y, m, dd] = e.day.split("-").map(Number)
+      const d = new Date(y, m - 1, dd)
+      if (d >= thisMon) tw.xp += e.amount
+      else if (d >= lastMon) lw.xp += e.amount
     }
 
     const weekCurve = Array.from({ length: 12 }, (_, i) => {
@@ -288,7 +300,7 @@ export default function AnalyticsPage() {
       comparison: DAYS.map((jour, i) => ({ jour, cette: thisWeek[i], passee: lastWeek[i] })),
       tw, lw,
     }
-  }, [sessions, longestStreak])
+  }, [sessions, longestStreak, xpDays])
 
   if (loading) return (
     <div className="flex min-h-[60vh] items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-violet-400" /></div>

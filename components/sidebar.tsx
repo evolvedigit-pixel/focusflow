@@ -63,15 +63,16 @@ function isActivePath(pathname: string, href: string) {
 }
 
 function Avatar({ src, initials, size=40 }: { src:string|null; initials:string; size?:number }) {
-  if (src) {
+  const [broken, setBroken] = useState(false)
+  if (src && !broken) {
     return (
-      <img src={src} alt="avatar"
+      <img src={src} alt="" onError={() => setBroken(true)}
         className="rounded-full object-cover flex-shrink-0"
         style={{ width:size, height:size }}/>
     )
   }
   return (
-    <div className="flex items-center justify-center rounded-full flex-shrink-0 font-bold text-white"
+    <div className="flex items-center justify-center rounded-full flex-shrink-0 font-bold text-on-brand"
       style={{ width:size, height:size, fontSize:size*0.3,
         background:"var(--brand)" }}>
       {initials}

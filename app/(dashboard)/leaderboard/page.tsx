@@ -24,9 +24,11 @@ type LeaderUser = {
 function UserAvatar({ user, size=36 }: { user: LeaderUser; size?: number }) {
   const name = user.display_name ?? user.name ?? user.full_name ?? "?"
   const initials = name.slice(0,2).toUpperCase()
-  if (user.avatar_url) {
+  // Si la photo ne se charge pas (lien expiré, image supprimée), on affiche les initiales
+  const [broken, setBroken] = useState(false)
+  if (user.avatar_url && !broken) {
     return (
-      <img src={user.avatar_url} alt={name}
+      <img src={user.avatar_url} alt="" onError={() => setBroken(true)}
         className="rounded-full object-cover flex-shrink-0"
         style={{ width:size, height:size }}/>
     )
@@ -34,7 +36,7 @@ function UserAvatar({ user, size=36 }: { user: LeaderUser; size?: number }) {
   return (
     <div className="flex items-center justify-center rounded-full flex-shrink-0 font-bold text-white"
       style={{ width:size, height:size, fontSize:size*0.3,
-        background:"linear-gradient(135deg,color-mix(in srgb, var(--brand) 50%, transparent),rgba(99,102,241,0.4))",
+        background:"color-mix(in srgb, var(--brand) 35%, transparent)",
         border:"1px solid color-mix(in srgb, var(--brand) 20%, transparent)" }}>
       {initials}
     </div>

@@ -132,7 +132,7 @@ export default function JournalPage() {
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl bg-gradient-to-r from-white to-white/60 bg-clip-text text-transparent">
             Journal de bord
           </h1>
-          <p className="text-sm text-white/65 mt-0.5 capitalize">{today}</p>
+          <p className="text-sm text-white/65 mt-0.5 first-letter:uppercase">{today}</p>
         </div>
         <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
           onClick={() => setShowNew(true)}
@@ -158,9 +158,9 @@ export default function JournalPage() {
           className="rounded-2xl p-8"
           style={{ background:"color-mix(in srgb, var(--color-white) 2%, transparent)", border:"1px dashed color-mix(in srgb, var(--color-white) 8%, transparent)" }}>
           <div className="text-center mb-6">
-            <motion.div animate={{ y:[0,-8,0] }} transition={{ duration:3, repeat:Infinity }}>
-              <span style={{ fontSize:52 }}>📖</span>
-            </motion.div>
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[color-mix(in_srgb,var(--brand)_14%,transparent)]">
+              <BookOpen className="h-7 w-7 text-brand" />
+            </div>
             <h3 className="mt-4 text-lg font-bold text-white">Ton journal est vide</h3>
             <p className="mt-2 text-sm text-white/65 max-w-sm mx-auto">
               Écrire chaque jour, même 5 minutes, améliore ta clarté mentale et ta discipline. Par quoi tu commences ?
@@ -270,7 +270,7 @@ export default function JournalPage() {
               <h2 className="text-xl font-bold text-gray-800 mb-3">{selectedEntry.title}</h2>
               <p className="text-gray-700 text-sm leading-relaxed whitespace-pre-wrap">{selectedEntry.content}</p>
               <div className="mt-6 pt-3 border-t border-black/[0.08]">
-                <p className="text-xs text-gray-500 capitalize">{formatDateFull(selectedEntry.created_at)}</p>
+                <p className="text-xs text-white/55 first-letter:uppercase">{formatDateFull(selectedEntry.created_at)}</p>
               </div>
             </motion.div>
           </motion.div>
@@ -339,7 +339,7 @@ export default function JournalPage() {
                   <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}
                     onClick={handleSave} disabled={saving||!content.trim()}
                     className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-on-brand bg-brand hover:bg-brand-hover shadow-lg transition-all disabled:opacity-50">
-                    {saving ? "Enregistrement..." : "📌 Épingler la note"}
+                    {saving ? "Enregistrement…" : "Enregistrer la note"}
                   </motion.button>
                   <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}
                     onClick={() => setShowNew(false)}

@@ -275,7 +275,7 @@ export default function HabitsPage() {
         className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl bg-gradient-to-r from-white to-white/60 bg-clip-text text-transparent">
-            Suivi des Habitudes
+            Suivi des habitudes
           </h1>
           <p className="text-sm text-white/65 mt-0.5">Ta seule habitude à prendre, c'est celle de remplir ce tableau !</p>
         </div>

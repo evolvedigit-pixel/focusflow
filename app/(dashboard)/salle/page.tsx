@@ -71,7 +71,7 @@ export default function SallesPage() {
         <h2 className="flex items-center gap-2 font-semibold"><Link2 className="h-5 w-5 text-brand" /> Rejoindre avec un code</h2>
         <div className="mt-3 flex gap-2">
           <input value={code} onChange={e => setCode(e.target.value)} onKeyDown={e => e.key === "Enter" && join()}
-            placeholder="Code à 6 lettres ou lien" className={field + " font-mono uppercase tracking-widest"} aria-label="Code de la salle" />
+            placeholder="Code ou lien" className={field + " min-w-0 font-mono uppercase tracking-wider placeholder:normal-case placeholder:tracking-normal placeholder:font-sans"} aria-label="Code de la salle" />
           <button onClick={join} disabled={busy || code.trim().length < 4}
             className="flex-shrink-0 rounded-xl border border-line bg-panel px-4 text-sm font-semibold hover:border-[color-mix(in_srgb,var(--brand)_40%,transparent)] disabled:opacity-50">Rejoindre</button>
         </div>

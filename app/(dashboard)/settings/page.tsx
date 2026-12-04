@@ -79,7 +79,7 @@ export default function SettingsPage() {
   // ── Changer le mot de passe ────────────────────────────────────────────────
   async function handleChangePassword() {
     if (!newPwd) { flash("Saisis un nouveau mot de passe", "error"); return }
-    if (newPwd.length < 6) { flash("Minimum 6 caractères", "error"); return }
+    if (newPwd.length < 8) { flash("8 caractères minimum", "error"); return }
     if (newPwd !== confirmPwd) { flash("Les mots de passe ne correspondent pas", "error"); return }
 
     setSavingPwd(true)
@@ -200,12 +200,12 @@ export default function SettingsPage() {
         <GlassCard className="p-6">
           <div className="flex items-center gap-3 mb-5">
             <div className="w-10 h-10 rounded-xl flex items-center justify-center"
-              style={{ background:"rgba(6,182,212,0.15)", border:"1px solid rgba(6,182,212,0.25)" }}>
-              <Lock className="h-5 w-5 text-cyan-400"/>
+              style={{ background:"color-mix(in srgb, var(--brand) 14%, transparent)", border:"1px solid color-mix(in srgb, var(--brand) 25%, transparent)" }}>
+              <Lock className="h-5 w-5 text-brand"/>
             </div>
             <div>
               <h2 className="font-semibold text-white">Mot de passe</h2>
-              <p className="text-xs text-white/65">Minimum 6 caractères</p>
+              <p className="text-xs text-white/65">8 caractères minimum</p>
             </div>
           </div>
           <div className="space-y-3">
@@ -215,7 +215,7 @@ export default function SettingsPage() {
               <div className="relative">
                 <Input value={newPwd} onChange={e => setNewPwd(e.target.value)}
                   placeholder="••••••••" type={showNew ? "text" : "password"}
-                  className="bg-white/[0.04] border-white/[0.08] focus:border-cyan-500/50 rounded-xl pr-10"/>
+                  className="bg-white/[0.04] border-white/[0.08] focus:border-brand rounded-xl pr-10"/>
                 <button onClick={() => setShowNew(!showNew)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-white/55 hover:text-white/60 transition-colors">
                   {showNew ? <EyeOff size={16}/> : <Eye size={16}/>}
@@ -243,7 +243,7 @@ export default function SettingsPage() {
                 <Input value={confirmPwd} onChange={e => setConfirmPwd(e.target.value)}
                   placeholder="••••••••" type={showConfirm ? "text" : "password"}
                   className={cn("bg-white/[0.04] border-white/[0.08] rounded-xl pr-10",
-                    confirmPwd && confirmPwd !== newPwd ? "border-red-500/50" : confirmPwd && confirmPwd === newPwd ? "border-green-500/50" : "focus:border-cyan-500/50")}
+                    confirmPwd && confirmPwd !== newPwd ? "border-red-500/50" : confirmPwd && confirmPwd === newPwd ? "border-green-500/50" : "focus:border-brand")}
                   onKeyDown={e => e.key==="Enter" && handleChangePassword()}/>
                 <button onClick={() => setShowConfirm(!showConfirm)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-white/55 hover:text-white/60 transition-colors">
@@ -260,8 +260,7 @@ export default function SettingsPage() {
 
             <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}
               onClick={handleChangePassword} disabled={savingPwd || !newPwd || !confirmPwd}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-40 transition-all"
-              style={{ background:"linear-gradient(135deg,#0891b2,#06b6d4)", boxShadow:"0 4px 16px rgba(6,182,212,0.3)" }}>
+              className="flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand shadow-lg transition-colors hover:bg-brand-hover disabled:opacity-40">
               {savingPwd ? <Loader2 size={14} className="animate-spin"/> : <Shield size={14}/>}
               {savingPwd ? "Mise à jour..." : "Changer le mot de passe"}
             </motion.button>

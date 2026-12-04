@@ -43,12 +43,12 @@ const GOAL_EMOJIS = [
 ]
 
 const GOAL_SUGGESTIONS = [
-  { title:"Obtenir mon diplôme",     emoji:"🎓", color:"var(--brand)" },
-  { title:"Lire 12 livres cette année", emoji:"📚", color:"#06b6d4" },
-  { title:"Courir un 10km",          emoji:"🏃", color:"#22c55e" },
-  { title:"Apprendre une langue",    emoji:"🌍", color:"#f59e0b" },
-  { title:"Lancer un projet",        emoji:"🚀", color:"#ec4899" },
-  { title:"Économiser 1000€",        emoji:"💰", color:"#6366f1" },
+  { title:"Avoir mon bac avec mention", emoji:"🎓", color:"var(--brand)" },
+  { title:"Valider mon semestre",       emoji:"📚", color:"var(--brand)" },
+  { title:"Gagner 2 points en maths",   emoji:"📈", color:"var(--gold)" },
+  { title:"Finir mes fiches avant les partiels", emoji:"🗂️", color:"var(--brand)" },
+  { title:"Réviser 1 h chaque jour",    emoji:"⏱️", color:"var(--gold)" },
+  { title:"Préparer mon dossier Parcoursup", emoji:"📝", color:"var(--brand)" },
 ]
 
 // ── Carte objectif ────────────────────────────────────────────────────────────
@@ -391,9 +391,9 @@ export default function GoalsPage() {
         <motion.div initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }}
           className="rounded-2xl p-8 text-center"
           style={{ background:"color-mix(in srgb, var(--color-white) 2%, transparent)", border:"1px dashed color-mix(in srgb, var(--color-white) 8%, transparent)" }}>
-          <motion.div animate={{ y:[0,-8,0] }} transition={{ duration:3, repeat:Infinity }}>
-            <span style={{ fontSize:52 }}>🎯</span>
-          </motion.div>
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[color-mix(in_srgb,var(--brand)_14%,transparent)]">
+            <Target className="h-7 w-7 text-brand" />
+          </div>
           <h3 className="mt-4 text-lg font-bold text-white">Aucun objectif pour l'instant</h3>
           <p className="mt-2 text-sm text-white/65 max-w-sm mx-auto">
             Définis tes grandes ambitions et découpe-les en étapes concrètes.
@@ -407,9 +407,8 @@ export default function GoalsPage() {
                   transition={{ delay:0.15+i*0.05 }}
                   whileHover={{ scale:1.05 }} whileTap={{ scale:0.95 }}
                   onClick={() => handleAddGoal({ title:s.title, emoji:s.emoji, color:s.color })}
-                  className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-all"
-                  style={{ background:`${s.color}15`, border:`1px solid ${s.color}30`, color:"color-mix(in srgb, var(--color-white) 70%, transparent)" }}>
-                  <span>{s.emoji}</span> {s.title}
+                  className="flex items-center gap-2 rounded-xl border border-line bg-panel px-3 py-2 text-sm font-medium text-white/80 transition-colors hover:border-[color-mix(in_srgb,var(--brand)_45%,transparent)] hover:text-white">
+                  <Plus className="h-3.5 w-3.5 text-brand" /> {s.title}
                 </motion.button>
               ))}
             </div>

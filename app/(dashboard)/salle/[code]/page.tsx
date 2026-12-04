@@ -36,8 +36,9 @@ function fmt(sec: number) {
 }
 
 function Avatar({ name, url, size = 44 }: { name: string; url: string | null; size?: number }) {
-  return url
-    ? <img src={url} alt="" width={size} height={size} className="flex-shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />
+  const [broken, setBroken] = useState(false)
+  return url && !broken
+    ? <img src={url} alt="" onError={() => setBroken(true)} width={size} height={size} className="flex-shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />
     : <span className="flex flex-shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--brand)_18%,transparent)] font-bold text-brand"
         style={{ width: size, height: size, fontSize: size * 0.4 }}>{(name || "?").charAt(0).toUpperCase()}</span>
 }

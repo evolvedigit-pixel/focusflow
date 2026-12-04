@@ -110,154 +110,80 @@ export default function ShareProgressPage() {
     const W = 1080, H = 1080
     canvas.width = W; canvas.height = H
 
-    // ── Fond dégradé ──
-    const bg = ctx.createLinearGradient(0, 0, W, H)
-    bg.addColorStop(0,   "#0d0d1a")
-    bg.addColorStop(0.5, "#0f0a1e")
-    bg.addColorStop(1,   "#0a0a14")
-    ctx.fillStyle = bg
-    ctx.fillRect(0, 0, W, H)
+    const PINK = "#f7b6c8", GOLD = "#e8b86b", INK = "#fbeef3"
+    const SERIF = "Georgia, 'Times New Roman', serif", SANS = "'Helvetica Neue', Arial, sans-serif"
 
-    // ── Halos ──
-    const halo1 = ctx.createRadialGradient(200, 200, 0, 200, 200, 400)
-    halo1.addColorStop(0, "rgba(124,58,237,0.18)")
-    halo1.addColorStop(1, "transparent")
-    ctx.fillStyle = halo1; ctx.fillRect(0, 0, W, H)
+    // ── Ciel du soir (comme le décor de Kanzen) ──
+    const bg = ctx.createLinearGradient(0, 0, 0, H)
+    bg.addColorStop(0, "#160c22"); bg.addColorStop(0.55, "#2f1740"); bg.addColorStop(1, "#5a2a55")
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H)
 
-    const halo2 = ctx.createRadialGradient(880, 880, 0, 880, 880, 350)
-    halo2.addColorStop(0, "rgba(99,102,241,0.12)")
-    halo2.addColorStop(1, "transparent")
-    ctx.fillStyle = halo2; ctx.fillRect(0, 0, W, H)
+    // Étoiles (toujours au même endroit)
+    let seed = 7
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
+    for (let i = 0; i < 90; i++) {
+      ctx.fillStyle = `rgba(255,240,248,${0.25 + rnd() * 0.6})`
+      ctx.beginPath(); ctx.arc(rnd() * W, rnd() * H * 0.7, rnd() * 1.8 + 0.4, 0, Math.PI * 2); ctx.fill()
+    }
 
-    // ── Bordure arrondie simulée ──
-    ctx.strokeStyle = "rgba(139,92,246,0.25)"
-    ctx.lineWidth = 2
-    roundRect(ctx, 40, 40, W-80, H-80, 32)
-    ctx.stroke()
+    // Lune
+    const moon = ctx.createRadialGradient(860, 190, 0, 860, 190, 150)
+    moon.addColorStop(0, "rgba(255,226,236,0.35)"); moon.addColorStop(1, "transparent")
+    ctx.fillStyle = moon; ctx.fillRect(700, 40, 320, 320)
+    ctx.fillStyle = "#f3dbe6"; ctx.beginPath(); ctx.arc(860, 190, 38, 0, Math.PI * 2); ctx.fill()
+    ctx.fillStyle = "#2a1538"; ctx.beginPath(); ctx.arc(876, 178, 34, 0, Math.PI * 2); ctx.fill()
 
-    // ── Logo + titre ──
-    ctx.fillStyle = "#ffffff"
-    ctx.font = "bold 42px 'Arial'"
+    // Mont Fuji
+    ctx.fillStyle = "#3d2150"
+    ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(330, 880); ctx.lineTo(470, 790); ctx.lineTo(610, 790); ctx.lineTo(750, 880); ctx.lineTo(W, 1000); ctx.lineTo(W, H); ctx.fill()
+    ctx.fillStyle = "#f6e9f0"
+    ctx.beginPath(); ctx.moveTo(470, 790); ctx.lineTo(610, 790); ctx.lineTo(660, 822); ctx.lineTo(620, 812); ctx.lineTo(590, 836); ctx.lineTo(560, 812); ctx.lineTo(525, 838); ctx.lineTo(500, 812); ctx.lineTo(455, 826); ctx.lineTo(420, 822); ctx.fill()
+
+    // ── Titre ──
     ctx.textAlign = "center"
-    ctx.fillText("Kanzen", W/2, 130)
+    ctx.fillStyle = INK; ctx.font = `bold 46px ${SERIF}`
+    ctx.fillText("Kanzen", W / 2, 130)
+    ctx.fillStyle = "rgba(251,238,243,0.6)"; ctx.font = `22px ${SANS}`
+    ctx.fillText("Ma semaine de révisions", W / 2, 172)
 
-    ctx.fillStyle = "rgba(139,92,246,0.7)"
-    ctx.font = "18px 'Arial'"
-    ctx.fillText("Ma progression de la semaine", W/2, 170)
+    // ── Nom ──
+    const name = (profile as Profile & { display_name?: string | null }).display_name ?? profile.name ?? profile.full_name?.split(" ")[0] ?? "Élève"
+    ctx.fillStyle = INK; ctx.font = `bold 54px ${SERIF}`
+    ctx.fillText(name, W / 2, 270)
 
-    // ── Séparateur ──
-    const sep = ctx.createLinearGradient(W*0.2, 0, W*0.8, 0)
-    sep.addColorStop(0, "transparent")
-    sep.addColorStop(0.5, "rgba(139,92,246,0.4)")
-    sep.addColorStop(1, "transparent")
-    ctx.strokeStyle = sep; ctx.lineWidth = 1
-    ctx.beginPath(); ctx.moveTo(W*0.2, 195); ctx.lineTo(W*0.8, 195); ctx.stroke()
+    // ── Heures de focus ──
+    ctx.fillStyle = PINK; ctx.font = `bold 150px ${SERIF}`
+    ctx.fillText(`${weekStats.focusHours}h`, W / 2, 445)
+    ctx.fillStyle = "rgba(251,238,243,0.7)"; ctx.font = `26px ${SANS}`
+    ctx.fillText("de concentration cette semaine", W / 2, 492)
 
-    // ── Nom + rang ──
-    ctx.fillStyle = "#ffffff"
-    ctx.font = "bold 56px 'Arial'"
-    ctx.textAlign = "center"
-    const name = profile.name ?? profile.full_name ?? "Explorateur"
-    ctx.fillText(name, W/2, 280)
-
-    ctx.fillStyle = "rgba(167,139,250,0.8)"
-    ctx.font = "22px 'Arial'"
-    ctx.fillText(getJungleRank(profile.total_focus_hours??0), W/2, 320)
-
-    // ── Grande stat centrale — heures de focus ──
-    const focusGrad = ctx.createLinearGradient(W/2-100, 0, W/2+100, 0)
-    focusGrad.addColorStop(0, "#7c3aed")
-    focusGrad.addColorStop(1, "#a855f7")
-    ctx.fillStyle = focusGrad
-    ctx.font = "bold 140px 'Arial'"
-    ctx.textAlign = "center"
-    ctx.fillText(`${weekStats.focusHours}h`, W/2, 480)
-
-    ctx.fillStyle = "rgba(255,255,255,0.5)"
-    ctx.font = "26px 'Arial'"
-    ctx.fillText("de focus cette semaine", W/2, 520)
-
-    // ── 4 stats ──
+    // ── 4 chiffres ──
     const stats = [
-      { label:"Sessions",   value:`${weekStats.sessionsCount}`,   emoji:"⏱" },
-      { label:"Tâches",     value:`${weekStats.tasksCompleted}`,  emoji:"✅" },
-      { label:"Habitudes",  value:`${weekStats.habitsCompleted}`, emoji:"🌱" },
-      { label:"Série",      value:`${weekStats.streak}j`,         emoji:"🔥" },
+      { label: "Sessions", value: `${weekStats.sessionsCount}` },
+      { label: "Tâches", value: `${weekStats.tasksCompleted}` },
+      { label: "Habitudes", value: `${weekStats.habitsCompleted}` },
+      { label: "Jours de suite", value: `${weekStats.streak}` },
     ]
-
-    const statW = 220, statH = 140, gap = 30
-    const totalW = stats.length * statW + (stats.length-1) * gap
-    const startX = (W - totalW) / 2
-
-    stats.forEach((s, i) => {
-      const x = startX + i * (statW + gap)
-      const y = 580
-
-      // Carte
-      ctx.fillStyle = "rgba(255,255,255,0.04)"
-      roundRect(ctx, x, y, statW, statH, 16)
-      ctx.fill()
-      ctx.strokeStyle = "rgba(139,92,246,0.15)"
-      ctx.lineWidth = 1
-      roundRect(ctx, x, y, statW, statH, 16)
-      ctx.stroke()
-
-      // Emoji
-      ctx.font = "36px 'Arial'"
-      ctx.textAlign = "center"
-      ctx.fillStyle = "#ffffff"
-      ctx.fillText(s.emoji, x + statW/2, y + 52)
-
-      // Valeur
-      ctx.font = "bold 38px 'Arial'"
-      ctx.fillStyle = "#ffffff"
-      ctx.fillText(s.value, x + statW/2, y + 95)
-
-      // Label
-      ctx.font = "16px 'Arial'"
-      ctx.fillStyle = "rgba(255,255,255,0.4)"
-      ctx.fillText(s.label, x + statW/2, y + 125)
+    const statW = 210, statH = 120, gap = 24
+    const startX = (W - (stats.length * statW + (stats.length - 1) * gap)) / 2
+    stats.forEach((st, i) => {
+      const x = startX + i * (statW + gap), y = 545
+      ctx.fillStyle = "rgba(255,255,255,0.07)"; roundRect(ctx, x, y, statW, statH, 20); ctx.fill()
+      ctx.strokeStyle = "rgba(247,182,200,0.25)"; ctx.lineWidth = 1.5; roundRect(ctx, x, y, statW, statH, 20); ctx.stroke()
+      ctx.fillStyle = INK; ctx.font = `bold 46px ${SERIF}`; ctx.fillText(st.value, x + statW / 2, y + 62)
+      ctx.fillStyle = "rgba(251,238,243,0.6)"; ctx.font = `18px ${SANS}`; ctx.fillText(st.label, x + statW / 2, y + 96)
     })
 
-    // ── XP + Niveau ──
-    ctx.fillStyle = "rgba(255,255,255,0.06)"
-    roundRect(ctx, W/2-200, 760, 400, 90, 20)
-    ctx.fill()
-    ctx.strokeStyle = "rgba(139,92,246,0.2)"
-    ctx.lineWidth = 1
-    roundRect(ctx, W/2-200, 760, 400, 90, 20)
-    ctx.stroke()
+    // ── Niveau ──
+    ctx.fillStyle = GOLD; ctx.font = `bold 32px ${SANS}`
+    ctx.fillText(`Niveau ${profile.level}`, W / 2, 728)
+    const xpPct = Math.min(profile.xp / (profile.xp_to_next_level || 500), 1)
+    ctx.fillStyle = "rgba(255,255,255,0.12)"; roundRect(ctx, W / 2 - 180, 748, 360, 10, 5); ctx.fill()
+    if (xpPct > 0) { ctx.fillStyle = GOLD; roundRect(ctx, W / 2 - 180, 748, Math.max(10, 360 * xpPct), 10, 5); ctx.fill() }
 
-    ctx.fillStyle = "#a855f7"
-    ctx.font = "bold 36px 'Arial'"
-    ctx.textAlign = "center"
-    ctx.fillText(`Niveau ${profile.level} · ${profile.xp} XP`, W/2, 810)
-
-    ctx.fillStyle = "rgba(255,255,255,0.35)"
-    ctx.font = "18px 'Arial'"
-    ctx.fillText(`${getPlantEmoji(profile.total_focus_hours??0)} ${getJungleRank(profile.total_focus_hours??0)}`, W/2, 840)
-
-    // ── Barre XP ──
-    const xpPct = Math.min((profile.xp / (profile.xp_to_next_level||100)), 1)
-    ctx.fillStyle = "rgba(255,255,255,0.06)"
-    roundRect(ctx, W/2-200, 870, 400, 10, 5)
-    ctx.fill()
-    const xpGrad = ctx.createLinearGradient(W/2-200, 0, W/2+200, 0)
-    xpGrad.addColorStop(0, "#7c3aed")
-    xpGrad.addColorStop(1, "#a855f7")
-    ctx.fillStyle = xpGrad
-    roundRect(ctx, W/2-200, 870, 400*xpPct, 10, 5)
-    ctx.fill()
-
-    // ── Footer ──
-    ctx.fillStyle = "rgba(255,255,255,0.2)"
-    ctx.font = "20px 'Arial'"
-    ctx.textAlign = "center"
-    ctx.fillText("focusflow-omega-roan.vercel.app", W/2, 970)
-
-    ctx.fillStyle = "rgba(139,92,246,0.5)"
-    ctx.font = "16px 'Arial'"
-    ctx.fillText("#Kanzen #Productivité #Discipline", W/2, 1005)
+    // ── Pied ──
+    ctx.fillStyle = "rgba(251,238,243,0.85)"; ctx.font = `22px ${SANS}`
+    ctx.fillText(`Révise avec moi sur ${window.location.host}`, W / 2, 1010)
 
     setGenerated(true)
   }
@@ -302,27 +228,20 @@ export default function ShareProgressPage() {
 
   return (
     <div className="space-y-6 max-w-2xl mx-auto">
-      <motion.div initial={{ opacity:0, y:-10 }} animate={{ opacity:1, y:0 }}>
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold sm:text-3xl">Partager ma progression</h1>
-            <p className="text-muted-foreground mt-1">Image stylée pour Instagram, Twitter ou Discord</p>
-          </div>
-          <Link href="/dashboard">
-            <button className="text-sm text-white/40 hover:text-white transition-colors">← Retour</button>
-          </Link>
-        </div>
-      </motion.div>
+      <div>
+        <h1 className="text-2xl font-bold sm:text-3xl">Partager ma progression</h1>
+        <p className="mt-1 text-sm text-white/65">Une image de ta semaine, prête pour ta story Instagram, Snap ou Discord.</p>
+      </div>
 
       {loading ? (
         <div className="flex h-64 items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-purple-400"/>
+          <Loader2 className="h-8 w-8 animate-spin text-brand"/>
         </div>
       ) : (
         <>
           {/* Aperçu canvas */}
           <motion.div initial={{ opacity:0, scale:0.95 }} animate={{ opacity:1, scale:1 }} transition={{ delay:0.1 }}
-            className="rounded-2xl overflow-hidden border border-white/[0.08]">
+            className="overflow-hidden rounded-3xl border border-line shadow-[0_24px_60px_rgba(40,10,40,0.25)]">
             <canvas ref={canvasRef} className="w-full h-auto" style={{ aspectRatio:"1/1" }}/>
           </motion.div>
 
@@ -330,20 +249,19 @@ export default function ShareProgressPage() {
           {weekStats && (
             <motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.2 }}>
               <GlassCard className="p-5">
-                <div className="text-xs font-semibold text-white/40 uppercase tracking-wider mb-3">Résumé de la semaine</div>
+                <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-white/60">Ta semaine en chiffres</div>
                 <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
                   {[
-                    { label:"Focus",     value:`${weekStats.focusHours}h`, color:"#a855f7" },
-                    { label:"Sessions",  value:weekStats.sessionsCount,    color:"#06b6d4" },
-                    { label:"Tâches",    value:weekStats.tasksCompleted,   color:"#22c55e" },
-                    { label:"Habitudes", value:weekStats.habitsCompleted,  color:"#f59e0b" },
-                    { label:"Série",     value:`${weekStats.streak}j`,     color:"#f97316" },
-                    { label:"Top jour",  value:weekStats.topDay,           color:"#ec4899" },
+                    { label:"Focus",          value:`${weekStats.focusHours}h` },
+                    { label:"Sessions",       value:weekStats.sessionsCount },
+                    { label:"Tâches",         value:weekStats.tasksCompleted },
+                    { label:"Habitudes",      value:weekStats.habitsCompleted },
+                    { label:"Jours de suite", value:weekStats.streak },
+                    { label:"Meilleur jour",  value:weekStats.topDay },
                   ].map((s,i) => (
-                    <div key={i} className="text-center rounded-xl p-3"
-                      style={{ background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.05)" }}>
-                      <div className="font-bold text-lg" style={{ color:s.color }}>{s.value}</div>
-                      <div className="text-[10px] text-white/30 mt-0.5">{s.label}</div>
+                    <div key={i} className="rounded-xl border border-line bg-white/[0.03] p-3 text-center">
+                      <div className={`text-lg font-bold ${i === 0 ? "text-brand" : "text-white"}`}>{s.value}</div>
+                      <div className="mt-0.5 text-xs text-white/60">{s.label}</div>
                     </div>
                   ))}
                 </div>
@@ -355,20 +273,18 @@ export default function ShareProgressPage() {
           <motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.3 }}
             className="flex gap-3 flex-wrap">
             <button onClick={handleDownload}
-              className="flex-1 flex items-center justify-center gap-2 py-3.5 rounded-xl text-sm font-bold text-white transition-all hover:scale-[1.02]"
-              style={{ background:"linear-gradient(135deg,#7c3aed,#6366f1)", boxShadow:"0 4px 20px rgba(124,58,237,0.4)" }}>
+              className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-brand py-3.5 text-sm font-bold text-on-brand shadow-[0_10px_30px_color-mix(in_srgb,var(--brand)_40%,transparent)] transition-colors hover:bg-brand-hover">
               <Download size={16}/> Télécharger l'image
             </button>
             <button onClick={handleCopy}
-              className="flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-bold transition-all hover:scale-[1.02]"
-              style={{ background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.1)", color:"rgba(255,255,255,0.7)" }}>
-              {copied ? <><Check size={16} className="text-green-400"/> Copié !</> : <><Copy size={16}/> Copier</>}
+              className="flex items-center justify-center gap-2 rounded-2xl border border-line bg-panel px-6 py-3.5 text-sm font-bold text-white/85 hover:text-white">
+              {copied ? <><Check size={16}/> Copiée !</> : <><Copy size={16}/> Copier</>}
             </button>
           </motion.div>
 
           <motion.div initial={{ opacity:0 }} animate={{ opacity:1 }} transition={{ delay:0.4 }}
-            className="text-center text-xs text-white/20">
-            💡 Sur Instagram : télécharge l'image et partage-la en story ou en post carré
+            className="text-center text-xs text-white/60">
+            Sur Instagram : télécharge l'image, puis ajoute-la à ta story ou publie-la en post carré.
           </motion.div>
         </>
       )}

@@ -89,13 +89,13 @@ function SortableTodoRow({
       )}>
 
       {/* Poignée drag */}
-      <button {...attributes} {...listeners}
+      <button {...attributes} {...listeners} aria-label="Déplacer la tâche"
         className="flex-shrink-0 cursor-grab active:cursor-grabbing text-white/55 hover:text-white/50 transition-colors touch-none">
         <GripVertical className="h-4 w-4"/>
       </button>
 
       {/* Checkbox */}
-      <button onClick={onToggle} className="flex-shrink-0 transition-transform hover:scale-110">
+      <button onClick={onToggle} aria-label={todo.completed ? `Rouvrir : ${todo.title}` : `Terminer : ${todo.title}`} className="flex-shrink-0 transition-transform hover:scale-110">
         {todo.completed
           ? <motion.div initial={{ scale:0.5 }} animate={{ scale:1 }} transition={{ type:"spring", stiffness:500 }}>
               <CheckCircle2 style={{ width:20, height:20 }} className="text-green-400"/>
@@ -148,11 +148,11 @@ function SortableTodoRow({
         </span>
         <div className={cn("flex items-center gap-1 transition-opacity",
           todo.completed ? "opacity-0" : "opacity-0 group-hover:opacity-100")}>
-          <button onClick={onEdit}
+          <button onClick={onEdit} aria-label="Modifier"
             className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-white/80 hover:bg-white/[0.08] transition-all">
             <Edit3 className="h-3.5 w-3.5"/>
           </button>
-          <button onClick={onDelete}
+          <button onClick={onDelete} aria-label="Supprimer"
             className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-red-400 hover:bg-red-500/10 transition-all">
             <Trash2 className="h-3.5 w-3.5"/>
           </button>
@@ -273,6 +273,10 @@ function OneOffTasks() {
         </motion.button>
       </motion.div>
 
+      {loading && todos.length===0 && (
+        <div className="flex h-40 items-center justify-center"><Loader2 className="h-7 w-7 animate-spin text-brand"/></div>
+      )}
+
       {/* ÉTAT VIDE */}
       {!loading && todos.length===0 && (
         <motion.div initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.1 }}
@@ -314,10 +318,10 @@ function OneOffTasks() {
           className="rounded-2xl border border-white/[0.07] bg-white/[0.02] backdrop-blur-md px-5 py-4">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm font-medium text-white/70">{completedCount} / {todos.length} tâches terminées</span>
-            <span className="text-sm font-bold text-violet-400">{progressPct}%</span>
+            <span className="text-sm font-bold text-brand">{progressPct}%</span>
           </div>
           <div className="h-2 rounded-full bg-white/[0.08] overflow-hidden">
-            <motion.div className="h-full rounded-full bg-gradient-to-r from-violet-500 to-cyan-500"
+            <motion.div className="h-full rounded-full bg-brand"
               initial={{ width:0 }} animate={{ width:`${progressPct}%` }} transition={{ duration:0.8, ease:"easeOut" }}/>
           </div>
           {progressMsg && <p className="mt-2 text-xs font-medium" style={{ color:progressMsg.color }}>{progressMsg.msg}</p>}
@@ -397,7 +401,7 @@ function OneOffTasks() {
 
           {loading ? (
             <div className="flex h-32 items-center justify-center">
-              <Loader2 className="h-6 w-6 animate-spin text-violet-400"/>
+              <Loader2 className="h-6 w-6 animate-spin text-brand"/>
             </div>
           ) : filtered.length===0 ? (
             <div className="flex flex-col items-center justify-center h-32 text-white/55 gap-2">
@@ -419,7 +423,7 @@ function OneOffTasks() {
                       transition={{ duration:0.9 }}
                       className={cn("flex items-center gap-3 px-5 py-4 group transition-colors hover:bg-white/[0.02]")}>
                       <div className="w-4 flex-shrink-0"/>
-                      <button onClick={() => handleToggle(todo)} className="flex-shrink-0 transition-transform hover:scale-110">
+                      <button onClick={() => handleToggle(todo)} aria-label={todo.completed ? `Rouvrir : ${todo.title}` : `Terminer : ${todo.title}`} className="flex-shrink-0 transition-transform hover:scale-110">
                         {todo.completed
                           ? <CheckCircle2 style={{ width:20, height:20 }} className="text-green-400"/>
                           : <Circle style={{ width:20, height:20 }} className="text-white/55 hover:text-white/50"/>}
@@ -439,11 +443,11 @@ function OneOffTasks() {
                         </div>
                       </div>
                       <div className="flex items-center gap-2 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button onClick={() => setEditingTodo(todo)}
+                        <button onClick={() => setEditingTodo(todo)} aria-label="Modifier"
                           className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-white/80 hover:bg-white/[0.08] transition-all">
                           <Edit3 className="h-3.5 w-3.5"/>
                         </button>
-                        <button onClick={() => handleDelete(todo.id)}
+                        <button onClick={() => handleDelete(todo.id)} aria-label="Supprimer"
                           className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-red-400 hover:bg-red-500/10 transition-all">
                           <Trash2 className="h-3.5 w-3.5"/>
                         </button>
