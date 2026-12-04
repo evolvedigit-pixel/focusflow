@@ -170,11 +170,14 @@ export const ZenGarden = forwardRef<SVGSVGElement, Props>(function ZenGarden({ p
       {/* Cascade */}
       <Appear show={h("cascade")}>
         <g>
-          <path d="M880 470 L 870 400 L 900 372 L 948 376 L 972 410 L 962 470 Z" fill={c.rock} />
-          <path d="M900 372 L 948 376 L 940 392 L 905 390 Z" fill={c.rockLight} />
-          <rect x="908" y="388" width="30" height="96" fill={c.waterLight} opacity=".9" />
-          <motion.path d="M914 390 V 484 M923 390 V 484 M932 390 V 484" stroke={c.water} strokeWidth="2.4" strokeDasharray="10 8"
+          <path d="M866 484 C 856 446, 868 404, 894 382 C 918 362, 960 364, 976 392 C 992 422, 986 458, 978 484 Z" fill={c.rock} />
+          <path d="M894 382 C 918 362, 960 364, 976 392 C 952 384, 922 384, 902 398 Z" fill={c.rockLight} />
+          <path d="M954 400 C 972 420, 976 452, 970 484 L 958 484 C 962 456, 960 428, 948 408 Z" fill={c.rockDark} opacity=".6" />
+          <path d="M912 388 C 910 424, 914 454, 910 490 L 944 490 C 940 454, 944 424, 942 388 Z" fill={c.waterLight} opacity=".95" />
+          <motion.path d="M918 392 C 917 424, 919 456, 917 488 M927 392 V 488 M936 392 C 937 424, 935 456, 937 488" fill="none" stroke={c.water} strokeWidth="2.4" strokeDasharray="10 8"
             animate={{ strokeDashoffset: [0, -36] }} transition={{ duration: 1.2, repeat: Infinity, ease: "linear" }} />
+          <ellipse cx="927" cy="492" rx="30" ry="7" fill={c.waterLight} opacity=".9" />
+          <circle cx="908" cy="490" r="4" fill={c.waterLight} /><circle cx="947" cy="491" r="3.5" fill={c.waterLight} />
         </g>
       </Appear>
 
@@ -209,10 +212,11 @@ export const ZenGarden = forwardRef<SVGSVGElement, Props>(function ZenGarden({ p
         <g>
           <path d="M680 504 Q 780 420 880 504" fill="none" stroke={c.redDark} strokeWidth="14" strokeLinecap="round" />
           <path d="M680 500 Q 780 416 880 500" fill="none" stroke={c.red} strokeWidth="10" strokeLinecap="round" />
-          <path d="M690 478 Q 780 404 870 478" fill="none" stroke={c.red} strokeWidth="4" />
-          {[0.12, 0.3, 0.5, 0.7, 0.88].map(t => {
-            const x = 680 + 200 * t, y = 500 - 4 * 84 * t * (1 - t)
-            return <line key={t} x1={x} y1={y} x2={x} y2={y - 24} stroke={c.red} strokeWidth="4" />
+          <path d="M684 480 Q 780 396 876 480" fill="none" stroke={c.red} strokeWidth="4" strokeLinecap="round" />
+          {[0.04, 0.25, 0.5, 0.75, 0.96].map(t => {
+            // même courbe que le tablier : y = 500 - 168·t·(1 - t)
+            const x = 680 + 200 * t, y = 500 - 168 * t * (1 - t)
+            return <line key={t} x1={x} y1={y} x2={x} y2={y - 20} stroke={c.red} strokeWidth="4" strokeLinecap="round" />
           })}
         </g>
       </Appear>
