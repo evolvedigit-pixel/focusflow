@@ -156,6 +156,10 @@ export default function SignupPage() {
             >
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Créer mon compte"}
             </Button>
+            <p className="text-center text-xs leading-relaxed text-white/55">
+              En créant un compte, tu acceptes les <Link href="/conditions" className="underline hover:text-white/80">conditions d&apos;utilisation</Link> et
+              la <Link href="/confidentialite" className="underline hover:text-white/80">politique de confidentialité</Link>.
+            </p>
           </form>
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
