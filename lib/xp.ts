@@ -4,6 +4,7 @@
 // et décide combien d'XP accorder. Impossible donc de s'en donner à la main.
 
 import { createClient } from "@/lib/supabase/client"
+import { getPrefs } from "@/lib/prefs"
 
 export type XpResult = {
   awarded: number
@@ -20,8 +21,21 @@ export type XpResult = {
 
 export type XpSource = "task" | "habit" | "daily" | "journal" | "goal_step"
 
-/** Date du jour dans le fuseau de l'utilisateur, au format AAAA-MM-JJ */
-export function localDay(d = new Date()): string {
+/** Date d'un instant dans le fuseau de l'utilisateur, au format AAAA-MM-JJ.
+ *  Sans argument : la « journée de révision » en cours, qui peut se terminer après minuit
+ *  si l'élève l'a choisi (ex. une session à 1 h du matin compte pour la veille). */
+export function localDay(d?: Date): string {
+  if (!d) d = new Date(Date.now() - getPrefs().dayEnd * 3600_000)
+  return calendarDay(d)
+}
+
+/** Jour de révision auquel appartient un instant donné (tient compte de la fin de journée choisie) */
+export function studyDay(at: Date | string): string {
+  const t = typeof at === "string" ? new Date(at) : at
+  return calendarDay(new Date(t.getTime() - getPrefs().dayEnd * 3600_000))
+}
+
+function calendarDay(d: Date): string {
   const y = d.getFullYear()
   const m = String(d.getMonth() + 1).padStart(2, "0")
   const day = String(d.getDate()).padStart(2, "0")

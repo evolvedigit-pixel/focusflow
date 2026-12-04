@@ -4,13 +4,14 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { motion } from "framer-motion"
-import { Loader2, Play, Check, ArrowRight, CalendarDays, Flame, Zap, Layers, Timer, ListChecks, AlertTriangle } from "lucide-react"
+import { Loader2, Play, Check, ArrowRight, CalendarDays, Flame, Zap, Layers, Timer, ListChecks, AlertTriangle, Moon } from "lucide-react"
 import { GlassCard } from "@/components/ui/glass-card"
 import { Button } from "@/components/ui/button"
 import { SmartQuote } from "@/components/smart-quote"
 import { DailyQuests } from "@/components/daily-quests"
 import { getTodos, updateTodo, type Todo } from "@/lib/db"
-import { streakMultiplier, localDay, XP_EVENT } from "@/lib/xp"
+import { streakMultiplier, localDay, studyDay, XP_EVENT } from "@/lib/xp"
+import { usePrefs, effectiveStreak, isRestDay } from "@/lib/prefs"
 import { createClient } from "@/lib/supabase/client"
 import { getStudyProfile, daysUntil } from "@/lib/study"
 import { countDueCards } from "@/lib/flashcards"
@@ -158,6 +159,7 @@ export default function DashboardPage() {
   const [tasksToday, setTasksToday] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const { prefs } = usePrefs()
 
   async function load() {
     const supabase = createClient()
@@ -217,12 +219,12 @@ export default function DashboardPage() {
   )
 
   const today = localDay()
-  const todaySessions = sessions.filter(s => localDay(new Date(s.completed_at)) === today)
+  const todaySessions = sessions.filter(s => studyDay(s.completed_at) === today)
   const todayMinutes = todaySessions.reduce((a, s) => a + s.duration, 0)
   const week = Array(7).fill(0)
   for (const s of sessions) week[(new Date(s.completed_at).getDay() + 6) % 7] += s.duration
-  const streak = profile.last_session_date && (profile.last_session_date === today ||
-    profile.last_session_date === localDay(new Date(Date.now() - 86400000))) ? profile.streak : 0
+  const streak = effectiveStreak(profile.streak, profile.last_session_date, today, prefs.restDays)
+  const restToday = isRestDay(today, prefs.restDays)
   const multiplier = streakMultiplier(streak)
   const firstName = (profile.display_name ?? profile.name ?? "").split(" ")[0] || "toi"
 
@@ -261,7 +263,8 @@ export default function DashboardPage() {
   ]
 
   const hour = new Date().getHours()
-  const streakInDanger = streak > 0 && todaySessions.length === 0 && hour >= 17
+  const streakInDanger = streak > 0 && todaySessions.length === 0 && (hour >= 17 || hour < prefs.dayEnd) && !restToday
+  const deadline = prefs.dayEnd > 0 ? `${prefs.dayEnd} h du matin` : "minuit"
   const rawDate = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })
   const dateLabel = rawDate.charAt(0).toUpperCase() + rawDate.slice(1)
 
@@ -275,6 +278,9 @@ export default function DashboardPage() {
         </div>
         <div className="flex flex-wrap gap-2 text-xs">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--gold)_35%,transparent)] bg-[color-mix(in_srgb,var(--gold)_12%,transparent)] px-3 py-1.5 font-semibold text-gold"><Flame className="h-3.5 w-3.5" /> {streak} jour{streak > 1 ? "s" : ""}</span>
+          {restToday && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-3 py-1.5 font-semibold text-white/80"><Moon className="h-3.5 w-3.5" /> Jour de repos</span>
+          )}
           {multiplier > 1 && (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--gold)_35%,transparent)] bg-[color-mix(in_srgb,var(--gold)_12%,transparent)] px-3 py-1.5 font-semibold text-gold"><Zap className="h-3.5 w-3.5" /> XP ×{multiplier.toString().replace(".", ",")}</span>
           )}
@@ -291,7 +297,7 @@ export default function DashboardPage() {
         <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
           className="flex items-center gap-3 rounded-2xl border border-[color-mix(in_srgb,var(--gold)_45%,transparent)] bg-[color-mix(in_srgb,var(--gold)_12%,transparent)] p-4">
           <AlertTriangle className="h-5 w-5 flex-shrink-0 text-gold" />
-          <p className="flex-1 text-sm"><b>Ta série de {streak} jours est en danger.</b> Une session avant minuit suffit pour la garder.</p>
+          <p className="flex-1 text-sm"><b>Ta série de {streak} jours est en danger.</b> Une session avant {deadline} suffit pour la garder.</p>
           <Link href="/focus" className="flex flex-shrink-0 items-center gap-1.5 rounded-xl bg-brand px-3.5 py-2 text-sm font-semibold text-on-brand"><Play className="h-3.5 w-3.5 fill-current" /> 25 min</Link>
         </motion.div>
       )}

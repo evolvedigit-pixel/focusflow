@@ -8,6 +8,8 @@ import { SkyBackdrop } from "@/components/sky-backdrop"
 import { sessionTypes, createFocusSession } from "@/lib/db"
 import { getStudyProfile, rememberSubject as rememberSubjectInDb } from "@/lib/study"
 import { useFocusTimer, breakMinutesFor, type TimerState } from "@/hooks/use-focus-timer"
+import { getPrefs, savePrefs } from "@/lib/prefs"
+import { playEndSound } from "@/lib/end-sounds"
 import { toggleAmbientSound, stopAllSounds, setAmbientVolume, type AmbientSound } from "@/lib/ambient-sounds"
 import {
   Play, Pause, RotateCcw, Maximize2, Minimize2,
@@ -24,33 +26,6 @@ const AMBIENT_SOUNDS = [
   { id:"fire"   as AmbientSound, label:"Feu",      icon:Flame },
   { id:"night"  as AmbientSound, label:"Nuit",     icon:Moon },
 ]
-
-function playCompletionSound() {
-  try {
-    const ctx   = new (window.AudioContext || (window as any).webkitAudioContext)()
-    const notes = [523.25, 659.25, 783.99, 1046.50]
-    const times = [0, 0.18, 0.36, 0.54]
-    notes.forEach((freq, i) => {
-      const osc  = ctx.createOscillator()
-      const gain = ctx.createGain()
-      const t    = ctx.currentTime + times[i]
-      osc.connect(gain); gain.connect(ctx.destination)
-      osc.type = "sine"; osc.frequency.setValueAtTime(freq, t)
-      gain.gain.setValueAtTime(0, t)
-      gain.gain.linearRampToValueAtTime(0.22, t + 0.04)
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.7)
-      osc.start(t); osc.stop(t + 0.75)
-    })
-    const ding  = ctx.createOscillator()
-    const dGain = ctx.createGain()
-    ding.connect(dGain); dGain.connect(ctx.destination)
-    ding.type = "sine"; ding.frequency.setValueAtTime(1318.5, ctx.currentTime + 1.1)
-    dGain.gain.setValueAtTime(0, ctx.currentTime + 1.1)
-    dGain.gain.linearRampToValueAtTime(0.3, ctx.currentTime + 1.14)
-    dGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 2.2)
-    ding.start(ctx.currentTime + 1.1); ding.stop(ctx.currentTime + 2.3)
-  } catch {}
-}
 
 export default function FocusPage() {
   const [selected, setSelected]           = useState(sessionTypes[0])
@@ -88,7 +63,8 @@ export default function FocusPage() {
 
   function notify(title: string, body: string) {
     if (!prefs.current.notifEnabled) return
-    playCompletionSound()
+    const t = getPrefs().timer
+    playEndSound(t.sound, t.volume)
     if ("Notification" in window && Notification.permission === "granted") {
       try { new Notification(title, { body, icon:"/apple-icon" }) } catch {}
     }
@@ -109,7 +85,10 @@ export default function FocusPage() {
           setTodayStats(p => ({ sessions:p.sessions+1, xp:p.xp+r.xpEarned, minutes:p.minutes+minutes }))
         })
       if (prefs.current.autoBreak) {
-        timer.setPhase("break", breakMinutesFor(minutes, cycle) * 60, { cycle }, true)
+        const pause = getPrefs().timer.pause
+        const breakMin = pause === "auto" ? breakMinutesFor(minutes, cycle)
+          : cycle % 4 === 0 ? Math.min(30, Number(pause) * 2) : Number(pause)
+        timer.setPhase("break", breakMin * 60, { cycle }, true)
       } else {
         timer.setPhase("focus", ended.total, { cycle })
       }
@@ -123,14 +102,13 @@ export default function FocusPage() {
 
   useEffect(() => () => stopAllSounds(), [])
 
-  // Préférences locales (pauses auto, matières déjà utilisées)
-  useEffect(() => {
-    try {
-      const ab = localStorage.getItem("ff-auto-break")
-      if (ab !== null) setAutoBreak(ab === "1")
-    } catch {}
-  }, [])
-  useEffect(() => { try { localStorage.setItem("ff-auto-break", autoBreak ? "1" : "0") } catch {} }, [autoBreak])
+  // Préférences (pauses auto) et matières déjà utilisées
+  useEffect(() => { setAutoBreak(getPrefs().timer.autoBreak) }, [])
+  function toggleAutoBreak() {
+    const next = !autoBreak
+    setAutoBreak(next)
+    savePrefs({ timer: { ...getPrefs().timer, autoBreak: next } }).catch(() => {})
+  }
   useEffect(() => { getStudyProfile().then(p => { if (p) setSubjects(p.subjects) }) }, [])
 
   function rememberSubject(subject: string) {
@@ -141,6 +119,17 @@ export default function FocusPage() {
   // Après rechargement : remettre le bon type de session
   useEffect(() => {
     if (!timer.restored) return
+    // Minuteur au repos : on prépare la session choisie dans les Paramètres
+    const idle = state.phase === "focus" && state.endAt === null && state.remaining === state.total
+    if (idle) {
+      const pt = getPrefs().timer
+      const def = sessionTypes.find(s => s.id === pt.session) ?? sessionTypes[1]
+      const custom = Math.min(180, Math.max(5, Math.round(pt.custom) || 60))
+      setSelected(def)
+      setCustomDuration(custom)
+      timer.setPhase("focus", (def.id === "creative" ? custom : def.duration) * 60, { type: def.id, cycle: 0 })
+      return
+    }
     const t = sessionTypes.find(s => s.id === state.type)
     if (t) {
       setSelected(t)
@@ -404,7 +393,7 @@ export default function FocusPage() {
                       </span>
                     </label>
                   )}
-                  <button onClick={() => setAutoBreak(v => !v)} role="switch" aria-checked={autoBreak}
+                  <button onClick={toggleAutoBreak} role="switch" aria-checked={autoBreak}
                     className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm text-white/80 hover:bg-white/[0.05]">
                     Pauses automatiques
                     <span className={cn("relative h-5 w-9 rounded-full transition-colors", autoBreak ? "bg-brand" : "bg-white/20")}>

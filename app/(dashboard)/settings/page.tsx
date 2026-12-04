@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import { createClient } from "@/lib/supabase/client"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { StudySettings } from "@/components/study-settings"
+import { RevisionSettings } from "@/components/revision-settings"
 import { CalmToggle } from "@/components/calm-toggle"
 import { GlassCard } from "@/components/ui/glass-card"
 import { Input } from "@/components/ui/input"
@@ -161,6 +162,10 @@ export default function SettingsPage() {
 
       <motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.04 }}>
         <StudySettings />
+      </motion.div>
+
+      <motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.05 }}>
+        <RevisionSettings />
       </motion.div>
 
       {/* ── CHANGER L'EMAIL ── */}
