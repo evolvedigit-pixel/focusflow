@@ -74,15 +74,15 @@ export function TownDemo() {
               )}
             </AnimatePresence>
           </div>
-          {buying && (
-            <div className="absolute inset-x-3 bottom-3 flex items-center gap-2 rounded-2xl bg-surface/95 px-3 py-2 text-sm text-white shadow-xl backdrop-blur">
+        </div>
+
+        {buying && (
+            <div className="flex items-center gap-2 border-t border-line bg-[color-mix(in_srgb,var(--brand)_10%,transparent)] px-3 py-2 text-sm text-white">
               <ItemPreview item={buying} className="h-9 w-9 flex-shrink-0" />
               <span className="flex-1">Touche une case pour poser : <b>{ITEM[buying].name}</b></span>
               <button onClick={() => { setBuying(null); setHover(null) }} aria-label="Annuler" className="text-white/70"><X className="h-4 w-4" /></button>
             </div>
           )}
-        </div>
-
         <div className="space-y-3 border-t border-line p-4">
           <div>
             <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/55">1. Fais une session</p>
