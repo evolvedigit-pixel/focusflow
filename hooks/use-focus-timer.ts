@@ -15,6 +15,7 @@ export type TimerState = {
   type: string           // type de session (pomodoro, deep-work…)
   subject: string        // matière travaillée
   cycle: number          // nombre de sessions de focus terminées dans la série
+  mini?: boolean         // session « Juste 5 minutes » : on demande « on continue ? » à la fin
 }
 
 const KEY = "ff-focus-timer-v1"

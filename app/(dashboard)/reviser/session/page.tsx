@@ -28,6 +28,7 @@ function Session() {
   const params = useSearchParams()
   const deck = params.get("deck") ?? undefined
   const all = params.get("tout") === "1"
+  const mini = params.get("juste") === "5" // « Juste 5 minutes » : 5 fiches, puis « on continue ? »
   const [queue, setQueue] = useState<Card[] | null>(null)
   const [total, setTotal] = useState(0)
   const [shown, setShown] = useState(false)
@@ -37,14 +38,17 @@ function Session() {
   const [last, setLast] = useState<XpResult | null>(null)
   const [levelTo, setLevelTo] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
+  const [remaining, setRemaining] = useState(0)
 
   useEffect(() => {
     const load = all && deck ? getCards(deck) : getDueCards(deck)
     load.then(cards => {
       const shuffled = [...cards].sort(() => Math.random() - 0.5)
-      setQueue(shuffled); setTotal(shuffled.length)
+      const picked = mini ? shuffled.slice(0, 5) : shuffled
+      setQueue(picked); setTotal(picked.length)
+      setRemaining(Math.max(0, cards.length - picked.length))
     })
-  }, [deck, all])
+  }, [deck, all, mini])
 
   const finished = queue !== null && queue.length === 0
   useEffect(() => { if (finished) announceReviewXp(xp, last, levelTo) }, [finished]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -89,6 +93,26 @@ function Session() {
       <p className="text-white/65">Toutes tes fiches sont à jour. Reviens demain !</p>
       <Link href={back} className="mt-2 rounded-xl bg-brand px-5 py-3 font-semibold text-on-brand">Retour</Link>
     </div>
+  )
+
+  if (finished && mini) return (
+    <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }}
+      className="mx-auto flex min-h-[60vh] max-w-sm flex-col items-center justify-center gap-3 text-center">
+      <p className="text-sm font-semibold uppercase tracking-wider text-brand">C'est fait</p>
+      <h1 className="text-3xl font-black">Le plus dur est passé.</h1>
+      <p className="text-white/75">{done} fiche{done > 1 ? "s" : ""} revue{done > 1 ? "s" : ""}{xp > 0 && <> · <b className="text-gold">+{xp} XP</b></>}. On continue un peu ?</p>
+      <div className="mt-3 w-full space-y-2">
+        {remaining > 0 && (
+          <a href="/reviser/session?juste=5" className="block w-full rounded-xl bg-brand py-3 font-semibold text-on-brand">5 fiches de plus</a>
+        )}
+        {remaining > 5 && (
+          <a href="/reviser/session" className="block w-full rounded-xl border border-line bg-panel py-3 font-semibold text-white">Toutes mes fiches du jour ({remaining})</a>
+        )}
+        <Link href="/dashboard" className="block w-full py-2 text-sm font-semibold text-white/60 hover:text-white">
+          {remaining > 0 ? "J'arrête là pour aujourd'hui" : "Toutes tes fiches sont à jour. Retour"}
+        </Link>
+      </div>
+    </motion.div>
   )
 
   if (finished) return (

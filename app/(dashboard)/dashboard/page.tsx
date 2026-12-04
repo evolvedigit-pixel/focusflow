@@ -12,6 +12,7 @@ import { DailyQuests } from "@/components/daily-quests"
 import { getTodos, updateTodo, type Todo } from "@/lib/db"
 import { streakMultiplier, localDay, studyDay, XP_EVENT } from "@/lib/xp"
 import { usePrefs, effectiveStreak, isRestDay } from "@/lib/prefs"
+import { JustFive } from "@/components/just-five"
 import { createClient } from "@/lib/supabase/client"
 import { getStudyProfile, daysUntil } from "@/lib/study"
 import { countDueCards } from "@/lib/flashcards"
@@ -160,6 +161,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const { prefs } = usePrefs()
+  const [subjects, setSubjects] = useState<string[]>([])
 
   async function load() {
     const supabase = createClient()
@@ -194,6 +196,7 @@ export default function DashboardPage() {
     getStudyProfile().then(p => {
       if (!p) return
       setGoalH(p.weeklyGoal)
+      setSubjects(p.subjects)
       const next = p.exams[0]
       if (next) setExam({ name: next.name, days: daysUntil(next.date) })
     })
@@ -306,6 +309,9 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.35fr_1fr]">
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="min-w-0">
           <DayPlan steps={steps} />
+          <div className="mt-4">
+            <JustFive cardsDue={cardsDue} tasks={pending.map(t => t.title)} subjects={subjects} />
+          </div>
         </motion.div>
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="flex min-w-0 flex-col gap-5">
           <GlassCard className="p-5" hover={false}>

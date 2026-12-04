@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils"
 import {
   Sun, Timer, Trophy, User, Layers, MoreHorizontal,
   X, CalendarDays, BookOpen, LogOut, CheckSquare, Activity, Settings, BarChart2, Star, Flame, Users,
+  Flower2,
 } from "lucide-react"
 import { countDueCards } from "@/lib/flashcards"
 import { XP_EVENT } from "@/lib/xp"
@@ -31,6 +32,7 @@ const navGroups = [
     { href:"/goals",       icon:Star,            label:"Objectifs"       },
   ]},
   { title:"Progresser", items:[
+    { href:"/jardin",      icon:Flower2,         label:"Mon jardin"      },
     { href:"/analytics",   icon:BarChart2,       label:"Analyse"         },
     { href:"/leaderboard", icon:Trophy,          label:"Classement"      },
     { href:"/journal",     icon:BookOpen,        label:"Journal"         },
@@ -43,6 +45,7 @@ const moreItems = [
   { href:"/tasks",       icon:CheckSquare, label:"Tâches"      },
   { href:"/habits",      icon:Activity,    label:"Habitudes"   },
   { href:"/goals",       icon:Star,        label:"Objectifs"   },
+  { href:"/jardin",      icon:Flower2,     label:"Mon jardin"  },
   { href:"/analytics",   icon:BarChart2,   label:"Analyse"     },
   { href:"/leaderboard", icon:Trophy,      label:"Classement"  },
   { href:"/journal",     icon:BookOpen,    label:"Journal"     },

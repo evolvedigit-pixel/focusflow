@@ -301,8 +301,9 @@ export async function createFocusSession(session: {
   session_type: string
   duration: number
   subject?: string
+  distracted?: boolean
 }): Promise<{ leveledUp: boolean; newLevel: number; xpEarned: number; multiplier: number } | null> {
-  const result = await completeFocusSession(session.session_type, session.duration, session.subject)
+  const result = await completeFocusSession(session.session_type, session.duration, session.subject, session.distracted)
   if (!result) return null
   return {
     leveledUp: !!result.leveled_up,

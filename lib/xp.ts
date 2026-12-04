@@ -78,11 +78,11 @@ export async function awardXP(source: XpSource, refId: string): Promise<XpResult
 
 /** Enregistre une session de focus terminée et renvoie l'XP gagnée. */
 export async function completeFocusSession(
-  type: string, durationMin: number, subject?: string,
+  type: string, durationMin: number, subject?: string, distracted = false,
 ): Promise<XpResult | null> {
   const supabase = createClient()
   const { data, error } = await supabase.rpc("complete_focus_session", {
-    p_type: type, p_duration: Math.round(durationMin), p_today: localDay(), p_subject: subject || null,
+    p_type: type, p_duration: Math.round(durationMin), p_today: localDay(), p_subject: subject || null, p_distracted: distracted,
   })
   if (error) {
     console.error(error)

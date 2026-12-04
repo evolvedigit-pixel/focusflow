@@ -34,7 +34,7 @@ export async function middleware(request: NextRequest) {
   const protectedPaths = [
     '/dashboard', '/planner', '/habits', '/tasks',
     '/focus', '/journal', '/leaderboard', '/profile', '/share',
-    '/analytics', '/daily', '/goals', '/settings', '/bienvenue', '/reviser', '/salle',
+    '/analytics', '/daily', '/goals', '/settings', '/bienvenue', '/reviser', '/salle', '/jardin',
   ]
   const isProtected = protectedPaths.some(p => pathname.startsWith(p))
  

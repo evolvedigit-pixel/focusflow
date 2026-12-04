@@ -36,11 +36,18 @@ export default function FocusPage() {
   const [showSettings, setShowSettings]   = useState(false)
   const [todayStats, setTodayStats]       = useState({ sessions:0, xp:0, minutes:0 })
   const [lastXp, setLastXp]               = useState<number | null>(null)
+  const [gardenGain, setGardenGain]       = useState<number | null>(null)
   const [subjects, setSubjects]           = useState<string[]>([])
   const [showModeChoice, setShowModeChoice]   = useState(false)
   const [justFinished, setJustFinished]       = useState<null | "focus" | "break">(null)
   const [activeSound, setActiveSound]         = useState<AmbientSound>(null)
   const [volume, setVolume]                   = useState(0.4)
+  const [petalsFalling, setPetalsFalling]     = useState<string | null>(null)
+  const [askContinue, setAskContinue]         = useState(false)
+  const [stoppedProud, setStoppedProud]       = useState(false)
+  // Temps passé hors de Kanzen pendant la session en cours (le jardin pousse moitié moins au-delà d'1 min)
+  const awaySec  = useRef(0)
+  const hiddenAt = useRef<number | null>(null)
   const modeChoiceTimeout = useRef<NodeJS.Timeout | undefined>(undefined)
 
   const isCreative     = selected.id === "creative"
@@ -78,13 +85,23 @@ export default function FocusPage() {
       setLastXp(null)
       setJustFinished("focus")
       setTimeout(() => setJustFinished(null), 3500)
-      createFocusSession({ session_type: ended.type, duration: minutes, subject: ended.subject })
+      // Temps hors de l'onglet, y compris l'absence en cours (jusqu'à la fin prévue de la session)
+      let away = awaySec.current
+      if (hiddenAt.current !== null) away += Math.max(0, (Math.min(Date.now(), ended.endAt ?? Date.now()) - hiddenAt.current) / 1000)
+      const distracted = away >= 60
+      setGardenGain(distracted ? Math.round(minutes / 2) : minutes)
+      awaySec.current = 0; hiddenAt.current = document.hidden ? Date.now() : null
+      createFocusSession({ session_type: ended.type, duration: minutes, subject: ended.subject, distracted })
         .then(r => {
           if (!r) return
           setLastXp(r.xpEarned)
           setTodayStats(p => ({ sessions:p.sessions+1, xp:p.xp+r.xpEarned, minutes:p.minutes+minutes }))
         })
-      if (prefs.current.autoBreak) {
+      if (ended.mini) {
+        // « Juste 5 minutes » : pas de pause automatique, on propose de continuer
+        timer.setPhase("focus", ended.total, { cycle, mini: false })
+        setAskContinue(true)
+      } else if (prefs.current.autoBreak) {
         const pause = getPrefs().timer.pause
         const breakMin = pause === "auto" ? breakMinutesFor(minutes, cycle)
           : cycle % 4 === 0 ? Math.min(30, Number(pause) * 2) : Number(pause)
@@ -97,6 +114,59 @@ export default function FocusPage() {
       setJustFinished("break")
       setTimeout(() => setJustFinished(null), 3500)
       timer.setPhase("focus", prefs.current.activeDuration * 60)
+    }
+  }
+
+  // ── Quitter l'onglet pendant une session : des pétales tombent ──
+  const focusRunning = isRunning && !isBreak
+  useEffect(() => {
+    if (!focusRunning) { hiddenAt.current = null; return }
+    const onVis = () => {
+      if (document.hidden) { hiddenAt.current = Date.now(); return }
+      if (hiddenAt.current === null) return
+      const dt = (Date.now() - hiddenAt.current) / 1000
+      hiddenAt.current = null
+      if (dt < 10) return
+      const before = awaySec.current
+      awaySec.current += dt
+      const label = dt < 60 ? `${Math.round(dt)} s` : `${Math.round(dt / 60)} min`
+      setPetalsFalling(
+        awaySec.current >= 60 && before < 60
+          ? `Tu as quitté Kanzen ${label} : des pétales sont tombés. Cette session ne fera pousser ton jardin qu'à moitié.`
+          : awaySec.current >= 60
+            ? `Encore ${label} hors de Kanzen : des pétales tombent.`
+            : `Tu as quitté Kanzen ${label}. Au-delà d'une minute, des pétales tombent de ton cerisier.`)
+      setTimeout(() => setPetalsFalling(null), 6500)
+    }
+    document.addEventListener("visibilitychange", onVis)
+    return () => document.removeEventListener("visibilitychange", onVis)
+  }, [focusRunning])
+
+  // Sur téléphone : l'écran reste allumé pendant la session (sinon il se verrouille et l'onglet se cache)
+  useEffect(() => {
+    if (!focusRunning || !("wakeLock" in navigator)) return
+    let lock: { release: () => Promise<void> } | null = null
+    let alive = true
+    const get = async () => { try { lock = await (navigator as any).wakeLock.request("screen") } catch {} }
+    get()
+    const onVis = () => { if (!document.hidden && alive) get() }
+    document.addEventListener("visibilitychange", onVis)
+    return () => { alive = false; document.removeEventListener("visibilitychange", onVis); lock?.release().catch(() => {}) }
+  }, [focusRunning])
+
+  // ── « Juste 5 minutes » ──
+  function continueWith(choice: "10" | "25" | "stop") {
+    setAskContinue(false)
+    awaySec.current = 0
+    if (choice === "stop") { setStoppedProud(true); setTimeout(() => setStoppedProud(false), 6000); return }
+    if (choice === "10") {
+      const creative = sessionTypes.find(s => s.id === "creative")!
+      setSelected(creative); setCustomDuration(10)
+      timer.setPhase("focus", 600, { type: "creative", mini: true }, true)
+    } else {
+      const pomo = sessionTypes.find(s => s.id === "pomodoro")!
+      setSelected(pomo)
+      timer.setPhase("focus", pomo.duration * 60, { type: "pomodoro", mini: false }, true)
     }
   }
 
@@ -121,6 +191,17 @@ export default function FocusPage() {
     if (!timer.restored) return
     // Minuteur au repos : on prépare la session choisie dans les Paramètres
     const idle = state.phase === "focus" && state.endAt === null && state.remaining === state.total
+    const q = new URLSearchParams(window.location.search)
+    if (q.get("juste") === "5") {
+      window.history.replaceState(null, "", "/focus")
+      if (idle || !(state.endAt !== null)) {
+        const creative = sessionTypes.find(s => s.id === "creative")!
+        setSelected(creative); setCustomDuration(5)
+        awaySec.current = 0
+        timer.setPhase("focus", 300, { type: "creative", cycle: 0, mini: true, subject: q.get("matiere")?.slice(0, 40) ?? state.subject }, true)
+        return
+      }
+    }
     if (idle) {
       const pt = getPrefs().timer
       const def = sessionTypes.find(s => s.id === pt.session) ?? sessionTypes[1]
@@ -169,14 +250,16 @@ export default function FocusPage() {
   }, [])
 
   const handleReset = useCallback(() => {
-    timer.setPhase("focus", activeDuration * 60)
+    timer.setPhase("focus", activeDuration * 60, { mini: false })
+    awaySec.current = 0
     setJustFinished(null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeDuration])
 
   const handleSelectSession = (s: typeof sessionTypes[0]) => {
     setSelected(s)
-    timer.setPhase("focus", (s.id==="creative" ? customDuration : s.duration) * 60, { type: s.id })
+    timer.setPhase("focus", (s.id==="creative" ? customDuration : s.duration) * 60, { type: s.id, mini: false })
+    awaySec.current = 0
     setShowModeChoice(false)
     setJustFinished(null)
   }
@@ -252,6 +335,9 @@ export default function FocusPage() {
             className="flex flex-col items-center">
             <span className="font-display font-extrabold text-white" style={{ fontSize: big ? 120 : 84, lineHeight: 1 }}>{finishedText}</span>
             <span className="mt-3 text-2xl font-bold text-gold">{finishedSub}</span>
+            {justFinished === "focus" && gardenGain !== null && (
+              <Link href="/jardin" className="mt-2 text-sm font-semibold text-white/75 hover:text-white">+{gardenGain} min dans ton jardin</Link>
+            )}
           </motion.div>
         ) : (
           <motion.div key="time" initial={{ opacity:0 }} animate={{ opacity:1 }} exit={{ opacity:0 }} className="flex flex-col items-center">
@@ -334,6 +420,53 @@ export default function FocusPage() {
     </div>
   )
 
+  // ── Pétales, « on continue ? » et message de fin ──
+  const overlays = (
+    <>
+      <AnimatePresence>
+        {petalsFalling && (
+          <motion.div key="petals" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="pointer-events-none fixed inset-0 z-[80] overflow-hidden" aria-live="polite">
+            {Array.from({ length: 18 }, (_, i) => (
+              <span key={i} className="absolute top-0 block"
+                style={{ left: `${(i * 37 + 7) % 100}%`, width: 10 + (i % 3) * 3, height: 7 + (i % 3) * 2, borderRadius: "70% 0 70% 0",
+                  background: i % 2 ? "#f08db0" : "#f9c3d3", animation: `kz-petal-fall ${5 + (i % 4)}s linear ${(i % 6) * 0.35}s 1 both` }} />
+            ))}
+            <div className="absolute inset-x-0 top-20 mx-auto w-fit max-w-[92%] rounded-2xl border border-line bg-surface px-5 py-3 text-center text-sm font-semibold text-white shadow-2xl">
+              {petalsFalling}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {askContinue && (
+          <motion.div key="ask" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[85] flex items-center justify-center bg-black/40 px-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="On continue ?">
+            <motion.div initial={{ scale: 0.94, y: 10 }} animate={{ scale: 1, y: 0 }}
+              className="w-full max-w-sm rounded-3xl border border-line bg-surface p-6 text-center shadow-2xl">
+              <p className="text-sm font-semibold uppercase tracking-wider text-brand">C'est fait</p>
+              <h2 className="mt-1 text-2xl font-black">Le plus dur est passé.</h2>
+              <p className="mt-2 text-white/70">Tu as démarré, ton cerveau est chaud. On continue un peu ?</p>
+              <div className="mt-5 space-y-2">
+                <button onClick={() => continueWith("10")} className="w-full rounded-xl bg-brand py-3 font-semibold text-on-brand">Encore 10 minutes</button>
+                <button onClick={() => continueWith("25")} className="w-full rounded-xl border border-line bg-panel py-3 font-semibold text-white">Une vraie session de 25 min</button>
+                <button onClick={() => continueWith("stop")} className="w-full py-2 text-sm font-semibold text-white/60 hover:text-white">J'arrête là pour aujourd'hui</button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {stoppedProud && (
+          <motion.div key="proud" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+            className="fixed inset-x-0 bottom-24 z-[80] mx-auto w-fit max-w-[92%] rounded-2xl border border-line bg-surface px-5 py-3 text-center text-sm font-semibold text-white shadow-2xl lg:bottom-10">
+            5 minutes, c'est toujours mieux que zéro. Ta série est sauvée, à demain !
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  )
+
   // ── MODE PLEIN ÉCRAN : rien que le ciel et le temps ──
   if (isFullscreen) {
     return (
@@ -342,6 +475,7 @@ export default function FocusPage() {
         {clock(true)}
         {controls(true)}
         <div className="absolute bottom-8">{sounds}</div>
+        {overlays}
       </div>
     )
   }
@@ -349,6 +483,7 @@ export default function FocusPage() {
   // ── VUE NORMALE ──
   return (
     <div className="relative flex min-h-[calc(100vh-4rem)] flex-col items-center">
+      {overlays}
       {/* Réglages de la session */}
       <div className="flex w-full flex-wrap items-center justify-center gap-2">
         {sessionTypes.map(s => (
