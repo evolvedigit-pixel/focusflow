@@ -8,3 +8,10 @@
   (`ffmpeg -framerate 30 -i <dossier>/f%04d.jpg -c:v libx264 -crf 18 -pix_fmt yuv420p out.mp4`).
 
 Ce dossier n'est pas utilisé par le site : rien ici n'est mis en ligne.
+
+## Versions avec voix off
+- `kanzen-tiktok-voix-femme.mp4` : voix Piper « siwis » (licence CC-BY 4.0).
+- `kanzen-tiktok-voix-homme.mp4` : voix Piper « upmc / pierre » (licence CC-BY-SA 4.0).
+- `voice.py` : génère la voix phrase par phrase et la cale sur les sous-titres.
+
+Crédit à mettre si on veut être carré : « Voix : Piper TTS (rhasspy/piper-voices) ».

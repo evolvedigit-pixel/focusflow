@@ -35,11 +35,15 @@ const CAPTIONS: { a: number; b: number; text: string; hide?: boolean }[] = [
   { a: 26.7, b: 29.8, text: "Kanzen. C'est gratuit. Lien en bio !", hide: true },
 ]
 
+// Durées réelles de chaque phrase de la voix off (passées dans l'URL : ?d=1.06,1.34,…)
+let VOICE: number[] | null = null
+
 function Captions({ t }: { t: number }) {
-  const c = CAPTIONS.find(c => t >= c.a && t < c.b + 0.15)
+  const idx = CAPTIONS.findIndex(c => t >= c.a && t < c.b + 0.15)
+  const c = CAPTIONS[idx]
   if (!c || c.hide) return null
   const words = c.text.split(" ")
-  const per = (c.b - c.a) / words.length
+  const per = (VOICE?.[idx] ?? (c.b - c.a)) / words.length
   const k = easeOut(seg(t, c.a, c.a + 0.18))
   return (
     <div className="absolute inset-x-0 top-[150px] z-30 flex justify-center px-8" style={{ transform: `scale(${0.85 + 0.15 * back(k)})`, opacity: k }}>
@@ -400,6 +404,8 @@ export default function PromoVideo() {
   const [t, setT] = useState(0)
   useEffect(() => {
     document.documentElement.dataset.theme = "night"
+    const d = new URLSearchParams(location.search).get("d")
+    if (d) VOICE = d.split(",").map(Number)
     const w = window as unknown as { __setT: (x: number) => Promise<void>; __ready: boolean }
     w.__setT = (x: number) => new Promise(res => { flushSync(() => setT(x)); requestAnimationFrame(() => requestAnimationFrame(() => res())) })
     w.__ready = true
