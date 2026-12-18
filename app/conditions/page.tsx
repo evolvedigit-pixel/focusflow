@@ -10,7 +10,7 @@ export default function Conditions() {
       <section>
         <h2>Le service</h2>
         <p>
-          Kanzen est une application pour organiser et suivre tes révisions : plan de révision calculé chaque jour,
+          StudySeal est une application pour organiser et suivre tes révisions : plan de révision calculé chaque jour,
           carte de ta mémoire, minuteur de focus, tâches, planning, habitudes, journal, classement, salles d&apos;étude
           et jardin. En créant un compte, tu acceptes ces conditions.
         </p>
@@ -36,15 +36,15 @@ export default function Conditions() {
       <section id="prix">
         <h2>Prix, paiement et rétractation</h2>
         <ul>
-          <li>Tu peux utiliser Kanzen gratuitement pendant 7 jours après ton inscription, sans donner de carte bancaire.</li>
+          <li>Tu peux utiliser StudySeal gratuitement pendant 7 jours après ton inscription, sans donner de carte bancaire.</li>
           <li>
             Ensuite, l&apos;accès complet coûte 5 € TTC, payés une seule fois. Ce n&apos;est pas un abonnement : rien ne
-            sera prélevé à nouveau. L&apos;accès dure aussi longtemps que Kanzen est en service, mises à jour comprises.
+            sera prélevé à nouveau. L&apos;accès dure aussi longtemps que StudySeal est en service, mises à jour comprises.
           </li>
-          <li>Le paiement est traité par Stripe. Kanzen ne voit ni ne conserve tes données de carte.</li>
+          <li>Le paiement est traité par Stripe. StudySeal ne voit ni ne conserve tes données de carte.</li>
           <li>Sans paiement, ton compte et tes données ne sont pas effacés : tu gardes l&apos;accès à ton profil et à tes paramètres.</li>
           <li>
-            Kanzen est un contenu numérique fourni tout de suite après le paiement. Avant de payer, tu demandes
+            StudySeal est un contenu numérique fourni tout de suite après le paiement. Avant de payer, tu demandes
             expressément cet accès immédiat et tu reconnais perdre ton droit de rétractation de 14 jours
             (article L221-28 du Code de la consommation).
           </li>
@@ -62,8 +62,8 @@ export default function Conditions() {
       <section>
         <h2>Disponibilité</h2>
         <p>
-          On fait de notre mieux pour que Kanzen fonctionne sans interruption et sans perte de données, mais on ne
-          peut pas le garantir à 100 %. Kanzen est un outil d&apos;aide : il ne remplace pas ton travail ni les
+          On fait de notre mieux pour que StudySeal fonctionne sans interruption et sans perte de données, mais on ne
+          peut pas le garantir à 100 %. StudySeal est un outil d&apos;aide : il ne remplace pas ton travail ni les
           consignes de tes professeurs.
         </p>
       </section>

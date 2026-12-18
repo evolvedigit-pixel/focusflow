@@ -113,7 +113,7 @@ export default function ShareProgressPage() {
     const PINK = "#7ddba3", GOLD = "#ffc46b", INK = "#fbefe0"
     const SERIF = "'Helvetica Neue', Arial, sans-serif", SANS = "'Helvetica Neue', Arial, sans-serif"
 
-    // ── Ciel du soir (comme le décor de Kanzen) ──
+    // ── Ciel du soir (comme le décor de StudySeal) ──
     const bg = ctx.createLinearGradient(0, 0, 0, H)
     bg.addColorStop(0, "#1c1611"); bg.addColorStop(0.6, "#241c15"); bg.addColorStop(1, "#2e2318")
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H)
@@ -126,7 +126,7 @@ export default function ShareProgressPage() {
     // ── Titre ──
     ctx.textAlign = "center"
     ctx.fillStyle = INK; ctx.font = `bold 46px ${SERIF}`
-    ctx.fillText("Kanzen", W / 2, 130)
+    ctx.fillText("StudySeal", W / 2, 130)
     ctx.fillStyle = "rgba(251,239,224,0.6)"; ctx.font = `22px ${SANS}`
     ctx.fillText("Ma semaine de révisions", W / 2, 172)
 

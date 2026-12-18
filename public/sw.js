@@ -1,4 +1,4 @@
-// Service worker de Kanzen : uniquement pour les notifications de rappel.
+// Service worker de StudySeal : uniquement pour les notifications de rappel.
 // (Pas de cache hors ligne : le site reste toujours à jour.)
 
 self.addEventListener("install", () => self.skipWaiting())
@@ -7,7 +7,7 @@ self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim(
 self.addEventListener("push", (event) => {
   let data = {}
   try { data = event.data ? event.data.json() : {} } catch { data = { body: event.data && event.data.text() } }
-  const title = data.title || "Kanzen"
+  const title = data.title || "StudySeal"
   event.waitUntil(self.registration.showNotification(title, {
     body: data.body || "C'est l'heure de réviser.",
     icon: "/icons/192",

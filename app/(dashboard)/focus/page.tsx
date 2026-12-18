@@ -48,7 +48,7 @@ export default function FocusPage() {
   const [petalsFalling, setPetalsFalling]     = useState<string | null>(null)
   const [askContinue, setAskContinue]         = useState(false)
   const [stoppedProud, setStoppedProud]       = useState(false)
-  // Temps passé hors de Kanzen pendant la session en cours (moitié moins de pièces au-delà d'1 min)
+  // Temps passé hors de StudySeal pendant la session en cours (moitié moins de pièces au-delà d'1 min)
   const awaySec  = useRef(0)
   const hiddenAt = useRef<number | null>(null)
   const modeChoiceTimeout = useRef<NodeJS.Timeout | undefined>(undefined)
@@ -142,10 +142,10 @@ export default function FocusPage() {
       const label = dt < 60 ? `${Math.round(dt)} s` : `${Math.round(dt / 60)} min`
       setPetalsFalling(
         awaySec.current >= 60 && before < 60
-          ? `Tu as quitté Kanzen ${label} : cette session rapportera moitié moins de pièces.`
+          ? `Tu as quitté StudySeal ${label} : cette session rapportera moitié moins de pièces.`
           : awaySec.current >= 60
-            ? `Encore ${label} hors de Kanzen. Reviens à ta session.`
-            : `Tu as quitté Kanzen ${label}. Au-delà d'une minute, ta session rapporte moitié moins de pièces.`)
+            ? `Encore ${label} hors de StudySeal. Reviens à ta session.`
+            : `Tu as quitté StudySeal ${label}. Au-delà d'une minute, ta session rapporte moitié moins de pièces.`)
       setTimeout(() => setPetalsFalling(null), 6500)
     }
     document.addEventListener("visibilitychange", onVis)
@@ -233,7 +233,7 @@ export default function FocusPage() {
   useEffect(() => {
     if (!hasStarted) return
     const original = document.title
-    document.title = `${fmt(timeLeft)} · ${isBreak ? "Pause" : "Focus"} — Kanzen`
+    document.title = `${fmt(timeLeft)} · ${isBreak ? "Pause" : "Focus"} — StudySeal`
     return () => { document.title = original }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timeLeft, hasStarted, isBreak])

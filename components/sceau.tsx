@@ -1,6 +1,6 @@
 "use client"
 
-// Le langage visuel de Kanzen dans l'appli :
+// Le langage visuel de StudySeal dans l'appli :
 //   · la mémoire est une encre qui s'efface (barres « encre »),
 //   · un chapitre ancré pour longtemps reçoit un sceau vermillon (comme le logo).
 

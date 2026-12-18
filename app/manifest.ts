@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next"
 
-// Permet d'installer Kanzen sur l'écran d'accueil du téléphone, comme une appli
+// Permet d'installer StudySeal sur l'écran d'accueil du téléphone, comme une appli
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Kanzen — Révise mieux, pas plus",
-    short_name: "Kanzen",
+    name: "StudySeal — Révise mieux, pas plus",
+    short_name: "StudySeal",
     description: "Focus, jardin japonais, planning et progression pour les étudiants.",
     lang: "fr",
     start_url: "/dashboard",

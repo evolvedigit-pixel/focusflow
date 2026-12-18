@@ -38,8 +38,8 @@ export default function PayerPage() {
 
   if (a?.paid) return (
     <div className="mx-auto max-w-xl py-16 text-center">
-      <h1 className="font-display text-3xl font-bold text-ink">Kanzen est à toi, pour toujours</h1>
-      <p className="mt-3 text-ink-2">Ton accès est débloqué. Merci de soutenir Kanzen.</p>
+      <h1 className="font-display text-3xl font-bold text-ink">StudySeal est à toi, pour toujours</h1>
+      <p className="mt-3 text-ink-2">Ton accès est débloqué. Merci de soutenir StudySeal.</p>
       <Link href="/programme" className="kz-cta mt-8 inline-flex min-h-12 items-center rounded-2xl px-6 font-extrabold">Ouvrir mon programme</Link>
     </div>
   )
@@ -47,7 +47,7 @@ export default function PayerPage() {
   return (
     <div className="mx-auto max-w-xl space-y-6 py-6">
       <header>
-        <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">Débloque Kanzen pour toujours</h1>
+        <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">Débloque StudySeal pour toujours</h1>
         {a && !a.paid && (
           <p className="mt-2 text-ink-2">{a.hasAccess ? `Il te reste ${a.daysLeft} jour${a.daysLeft > 1 ? "s" : ""} d'essai. Tu peux payer maintenant ou à la fin.` : "Ton essai est terminé. Ton programme t'attend."}</p>
         )}
@@ -70,7 +70,7 @@ export default function PayerPage() {
           <input type="checkbox" checked={consent} onChange={e => { setConsent(e.target.checked); setErr(null) }}
             className="mt-0.5 h-5 w-5 flex-shrink-0 accent-[var(--brand)]" aria-describedby={err ? "pay-err" : undefined} />
           <span>
-            Je veux accéder à Kanzen tout de suite après le paiement. J'accepte les{" "}
+            Je veux accéder à StudySeal tout de suite après le paiement. J'accepte les{" "}
             <Link href="/conditions#prix" className="font-bold underline">conditions de vente</Link> et je reconnais perdre
             mon droit de rétractation de 14 jours dès que l'accès est débloqué.
           </span>
@@ -82,7 +82,7 @@ export default function PayerPage() {
           {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-label="Redirection vers le paiement" /> : "Payer 5 € avec Stripe"}
         </button>
         <p className="mt-4 flex items-center justify-center gap-2 text-sm text-ink-2">
-          <ShieldCheck className="h-4 w-4 text-brand" /> Carte, Apple Pay ou Google Pay. Kanzen ne voit jamais ta carte.
+          <ShieldCheck className="h-4 w-4 text-brand" /> Carte, Apple Pay ou Google Pay. StudySeal ne voit jamais ta carte.
         </p>
       </section>
     </div>

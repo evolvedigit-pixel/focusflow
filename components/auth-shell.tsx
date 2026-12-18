@@ -1,6 +1,6 @@
 "use client"
 
-// Écrans de compte Kanzen v2 : le formulaire sur le papier à gauche,
+// Écrans de compte StudySeal v2 : le formulaire sur le papier à gauche,
 // le jardin sur un panneau vert à droite (ordinateur seulement).
 
 import Link from "next/link"
@@ -17,7 +17,7 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
   return (
     <div className="grid min-h-screen lg:grid-cols-[1fr_1fr]">
       <main className="flex flex-col px-4 py-6 sm:px-8">
-        <Link href="/" aria-label="Kanzen, accueil" className="kz-btn self-start"><Logo size={30} /></Link>
+        <Link href="/" aria-label="StudySeal, accueil" className="kz-btn self-start"><Logo size={30} /></Link>
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10" data-enter>
           <div>
             <h1 className="font-display text-4xl font-bold tracking-[-0.02em] text-ink">{title}</h1>

@@ -151,7 +151,7 @@ function WeekGlance({ week, goalH, profile }: { week: number[]; goalH: number; p
   )
 }
 
-// ── Le cœur de la journée : ce que Kanzen te demande de revoir ce soir ─────
+// ── Le cœur de la journée : ce que StudySeal te demande de revoir ce soir ─────
 type Tonight = { chapters: Chapter[]; plan: Chapter[]; ready: number | null; daysLeft: number | null; avg: number; sealed: number }
 
 function TonightCard({ t }: { t: Tonight | null }) {
@@ -160,8 +160,8 @@ function TonightCard({ t }: { t: Tonight | null }) {
     return (
       <GlassCard className="p-6 sm:p-7" hover={false}>
         <p className="text-sm font-bold uppercase tracking-wider text-seal">Première étape</p>
-        <h2 className="mt-2 font-display text-2xl font-bold text-ink sm:text-3xl">Dis à Kanzen ce que tu dois savoir.</h2>
-        <p className="mt-2 max-w-md text-ink-2">Coche les chapitres de ton programme et la date de ton examen. Dès ce soir, Kanzen te dit quoi revoir, et dans quel ordre.</p>
+        <h2 className="mt-2 font-display text-2xl font-bold text-ink sm:text-3xl">Dis à StudySeal ce que tu dois savoir.</h2>
+        <p className="mt-2 max-w-md text-ink-2">Coche les chapitres de ton programme et la date de ton examen. Dès ce soir, StudySeal te dit quoi revoir, et dans quel ordre.</p>
         <Link href="/programme" className="kz-cta mt-5 inline-flex min-h-12 items-center gap-2 rounded-2xl px-5 font-bold">Construire mon programme <ArrowRight className="h-4 w-4" /></Link>
       </GlassCard>
     )

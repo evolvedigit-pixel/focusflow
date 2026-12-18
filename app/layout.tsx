@@ -25,29 +25,29 @@ const geistMono = Geist_Mono({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://focusflow-omega-roan.vercel.app"
 const description =
-  "Kanzen calcule chaque jour les chapitres que tu es en train d'oublier et te dit quoi revoir. Le planning de révision pour le bac et les partiels, sans IA. 7 jours gratuits."
+  "StudySeal calcule chaque jour les chapitres que tu es en train d'oublier et te dit quoi revoir. Le planning de révision pour le bac et les partiels, sans IA. 7 jours gratuits."
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Kanzen — Revois ce que tu oublies",
-    template: "%s · Kanzen",
+    default: "StudySeal — Revois ce que tu oublies",
+    template: "%s · StudySeal",
   },
   description,
-  applicationName: "Kanzen",
-  appleWebApp: { capable: true, title: "Kanzen", statusBarStyle: "default" },
+  applicationName: "StudySeal",
+  appleWebApp: { capable: true, title: "StudySeal", statusBarStyle: "default" },
   keywords: ["application révision", "pomodoro", "planning de révision", "examens", "bac", "partiels", "étudiant", "lycéen", "concentration", "jardin zen"],
   openGraph: {
     type: "website",
     locale: "fr_FR",
     url: "/",
-    siteName: "Kanzen",
-    title: "Kanzen — Revois ce que tu oublies",
+    siteName: "StudySeal",
+    title: "StudySeal — Revois ce que tu oublies",
     description,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kanzen — Revois ce que tu oublies",
+    title: "StudySeal — Revois ce que tu oublies",
     description,
   },
 }

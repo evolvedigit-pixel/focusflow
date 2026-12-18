@@ -60,7 +60,7 @@ export function ExamPlanner({ weekStart, tasks, onCreated }: {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 font-semibold"><CalendarClock className="h-5 w-5 text-brand" /> Mes examens</h2>
-          <p className="mt-1 text-xs text-white/50">Ajoute tes examens : Kanzen répartit tes révisions en donnant plus de temps aux matières qui approchent.</p>
+          <p className="mt-1 text-xs text-white/50">Ajoute tes examens : StudySeal répartit tes révisions en donnant plus de temps aux matières qui approchent.</p>
         </div>
         <div className="flex gap-2">
           <button onClick={() => setAdding(v => !v)} className="flex items-center gap-1.5 rounded-xl border border-line px-3 py-2 text-sm text-white/80 hover:text-white">

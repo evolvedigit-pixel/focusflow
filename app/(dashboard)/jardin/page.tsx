@@ -38,9 +38,9 @@ async function downloadTown(svg: SVGSVGElement, name: string, isMe: boolean) {
   ctx.drawImage(img, 0, 0, W, H)
   ctx.fillStyle = "#1c1611"; ctx.fillRect(0, H, W, BAND)
   ctx.fillStyle = "#7ddba3"; ctx.font = "700 44px system-ui, sans-serif"; ctx.textBaseline = "middle"
-  ctx.fillText(isMe ? "Mon jardin Kanzen" : `Le jardin de ${name}`, 50, H + BAND / 2)
+  ctx.fillText(isMe ? "Mon jardin StudySeal" : `Le jardin de ${name}`, 50, H + BAND / 2)
   const a = document.createElement("a")
-  a.download = "mon-jardin-kanzen.png"
+  a.download = "mon-jardin-studyseal.png"
   a.href = canvas.toDataURL("image/png")
   a.click()
 }
@@ -344,7 +344,7 @@ function Garden() {
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0">
                 <h2 className="flex items-center gap-2 font-bold text-white"><Info className="h-4 w-4 text-brand" /> Faire pousser ton jardin</h2>
-                <p className="mt-1 text-sm text-white/65">Révise un chapitre du plan du soir : plus la session est longue, plus le bonus est grand. Si tu quittes Kanzen plus d'une minute pendant la session, elle rapporte moitié moins.</p>
+                <p className="mt-1 text-sm text-white/65">Révise un chapitre du plan du soir : plus la session est longue, plus le bonus est grand. Si tu quittes StudySeal plus d'une minute pendant la session, elle rapporte moitié moins.</p>
               </div>
               <Link href="/focus" className="kz-cta flex min-h-11 flex-shrink-0 items-center gap-2 rounded-xl px-4 text-sm font-bold">
                 <Play className="h-4 w-4 fill-current" /> Réviser un chapitre

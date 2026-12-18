@@ -1,4 +1,4 @@
-// Moteur de mémoire de Kanzen : tout est calculé, aucune IA.
+// Moteur de mémoire de StudySeal : tout est calculé, aucune IA.
 //
 // Chaque chapitre a une « stabilité » S (en jours). La part qu'on en retient
 // suit la courbe d'oubli : R = exp(-jours écoulés / S).

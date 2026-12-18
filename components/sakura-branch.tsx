@@ -1,6 +1,6 @@
 "use client"
 
-// Journal Kanzen v2 : chaque note est une fiche de carnet (papier ligné, onglet de couleur).
+// Journal StudySeal v2 : chaque note est une fiche de carnet (papier ligné, onglet de couleur).
 // Les noms d'export restent ceux d'avant pour ne pas toucher la page Journal.
 
 import { AnimatePresence, motion } from "framer-motion"

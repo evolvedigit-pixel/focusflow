@@ -52,7 +52,7 @@ export const CATALOG: CatalogItem[] = [
 
 export const ITEM = Object.fromEntries(CATALOG.map(i => [i.id, i])) as Record<string, CatalogItem>
 
-/** Pièces gagnées pour une session : plus elle est longue, plus le bonus est grand. Moitié si l'élève a quitté Kanzen. */
+/** Pièces gagnées pour une session : plus elle est longue, plus le bonus est grand. Moitié si l'élève a quitté StudySeal. */
 export function coinsFor(minutes: number, distracted = false) {
   const mult = minutes >= 90 ? 2 : minutes >= 50 ? 1.5 : minutes >= 25 ? 1.2 : 1
   return Math.round(minutes * mult * (distracted ? 0.5 : 1))

@@ -143,7 +143,7 @@ html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 /* ════════════════════════════════════════════════════════════════════════════
-   Kanzen : « Cosy »
+   StudySeal : « Cosy »
    Crème chaud, encre brune, vermillon du sceau pour la marque et l'action, vert = mémoire solide, or = à revoir.
    Thème posé sur <html data-theme="day|night"> par lib/theme.ts.
    ════════════════════════════════════════════════════════════════════════════ */
@@ -661,3 +661,109 @@ html[data-calm="1"] .animate-pulse { animation: none; }
   :where(html[data-theme]) .text-white\/60, :where(html[data-theme]) .text-white\/65,
   :where(html[data-theme]) .text-muted-foreground { color: var(--ink-2); }
 }
+
+/* ── Page d'accueil (scopée) ──────────────────────────────────────────────────
+   Nuit d'encre, crème, un seul rouge : le vermillon du sceau.
+   Titres : Bricolage Grotesque · texte : Geist · annotations « stylo rouge » : Caveat. */
+.kz-land {
+  /* Toujours clair et neutre, quel que soit le thème de l'appli */
+  --night: #0f0f10;
+  --night-2: #18181b;
+  --night-3: #232327;
+  --cream: #ffffff;
+  --cream-2: rgba(255, 255, 255, 0.8);
+  --cream-3: rgba(255, 255, 255, 0.62);
+  --hair: rgba(255, 255, 255, 0.14);
+  --seal-hi: #ff6a3d;   /* vermillon lisible sur le noir : 6,5:1 */
+  --moss: #8fdcae;
+  --red: #d42f0b;       /* le grand aplat : blanc dessus 5:1 */
+  --red-deep: #a92406;
+  --pop: #ffd400;       /* jaune « surligneur », jamais en texte sur fond clair */
+  --paper: #f6f5f2;
+  --surface: #ffffff;
+  --surface-2: #efeee9;
+  --muted: #e9e7e1;
+  --ink: #121110;
+  --ink-2: #56514b;
+  --ink-3: #8a847c;
+  --ink-fade: rgba(18, 17, 16, 0.28);
+  --line: rgba(18, 17, 16, 0.1);
+  --line-strong: rgba(18, 17, 16, 0.22);
+  --brand: #121110;
+  --brand-soft: #e9e7e1;
+  --on-brand: #ffffff;
+  --seal: #d42f0b;
+  --seal-stamp: #d42f0b;
+  --gold: #9a5b00;
+  --gold-soft: #fff0c2;
+  --cta: #d42f0b;
+  --cta-hover: #a92406;
+  --on-cta: #ffffff;
+  --cta-soft: #fde3da;
+  --leaf: #2f9e6b;
+  --card: #ffffff;
+  --border: rgba(18, 17, 16, 0.1);
+  --shadow: 0 1px 0 rgba(0,0,0,.03), 0 10px 30px -14px rgba(0,0,0,.25);
+  font-family: var(--font-land-sans), system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+.kz-land .land-red { background: linear-gradient(172deg, #9c1b05 0%, #c4280a 22%, #d42f0b 42%, #e5420f 64%, #f2601a 82%, #ff8a2a 100%); color: #fff; --cream-2: rgba(255,255,255,.92); --cream-3: rgba(255,255,255,.9); --hair: rgba(255,255,255,.28); }
+.kz-land .land-red .land-btn-seal { background: linear-gradient(180deg, #2a2a2e, #0b0b0c); color: #fff; box-shadow: 0 14px 30px -14px rgba(0,0,0,.7); }
+.kz-land .land-red .land-btn-seal:hover { background: linear-gradient(180deg, #34343a, #000); }
+.kz-land .land-red .land-night-box { --cream-2: rgba(255,255,255,.8); --cream-3: rgba(255,255,255,.62); --hair: rgba(255,255,255,.14); }
+.kz-land .land-mark { background: linear-gradient(transparent 58%, var(--pop) 58%, var(--pop) 92%, transparent 92%); padding: 0 .06em; }
+.kz-land .ld { font-family: var(--font-land-display), system-ui, sans-serif; letter-spacing: -0.035em; font-optical-sizing: auto; }
+.kz-land .lh { font-family: var(--font-land-hand), cursive; letter-spacing: 0; }
+.kz-land .land-night { background: var(--night); color: var(--cream); }
+.kz-land ::selection { background: var(--seal); color: #fff8ee; }
+
+.land-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 3.25rem; padding: 0 1.6rem; border-radius: 999px; font-weight: 600; font-size: 1.0625rem;
+  transition: transform .18s cubic-bezier(.2,.7,.2,1), background-color .18s ease, box-shadow .18s ease, color .18s ease;
+}
+.land-btn:hover { transform: translateY(-2px); }
+.land-btn:active { transform: translateY(1px) scale(.98); }
+.land-btn .land-arrow { transition: transform .2s ease; }
+.land-btn:hover .land-arrow { transform: translateX(3px); }
+.land-btn-seal { background: linear-gradient(135deg, #ff6a2e 0%, #e0380d 55%, #b8260a 100%); color: #fff; box-shadow: 0 10px 30px -12px rgba(212, 47, 11, .8), inset 0 1px 0 rgba(255,255,255,.18); }
+.land-btn-seal:hover { background: linear-gradient(135deg, #ff7a3e 0%, #d42f0b 55%, #a92406 100%); }
+.land-btn-cream { background: var(--cream); color: var(--night); }
+.land-btn-cream:hover { background: #fff; }
+.land-btn-ghost-dark { color: var(--cream); box-shadow: inset 0 0 0 1.5px var(--hair); }
+.land-btn-ghost-dark:hover { box-shadow: inset 0 0 0 1.5px var(--cream-3); }
+.land-btn-ghost { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.land-btn-ghost:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.land-card-lift { transition: transform .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s ease; }
+.land-card-lift:hover { transform: translateY(-3px); box-shadow: 0 24px 48px -28px rgba(43,33,24,.35); }
+
+/* Encre qui dérive derrière le héros */
+@keyframes land-drift-a { 0%, 100% { transform: translate3d(-6%, 0, 0) scale(1); } 50% { transform: translate3d(9%, -7%, 0) scale(1.14); } }
+@keyframes land-drift-b { 0%, 100% { transform: translate3d(6%, 4%, 0) scale(1.05); } 50% { transform: translate3d(-8%, -3%, 0) scale(.9); } }
+.land-blob-a { animation: land-drift-a 19s ease-in-out infinite; }
+.land-blob-b { animation: land-drift-b 24s ease-in-out infinite; }
+.land-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: .09; mix-blend-mode: overlay; pointer-events: none;
+}
+@keyframes land-marquee { to { transform: translate3d(-50%, 0, 0); } }
+.land-marquee { animation: land-marquee 48s linear infinite; }
+.land-marquee[data-paused="1"] { animation-play-state: paused; }
+@keyframes land-blink { 50% { opacity: 0; } }
+.land-caret { animation: land-blink 1s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .land-blob-a, .land-blob-b, .land-marquee, .land-caret { animation: none; }
+  .land-btn, .land-card-lift { transition: none; }
+  .land-btn:hover, .land-btn:active, .land-card-lift:hover { transform: none; }
+}
+html[data-calm="1"] .land-blob-a, html[data-calm="1"] .land-blob-b, html[data-calm="1"] .land-marquee { animation: none; }
+
+/* Dégradés de la page d'accueil */
+.kz-land .land-grad-text { background: linear-gradient(95deg, #ffe45c 0%, #ffc21a 55%, #ffa31a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.kz-land .land-grad-red { background: linear-gradient(95deg, #d42f0b 0%, #b8260a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.kz-land .land-band { background: linear-gradient(125deg, #a01d06 0%, #d42f0b 45%, #ec4d14 75%, #ff7a26 100%); }
+.kz-land .land-glow-card { background: radial-gradient(120% 70% at 100% 0%, rgba(255,106,46,.35), transparent 55%), radial-gradient(90% 60% at 0% 100%, rgba(212,47,11,.25), transparent 60%), var(--night); }
+.kz-land .land-final { background: radial-gradient(70% 90% at 85% 50%, rgba(212,47,11,.55), transparent 65%), radial-gradient(50% 60% at 10% 100%, rgba(255,138,42,.25), transparent 70%), var(--night); }
+.kz-land .land-soft { background: linear-gradient(180deg, var(--paper) 0%, #ffffff 100%); }
+.kz-land .land-stamp-grad { background: linear-gradient(135deg, #ff6a2e, #d42f0b 60%, #a92406); }
