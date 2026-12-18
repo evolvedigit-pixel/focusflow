@@ -18,7 +18,7 @@ export function LevelUpPopup({ newLevel, onClose }: LevelUpPopupProps) {
       id: i,
       x: (Math.random() - 0.5) * 500,
       y: -(Math.random() * 400 + 100),
-      color: ["#a855f7","#06b6d4","#22c55e","#f59e0b","#ec4899","#ffffff","#fbbf24"][Math.floor(Math.random()*7)],
+      color: ["#1f7a52","#7ddba3","#ffc46b","#a8521b","#e6cf75","#ffffff","#5a5e55"][Math.floor(Math.random()*7)],
       size: Math.random() * 8 + 4,
       delay: Math.random() * 0.4,
     }))
@@ -59,7 +59,7 @@ export function LevelUpPopup({ newLevel, onClose }: LevelUpPopupProps) {
           onClick={e => e.stopPropagation()}
           className="relative rounded-3xl px-12 py-10 text-center overflow-hidden"
           style={{
-            background: "linear-gradient(135deg,rgba(12,12,22,0.99),rgba(8,8,16,0.99))",
+            background: "var(--surface)",
             border: "1px solid color-mix(in srgb, var(--brand) 50%, transparent)",
             boxShadow: "0 0 80px color-mix(in srgb, var(--brand) 35%, transparent), 0 40px 100px rgba(0,0,0,0.9)",
             minWidth: 340,
@@ -71,7 +71,7 @@ export function LevelUpPopup({ newLevel, onClose }: LevelUpPopupProps) {
               animate={{ rotate: 360 }}
               transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
               className="absolute -inset-8 opacity-15"
-              style={{ background: "conic-gradient(from 0deg,transparent 0%,#a855f7 25%,transparent 50%,#06b6d4 75%,transparent 100%)" }}/>
+              style={{ background: "conic-gradient(from 0deg,transparent 0%,var(--brand) 25%,transparent 50%,var(--gold) 75%,transparent 100%)" }}/>
           </div>
 
           {/* Étoiles décoratives */}
@@ -128,7 +128,7 @@ export function LevelUpPopup({ newLevel, onClose }: LevelUpPopupProps) {
             <motion.button
               whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
               onClick={onClose}
-              className="px-8 py-3 rounded-xl text-sm font-bold text-white"
+              className="px-8 py-3 rounded-xl text-sm font-bold text-on-brand"
               style={{ background: "var(--brand)",
                 boxShadow: "0 4px 20px color-mix(in srgb, var(--brand) 50%, transparent)" }}>
               Continuer 🚀

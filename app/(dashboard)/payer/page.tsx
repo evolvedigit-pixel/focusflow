@@ -1,0 +1,90 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import Link from "next/link"
+import { Check, Loader2, ShieldCheck } from "lucide-react"
+import { getAccess, callPaiement, type Access } from "@/lib/acces"
+
+const included = [
+  "Ton plan de révision, recalculé chaque jour",
+  "La carte de ta mémoire, chapitre par chapitre",
+  "La projection pour le jour J",
+  "Minuteur, salle d'étude, jardin, statistiques",
+  "Toutes les mises à jour à venir",
+]
+
+const ERRORS: Record<string, string> = {
+  paiement_ferme: "Le paiement n'est pas encore ouvert. Réessaie un peu plus tard.",
+  consentement: "Coche la case pour continuer.",
+  connexion: "Ta session a expiré. Reconnecte-toi puis réessaie.",
+}
+
+export default function PayerPage() {
+  const [a, setA] = useState<Access | null>(null)
+  const [consent, setConsent] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
+  useEffect(() => { getAccess().then(setA).catch(() => {}) }, [])
+
+  const pay = async () => {
+    if (!consent) { setErr(ERRORS.consentement); return }
+    setBusy(true); setErr(null)
+    const r = await callPaiement({ consent: true })
+    if (r.url) { window.location.assign(r.url); return }
+    if (r.already) { setA(x => x && { ...x, paid: true, hasAccess: true }); setBusy(false); return }
+    setErr(ERRORS[r.error ?? ""] ?? "Le paiement n'a pas pu démarrer. Vérifie ta connexion et réessaie.")
+    setBusy(false)
+  }
+
+  if (a?.paid) return (
+    <div className="mx-auto max-w-xl py-16 text-center">
+      <h1 className="font-display text-3xl font-bold text-ink">Kanzen est à toi, pour toujours</h1>
+      <p className="mt-3 text-ink-2">Ton accès est débloqué. Merci de soutenir Kanzen.</p>
+      <Link href="/programme" className="kz-cta mt-8 inline-flex min-h-12 items-center rounded-2xl px-6 font-extrabold">Ouvrir mon programme</Link>
+    </div>
+  )
+
+  return (
+    <div className="mx-auto max-w-xl space-y-6 py-6">
+      <header>
+        <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">Débloque Kanzen pour toujours</h1>
+        {a && !a.paid && (
+          <p className="mt-2 text-ink-2">{a.hasAccess ? `Il te reste ${a.daysLeft} jour${a.daysLeft > 1 ? "s" : ""} d'essai. Tu peux payer maintenant ou à la fin.` : "Ton essai est terminé. Ton programme t'attend."}</p>
+        )}
+      </header>
+
+      <section className="rounded-[24px] border-2 border-line bg-surface p-6 sm:p-8">
+        <div className="flex items-end gap-3">
+          <p className="font-display text-6xl font-bold leading-none text-ink">5&nbsp;€</p>
+          <p className="pb-1.5 font-bold text-ink-2">une fois, TTC</p>
+        </div>
+        <ul className="mt-6 space-y-3">
+          {included.map(t => (
+            <li key={t} className="flex items-start gap-2.5 text-ink">
+              <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-brand text-on-brand"><Check className="h-3.5 w-3.5" /></span>{t}
+            </li>
+          ))}
+        </ul>
+
+        <label className="mt-7 flex cursor-pointer items-start gap-3 rounded-2xl bg-surface-2 p-4 text-sm leading-relaxed text-ink">
+          <input type="checkbox" checked={consent} onChange={e => { setConsent(e.target.checked); setErr(null) }}
+            className="mt-0.5 h-5 w-5 flex-shrink-0 accent-[var(--brand)]" aria-describedby={err ? "pay-err" : undefined} />
+          <span>
+            Je veux accéder à Kanzen tout de suite après le paiement. J'accepte les{" "}
+            <Link href="/conditions#prix" className="font-bold underline">conditions de vente</Link> et je reconnais perdre
+            mon droit de rétractation de 14 jours dès que l'accès est débloqué.
+          </span>
+        </label>
+
+        {err && <p id="pay-err" role="alert" className="mt-3 text-sm font-bold text-ink">{err}</p>}
+
+        <button onClick={pay} disabled={busy} className="kz-cta mt-6 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl px-6 text-[17px] font-extrabold disabled:opacity-60">
+          {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-label="Redirection vers le paiement" /> : "Payer 5 € avec Stripe"}
+        </button>
+        <p className="mt-4 flex items-center justify-center gap-2 text-sm text-ink-2">
+          <ShieldCheck className="h-4 w-4 text-brand" /> Carte, Apple Pay ou Google Pay. Kanzen ne voit jamais ta carte.
+        </p>
+      </section>
+    </div>
+  )
+}

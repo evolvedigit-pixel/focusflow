@@ -6,4 +6,4 @@ export const EDITOR = {
   director: "",      // personne responsable de la publication
   email: "evolve.digit@gmail.com",
 }
-export const LEGAL_UPDATED = "5 décembre 2026"
+export const LEGAL_UPDATED = "18 décembre 2026"

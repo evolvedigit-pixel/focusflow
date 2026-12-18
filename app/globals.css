@@ -75,8 +75,8 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-zen), 'Zen Kaku Gothic New', system-ui, sans-serif;
-  --font-mono: 'Geist Mono', 'Geist Mono Fallback', monospace;
+  --font-sans: var(--font-body), 'Figtree', system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), 'Geist Mono', monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -126,377 +126,530 @@
   }
 }
 
-/* Glassmorphism utility classes */
+
+/* Surfaces : plates, un filet d'encre, une ombre courte. Pas de verre dépoli. */
 .glass {
-  background: var(--panel);
-  backdrop-filter: blur(20px);
+  background: var(--surface);
   border: 1px solid var(--line);
 }
+.glass-hover:hover { background: var(--surface-2); }
+.glow-purple, .glow-cyan { box-shadow: var(--shadow); }
 
-.glass-hover:hover {
-  background: color-mix(in srgb, var(--color-white) 6%, var(--panel));
-}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 8px; }
 
-/* Gradient glow effects */
-.glow-purple {
-  box-shadow: 0 0 60px rgba(147, 51, 234, 0.3);
-}
-
-.glow-cyan {
-  box-shadow: 0 0 60px rgba(34, 211, 238, 0.3);
-}
-
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-/* Apparition au défilement : le contenu reste visible par défaut,
-   l'animation ne s'applique que si le navigateur la supporte. */
-@keyframes reveal-in {
-  from { opacity: 0; transform: translateY(24px); }
-  to   { opacity: 1; transform: none; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: reveal-in linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 35%;
-    }
-  }
-}
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 /* ════════════════════════════════════════════════════════════════════════════
-   Ambiances Kanzen : « Lever de soleil » (jour) et « Crépuscule à Kyoto » (soir)
-   Le thème est posé sur <html data-theme="day|night"> par lib/theme.ts.
+   Kanzen : « Cosy »
+   Crème chaud, vert feuille, corail réservé à l'action principale, or pour les récompenses.
+   Thème posé sur <html data-theme="day|night"> par lib/theme.ts.
    ════════════════════════════════════════════════════════════════════════════ */
 @theme inline {
-  --font-display: var(--font-mincho), 'Shippori Mincho', Georgia, serif;
+  --font-display: var(--font-title), 'Fredoka', system-ui, sans-serif;
   --color-brand: var(--brand);
   --color-brand-hover: var(--brand-hover);
+  --color-brand-soft: var(--brand-soft);
   --color-on-brand: var(--on-brand);
   --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
   --color-panel: var(--panel);
   --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-cta: var(--cta);
+  --color-cta-hover: var(--cta-hover);
+  --color-on-cta: var(--on-cta);
+  --color-cta-soft: var(--cta-soft);
+  --color-leaf: var(--leaf);
+  --color-sky: var(--sky);
+}
+
+html[data-theme="day"] {
+  --ink: #2b2118;
+  --ink-2: #6b5a4a;      /* 5,8:1 sur le papier */
+  --ink-3: #9a8572;      /* décor uniquement */
+  --paper: #fff8ee;
+  --grid: rgba(43, 33, 24, 0.055);
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: #ffffff;
+  --card-foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
+  --primary: #1f7a52;
+  --primary-foreground: #ffffff;
+  --secondary: #f6ead8;
+  --secondary-foreground: var(--ink);
+  --muted: #f6ead8;
+  --muted-foreground: var(--ink-2);
+  --accent: #f6ead8;
+  --accent-foreground: var(--ink);
+  --border: rgba(43, 33, 24, 0.13);
+  --input: #ffffff;
+  --ring: #1f7a52;
+  --sidebar: #fbefdd;
+  --brand: #1f7a52;         /* blanc dessus : 6,4:1 */
+  --brand-hover: #186643;
+  --brand-soft: #dff3e6;
+  --on-brand: #ffffff;
+  --gold: #9a5b00;          /* 5,9:1 sur le papier */
+  --gold-soft: #fff0c2;
+  --panel: #ffffff;
+  --surface: #ffffff;
+  --cta: #ff6b4a;           /* texte brun dessus : 5,6:1 */
+  --cta-hover: #ff5a36;
+  --on-cta: #2b2118;
+  --cta-soft: #ffe3d6;
+  --leaf: #2f9e6b;          /* décor (illustrations) */
+  --sky: #d9f1ff;
+  --surface-2: #fff3e3;
+  --line: rgba(43, 33, 24, 0.12);
+  --line-strong: rgba(43, 33, 24, 0.24);
+  --shadow: 0 1px 0 rgba(120,70,20,.04), 0 8px 24px -12px rgba(120,70,20,.18);
+  --chart-1: #1f7a52; --chart-2: #9a5b00; --chart-3: #6b5a4a; --chart-4: #7cc99a; --chart-5: #ff8a6b;
+  /* L'interface d'origine parle en « blanc sur fond sombre » : en journée, le blanc devient l'encre. */
+  --color-white: var(--ink);
+  --color-black: #fffaf3;
+  --color-green-300: #1f7a52;
+  --color-green-400: #1f7a52;
+  --color-emerald-300: #1f7a52;
+  --color-emerald-400: #1f7a52;
+  --color-red-200: #b3261e;
+  --color-red-300: #b3261e;
+  --color-red-400: #b3261e;
+  --color-cyan-100: #6b5a4a;
+  --color-cyan-200: #6b5a4a;
+  --color-cyan-300: #6b5a4a;
+  --color-cyan-400: #6b5a4a;
+  --color-cyan-500: #9a8572;
+  --color-cyan-600: #9a8572;
+  --color-cyan-700: #9a8572;
+  --color-cyan-800: #9a8572;
+  --color-blue-100: #6b5a4a;
+  --color-blue-200: #6b5a4a;
+  --color-blue-300: #6b5a4a;
+  --color-blue-400: #6b5a4a;
+  --color-blue-500: #9a8572;
+  --color-blue-600: #9a8572;
+  --color-blue-700: #9a8572;
+  --color-blue-800: #9a8572;
+  --color-sky-100: #6b5a4a;
+  --color-sky-200: #6b5a4a;
+  --color-sky-300: #6b5a4a;
+  --color-sky-400: #6b5a4a;
+  --color-sky-500: #9a8572;
+  --color-sky-600: #9a8572;
+  --color-sky-700: #9a8572;
+  --color-sky-800: #9a8572;
+  --color-teal-100: #6b5a4a;
+  --color-teal-200: #6b5a4a;
+  --color-teal-300: #6b5a4a;
+  --color-teal-400: #6b5a4a;
+  --color-teal-500: #9a8572;
+  --color-teal-600: #9a8572;
+  --color-teal-700: #9a8572;
+  --color-teal-800: #9a8572;
+  --color-slate-100: #6b5a4a;
+  --color-slate-200: #6b5a4a;
+  --color-slate-300: #6b5a4a;
+  --color-slate-400: #6b5a4a;
+  --color-slate-500: #9a8572;
+  --color-slate-600: #9a8572;
+  --color-slate-700: #9a8572;
+  --color-slate-800: #9a8572;
+  --color-gray-100: #6b5a4a;
+  --color-gray-200: #6b5a4a;
+  --color-gray-300: #6b5a4a;
+  --color-gray-400: #6b5a4a;
+  --color-gray-500: #9a8572;
+  --color-gray-600: #9a8572;
+  --color-gray-700: #9a8572;
+  --color-gray-800: #9a8572;
+  --color-zinc-100: #6b5a4a;
+  --color-zinc-200: #6b5a4a;
+  --color-zinc-300: #6b5a4a;
+  --color-zinc-400: #6b5a4a;
+  --color-zinc-500: #9a8572;
+  --color-zinc-600: #9a8572;
+  --color-zinc-700: #9a8572;
+  --color-zinc-800: #9a8572;
+  --color-neutral-100: #6b5a4a;
+  --color-neutral-200: #6b5a4a;
+  --color-neutral-300: #6b5a4a;
+  --color-neutral-400: #6b5a4a;
+  --color-neutral-500: #9a8572;
+  --color-neutral-600: #9a8572;
+  --color-neutral-700: #9a8572;
+  --color-neutral-800: #9a8572;
+  --color-stone-100: #6b5a4a;
+  --color-stone-200: #6b5a4a;
+  --color-stone-300: #6b5a4a;
+  --color-stone-400: #6b5a4a;
+  --color-stone-500: #9a8572;
+  --color-stone-600: #9a8572;
+  --color-stone-700: #9a8572;
+  --color-stone-800: #9a8572;
+  --color-orange-100: #9a5b00;
+  --color-orange-200: #9a5b00;
+  --color-orange-300: #9a5b00;
+  --color-orange-400: #9a5b00;
+  --color-orange-500: #9a5b00;
+  --color-orange-600: #9a5b00;
+  --color-orange-700: #9a5b00;
+  --color-amber-100: #9a5b00;
+  --color-amber-200: #9a5b00;
+  --color-amber-300: #9a5b00;
+  --color-amber-400: #9a5b00;
+  --color-amber-500: #9a5b00;
+  --color-amber-600: #9a5b00;
+  --color-amber-700: #9a5b00;
+  --color-yellow-100: #9a5b00;
+  --color-yellow-200: #9a5b00;
+  --color-yellow-300: #9a5b00;
+  --color-yellow-400: #9a5b00;
+  --color-yellow-500: #9a5b00;
+  --color-yellow-600: #9a5b00;
+  --color-yellow-700: #9a5b00;
+  --color-violet-100: #1f7a52;
+  --color-violet-200: #1f7a52;
+  --color-violet-300: #1f7a52;
+  --color-violet-400: #1f7a52;
+  --color-violet-500: #1f7a52;
+  --color-violet-600: #1f7a52;
+  --color-violet-700: #1f7a52;
+  --color-violet-800: #1f7a52;
+  --color-violet-900: #1f7a52;
+  --color-purple-100: #1f7a52;
+  --color-purple-200: #1f7a52;
+  --color-purple-300: #1f7a52;
+  --color-purple-400: #1f7a52;
+  --color-purple-500: #1f7a52;
+  --color-purple-600: #1f7a52;
+  --color-purple-700: #1f7a52;
+  --color-purple-800: #1f7a52;
+  --color-purple-900: #1f7a52;
+  --color-indigo-100: #1f7a52;
+  --color-indigo-200: #1f7a52;
+  --color-indigo-300: #1f7a52;
+  --color-indigo-400: #1f7a52;
+  --color-indigo-500: #1f7a52;
+  --color-indigo-600: #1f7a52;
+  --color-indigo-700: #1f7a52;
+  --color-indigo-800: #1f7a52;
+  --color-indigo-900: #1f7a52;
+  --color-pink-100: #1f7a52;
+  --color-pink-200: #1f7a52;
+  --color-pink-300: #1f7a52;
+  --color-pink-400: #1f7a52;
+  --color-pink-500: #1f7a52;
+  --color-pink-600: #1f7a52;
+  --color-pink-700: #1f7a52;
+  --color-pink-800: #1f7a52;
+  --color-pink-900: #1f7a52;
+  --color-fuchsia-100: #1f7a52;
+  --color-fuchsia-200: #1f7a52;
+  --color-fuchsia-300: #1f7a52;
+  --color-fuchsia-400: #1f7a52;
+  --color-fuchsia-500: #1f7a52;
+  --color-fuchsia-600: #1f7a52;
+  --color-fuchsia-700: #1f7a52;
+  --color-fuchsia-800: #1f7a52;
+  --color-fuchsia-900: #1f7a52;
+  --color-rose-100: #1f7a52;
+  --color-rose-200: #1f7a52;
+  --color-rose-300: #1f7a52;
+  --color-rose-400: #1f7a52;
+  --color-rose-500: #1f7a52;
+  --color-rose-600: #1f7a52;
+  --color-rose-700: #1f7a52;
+  --color-rose-800: #1f7a52;
+  --color-rose-900: #1f7a52;
+  color-scheme: light;
 }
 
 html[data-theme="night"] {
-  --background: #150f1d;
-  --foreground: #f3e9f0;
-  --card: #1f1729;
-  --card-foreground: #f3e9f0;
-  --popover: #1f1729;
-  --popover-foreground: #f3e9f0;
-  --muted-foreground: #c4b2c3;
-  --border: rgba(247, 182, 200, 0.14);
-  --input: rgba(255, 255, 255, 0.06);
-  --sidebar: rgba(18, 12, 25, 0.82);
-  --brand: #f7b6c8;
-  --brand-hover: #fbc9d7;
-  --on-brand: #2a1220;
-  --gold: #e8b86b;
-  --panel: rgba(31, 23, 41, 0.78);
-  --surface: #1f1729;
-  --line: rgba(247, 182, 200, 0.14);
-  --color-violet-500: var(--brand);
-  --color-violet-600: var(--brand);
-  --color-purple-500: var(--brand);
+  --ink: #fbefe0;
+  --ink-2: #cdb9a3;
+  --ink-3: #9c8672;
+  --paper: #1c1611;
+  --grid: rgba(251, 239, 224, 0.04);
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: #261e17;
+  --card-foreground: var(--ink);
+  --popover: #2a2119;
+  --popover-foreground: var(--ink);
+  --primary: #7ddba3;
+  --primary-foreground: #10261a;
+  --secondary: #2e251d;
+  --secondary-foreground: var(--ink);
+  --muted: #2e251d;
+  --muted-foreground: var(--ink-2);
+  --accent: #2e251d;
+  --accent-foreground: var(--ink);
+  --border: rgba(251, 239, 224, 0.12);
+  --input: #261e17;
+  --ring: #7ddba3;
+  --sidebar: #211a14;
+  --brand: #7ddba3;
+  --brand-hover: #9be6b9;
+  --brand-soft: rgba(125, 219, 163, 0.14);
+  --on-brand: #10261a;
+  --gold: #ffc46b;
+  --gold-soft: rgba(255, 196, 107, 0.14);
+  --panel: #261e17;
+  --surface: #261e17;
+  --cta: #ff8a6b;
+  --cta-hover: #ff9d82;
+  --on-cta: #1c1611;
+  --cta-soft: rgba(255, 138, 107, 0.16);
+  --leaf: #3fae78;
+  --sky: #1f2a33;
+  --surface-2: #2e251d;
+  --line: rgba(251, 239, 224, 0.11);
+  --line-strong: rgba(251, 239, 224, 0.22);
+  --shadow: 0 1px 0 rgba(0,0,0,.3), 0 12px 32px -14px rgba(0,0,0,.7);
+  --chart-1: #7ddba3; --chart-2: #ffc46b; --chart-3: #cdb9a3; --chart-4: #3f9e6b; --chart-5: #ff8a6b;
+  --color-white: var(--ink);
+  --color-black: #140f0b;
+  --color-green-300: #7ddba3;
+  --color-green-400: #7ddba3;
+  --color-emerald-300: #7ddba3;
+  --color-emerald-400: #7ddba3;
+  --color-red-200: #f2a49c;
+  --color-red-300: #f2a49c;
+  --color-red-400: #f2a49c;
+  --color-cyan-100: #cdb9a3;
+  --color-cyan-200: #cdb9a3;
+  --color-cyan-300: #cdb9a3;
+  --color-cyan-400: #cdb9a3;
+  --color-cyan-500: #9c8672;
+  --color-cyan-600: #9c8672;
+  --color-cyan-700: #9c8672;
+  --color-cyan-800: #9c8672;
+  --color-blue-100: #cdb9a3;
+  --color-blue-200: #cdb9a3;
+  --color-blue-300: #cdb9a3;
+  --color-blue-400: #cdb9a3;
+  --color-blue-500: #9c8672;
+  --color-blue-600: #9c8672;
+  --color-blue-700: #9c8672;
+  --color-blue-800: #9c8672;
+  --color-sky-100: #cdb9a3;
+  --color-sky-200: #cdb9a3;
+  --color-sky-300: #cdb9a3;
+  --color-sky-400: #cdb9a3;
+  --color-sky-500: #9c8672;
+  --color-sky-600: #9c8672;
+  --color-sky-700: #9c8672;
+  --color-sky-800: #9c8672;
+  --color-teal-100: #cdb9a3;
+  --color-teal-200: #cdb9a3;
+  --color-teal-300: #cdb9a3;
+  --color-teal-400: #cdb9a3;
+  --color-teal-500: #9c8672;
+  --color-teal-600: #9c8672;
+  --color-teal-700: #9c8672;
+  --color-teal-800: #9c8672;
+  --color-slate-100: #cdb9a3;
+  --color-slate-200: #cdb9a3;
+  --color-slate-300: #cdb9a3;
+  --color-slate-400: #cdb9a3;
+  --color-slate-500: #9c8672;
+  --color-slate-600: #9c8672;
+  --color-slate-700: #9c8672;
+  --color-slate-800: #9c8672;
+  --color-gray-100: #cdb9a3;
+  --color-gray-200: #cdb9a3;
+  --color-gray-300: #cdb9a3;
+  --color-gray-400: #cdb9a3;
+  --color-gray-500: #9c8672;
+  --color-gray-600: #9c8672;
+  --color-gray-700: #9c8672;
+  --color-gray-800: #9c8672;
+  --color-zinc-100: #cdb9a3;
+  --color-zinc-200: #cdb9a3;
+  --color-zinc-300: #cdb9a3;
+  --color-zinc-400: #cdb9a3;
+  --color-zinc-500: #9c8672;
+  --color-zinc-600: #9c8672;
+  --color-zinc-700: #9c8672;
+  --color-zinc-800: #9c8672;
+  --color-neutral-100: #cdb9a3;
+  --color-neutral-200: #cdb9a3;
+  --color-neutral-300: #cdb9a3;
+  --color-neutral-400: #cdb9a3;
+  --color-neutral-500: #9c8672;
+  --color-neutral-600: #9c8672;
+  --color-neutral-700: #9c8672;
+  --color-neutral-800: #9c8672;
+  --color-stone-100: #cdb9a3;
+  --color-stone-200: #cdb9a3;
+  --color-stone-300: #cdb9a3;
+  --color-stone-400: #cdb9a3;
+  --color-stone-500: #9c8672;
+  --color-stone-600: #9c8672;
+  --color-stone-700: #9c8672;
+  --color-stone-800: #9c8672;
+  --color-orange-100: #ffc46b;
+  --color-orange-200: #ffc46b;
+  --color-orange-300: #ffc46b;
+  --color-orange-400: #ffc46b;
+  --color-orange-500: #ffc46b;
+  --color-orange-600: #ffc46b;
+  --color-orange-700: #ffc46b;
+  --color-amber-100: #ffc46b;
+  --color-amber-200: #ffc46b;
+  --color-amber-300: #ffc46b;
+  --color-amber-400: #ffc46b;
+  --color-amber-500: #ffc46b;
+  --color-amber-600: #ffc46b;
+  --color-amber-700: #ffc46b;
+  --color-yellow-100: #ffc46b;
+  --color-yellow-200: #ffc46b;
+  --color-yellow-300: #ffc46b;
+  --color-yellow-400: #ffc46b;
+  --color-yellow-500: #ffc46b;
+  --color-yellow-600: #ffc46b;
+  --color-yellow-700: #ffc46b;
+  --color-violet-100: #7ddba3;
+  --color-violet-200: #7ddba3;
+  --color-violet-300: #7ddba3;
+  --color-violet-400: #7ddba3;
+  --color-violet-500: #7ddba3;
+  --color-violet-600: #7ddba3;
+  --color-violet-700: #7ddba3;
+  --color-violet-800: #7ddba3;
+  --color-violet-900: #7ddba3;
+  --color-purple-100: #7ddba3;
+  --color-purple-200: #7ddba3;
+  --color-purple-300: #7ddba3;
+  --color-purple-400: #7ddba3;
+  --color-purple-500: #7ddba3;
+  --color-purple-600: #7ddba3;
+  --color-purple-700: #7ddba3;
+  --color-purple-800: #7ddba3;
+  --color-purple-900: #7ddba3;
+  --color-indigo-100: #7ddba3;
+  --color-indigo-200: #7ddba3;
+  --color-indigo-300: #7ddba3;
+  --color-indigo-400: #7ddba3;
+  --color-indigo-500: #7ddba3;
+  --color-indigo-600: #7ddba3;
+  --color-indigo-700: #7ddba3;
+  --color-indigo-800: #7ddba3;
+  --color-indigo-900: #7ddba3;
+  --color-pink-100: #7ddba3;
+  --color-pink-200: #7ddba3;
+  --color-pink-300: #7ddba3;
+  --color-pink-400: #7ddba3;
+  --color-pink-500: #7ddba3;
+  --color-pink-600: #7ddba3;
+  --color-pink-700: #7ddba3;
+  --color-pink-800: #7ddba3;
+  --color-pink-900: #7ddba3;
+  --color-fuchsia-100: #7ddba3;
+  --color-fuchsia-200: #7ddba3;
+  --color-fuchsia-300: #7ddba3;
+  --color-fuchsia-400: #7ddba3;
+  --color-fuchsia-500: #7ddba3;
+  --color-fuchsia-600: #7ddba3;
+  --color-fuchsia-700: #7ddba3;
+  --color-fuchsia-800: #7ddba3;
+  --color-fuchsia-900: #7ddba3;
+  --color-rose-100: #7ddba3;
+  --color-rose-200: #7ddba3;
+  --color-rose-300: #7ddba3;
+  --color-rose-400: #7ddba3;
+  --color-rose-500: #7ddba3;
+  --color-rose-600: #7ddba3;
+  --color-rose-700: #7ddba3;
+  --color-rose-800: #7ddba3;
+  --color-rose-900: #7ddba3;
   color-scheme: dark;
 }
 
-html[data-theme="day"] {
-  --background: #fff6f0;
-  --foreground: #2a1530;
-  --card: rgba(255, 255, 255, 0.82);
-  --card-foreground: #2a1530;
-  --popover: #ffffff;
-  --popover-foreground: #2a1530;
-  --secondary: #fbe9ee;
-  --secondary-foreground: #2a1530;
-  --muted: #f6e7ec;
-  --muted-foreground: #6e5470;
-  --border: rgba(120, 60, 90, 0.16);
-  --input: rgba(120, 60, 90, 0.06);
-  --sidebar: rgba(255, 250, 247, 0.7);
-  --brand: #d9487c;
-  --brand-hover: #c73a6d;
-  --on-brand: #ffffff;
-  --gold: #b8730e;
-  --panel: rgba(255, 255, 255, 0.76);
-  --surface: #ffffff;
-  --line: rgba(120, 60, 90, 0.16);
-  --color-violet-500: var(--brand);
-  --color-violet-600: var(--brand);
-  --color-purple-500: var(--brand);
-  color-scheme: light;
-
-  /* L'interface a été écrite pour un fond sombre (« text-white », « bg-white/5 »…).
-     En journée, on inverse ces deux couleurs et on assombrit les teintes claires
-     pour garder un bon contraste sur fond clair. */
-  --color-white: #2a1530;
-  --color-black: #fff8f3;
-  --color-violet-200: #6d28d9;
-  --color-violet-300: #7c3aed;
-  --color-violet-400: #7c3aed;
-  --color-purple-300: #7c3aed;
-  --color-purple-400: #7c3aed;
-  --color-pink-300: #be185d;
-  --color-pink-400: #be185d;
-  --color-amber-200: #a16207;
-  --color-amber-300: #b45309;
-  --color-amber-400: #c2710c;
-  --color-yellow-400: #b45309;
-  --color-orange-200: #c2410c;
-  --color-orange-300: #c2410c;
-  --color-orange-400: #c2410c;
-  --color-green-300: #15803d;
-  --color-green-400: #15803d;
-  --color-emerald-400: #047857;
-  --color-cyan-300: #0e7490;
-  --color-cyan-400: #0e7490;
-  --color-red-200: #b91c1c;
-  --color-red-300: #b91c1c;
-  --color-red-400: #b91c1c;
+body {
+  font-family: var(--font-body), 'Nunito', system-ui, sans-serif;
+  background-color: var(--paper);
+  /* Un papier à pois, doux et chaleureux */
+  background-image: radial-gradient(var(--grid) 1.3px, transparent 1.3px);
+  background-size: 22px 22px;
+  background-attachment: fixed;
 }
+h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.01em; }
+::selection { background: var(--brand); color: var(--on-brand); }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
-body { --font-display: var(--font-mincho), 'Shippori Mincho', Georgia, serif; }
-body { font-family: var(--font-zen), 'Zen Kaku Gothic New', system-ui, sans-serif; }
-h1, h2, h3, .font-display { font-family: var(--font-display); }
-
-/* Pétales qui tombent dans le décor */
-@keyframes kz-petal-fall {
-  0%   { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
-  10%  { opacity: .9; }
-  100% { transform: translate3d(-12vw, 105vh, 0) rotate(540deg); opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .kz-petal { display: none; }
-}
-
-/* Images propres à une ambiance */
+/* Images propres à un thème */
 html[data-theme="day"] .kz-night, html[data-theme="night"] .kz-day { display: none; }
 
-/* Le temps du timer Focus : translucide, comme gravé dans le ciel */
+/* Le temps du timer : de l'encre pleine, chiffres alignés */
 .kz-glass-time {
-  color: transparent;
-  -webkit-text-stroke: 2px color-mix(in srgb, var(--color-white) 70%, transparent);
-  background: linear-gradient(180deg,
-    color-mix(in srgb, var(--color-white) 55%, transparent),
-    color-mix(in srgb, var(--color-white) 12%, transparent));
-  -webkit-background-clip: text;
-  background-clip: text;
-  filter: drop-shadow(0 0 28px color-mix(in srgb, var(--brand) 28%, transparent));
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
 }
 
-/* Mode calme : plus de pétales ni de clignotements décoratifs */
-html[data-calm="1"] .kz-petal { display: none; }
+/* Pétales (anciens décors) : retirés */
+.kz-petal { display: none !important; }
+
+/* Mode calme */
 html[data-calm="1"] .animate-pulse { animation: none; }
-@media (prefers-reduced-motion: reduce) {
-  .animate-pulse { animation: none; }
-}
+@media (prefers-reduced-motion: reduce) { .animate-pulse { animation: none; } }
 
-/* Palette réduite : rose = action, or = XP et récompense, tons neutres pour le reste.
-   (vert = réussite et rouge = danger sont conservés) */
-html[data-theme="night"] {
-  --color-cyan-200: #c4b2c3;
-  --color-cyan-300: #c4b2c3;
-  --color-cyan-400: #c4b2c3;
-  --color-cyan-500: #7d6a86;
-  --color-cyan-600: #7d6a86;
-  --color-cyan-700: #7d6a86;
-  --color-blue-200: #c4b2c3;
-  --color-blue-300: #c4b2c3;
-  --color-blue-400: #c4b2c3;
-  --color-blue-500: #7d6a86;
-  --color-blue-600: #7d6a86;
-  --color-blue-700: #7d6a86;
-  --color-sky-200: #c4b2c3;
-  --color-sky-300: #c4b2c3;
-  --color-sky-400: #c4b2c3;
-  --color-sky-500: #7d6a86;
-  --color-sky-600: #7d6a86;
-  --color-sky-700: #7d6a86;
-  --color-teal-200: #c4b2c3;
-  --color-teal-300: #c4b2c3;
-  --color-teal-400: #c4b2c3;
-  --color-teal-500: #7d6a86;
-  --color-teal-600: #7d6a86;
-  --color-teal-700: #7d6a86;
-  --color-slate-200: #c4b2c3;
-  --color-slate-300: #c4b2c3;
-  --color-slate-400: #c4b2c3;
-  --color-slate-500: #7d6a86;
-  --color-slate-600: #7d6a86;
-  --color-slate-700: #7d6a86;
-  --color-gray-200: #c4b2c3;
-  --color-gray-300: #c4b2c3;
-  --color-gray-400: #c4b2c3;
-  --color-gray-500: #7d6a86;
-  --color-gray-600: #7d6a86;
-  --color-gray-700: #7d6a86;
-  --color-zinc-200: #c4b2c3;
-  --color-zinc-300: #c4b2c3;
-  --color-zinc-400: #c4b2c3;
-  --color-zinc-500: #7d6a86;
-  --color-zinc-600: #7d6a86;
-  --color-zinc-700: #7d6a86;
-  --color-orange-200: #e8b86b;
-  --color-orange-300: #e8b86b;
-  --color-orange-400: #e8b86b;
-  --color-orange-500: #e8b86b;
-  --color-orange-600: #e8b86b;
-  --color-amber-200: #e8b86b;
-  --color-amber-300: #e8b86b;
-  --color-amber-400: #e8b86b;
-  --color-amber-500: #e8b86b;
-  --color-amber-600: #e8b86b;
-  --color-yellow-200: #e8b86b;
-  --color-yellow-300: #e8b86b;
-  --color-yellow-400: #e8b86b;
-  --color-yellow-500: #e8b86b;
-  --color-yellow-600: #e8b86b;
-  --color-violet-200: #f7b6c8;
-  --color-violet-300: #f7b6c8;
-  --color-violet-400: #f7b6c8;
-  --color-violet-500: #f7b6c8;
-  --color-violet-600: #f7b6c8;
-  --color-purple-200: #f7b6c8;
-  --color-purple-300: #f7b6c8;
-  --color-purple-400: #f7b6c8;
-  --color-purple-500: #f7b6c8;
-  --color-purple-600: #f7b6c8;
-  --color-indigo-200: #f7b6c8;
-  --color-indigo-300: #f7b6c8;
-  --color-indigo-400: #f7b6c8;
-  --color-indigo-500: #f7b6c8;
-  --color-indigo-600: #f7b6c8;
-  --color-pink-200: #f7b6c8;
-  --color-pink-300: #f7b6c8;
-  --color-pink-400: #f7b6c8;
-  --color-pink-500: #f7b6c8;
-  --color-pink-600: #f7b6c8;
-  --color-fuchsia-200: #f7b6c8;
-  --color-fuchsia-300: #f7b6c8;
-  --color-fuchsia-400: #f7b6c8;
-  --color-fuchsia-500: #f7b6c8;
-  --color-fuchsia-600: #f7b6c8;
-  --color-rose-200: #f7b6c8;
-  --color-rose-300: #f7b6c8;
-  --color-rose-400: #f7b6c8;
-  --color-rose-500: #f7b6c8;
-  --color-rose-600: #f7b6c8;
-}
-html[data-theme="day"] {
-  --color-cyan-200: #6e5470;
-  --color-cyan-300: #6e5470;
-  --color-cyan-400: #6e5470;
-  --color-cyan-500: #a08ca6;
-  --color-cyan-600: #a08ca6;
-  --color-cyan-700: #a08ca6;
-  --color-blue-200: #6e5470;
-  --color-blue-300: #6e5470;
-  --color-blue-400: #6e5470;
-  --color-blue-500: #a08ca6;
-  --color-blue-600: #a08ca6;
-  --color-blue-700: #a08ca6;
-  --color-sky-200: #6e5470;
-  --color-sky-300: #6e5470;
-  --color-sky-400: #6e5470;
-  --color-sky-500: #a08ca6;
-  --color-sky-600: #a08ca6;
-  --color-sky-700: #a08ca6;
-  --color-teal-200: #6e5470;
-  --color-teal-300: #6e5470;
-  --color-teal-400: #6e5470;
-  --color-teal-500: #a08ca6;
-  --color-teal-600: #a08ca6;
-  --color-teal-700: #a08ca6;
-  --color-slate-200: #6e5470;
-  --color-slate-300: #6e5470;
-  --color-slate-400: #6e5470;
-  --color-slate-500: #a08ca6;
-  --color-slate-600: #a08ca6;
-  --color-slate-700: #a08ca6;
-  --color-gray-200: #6e5470;
-  --color-gray-300: #6e5470;
-  --color-gray-400: #6e5470;
-  --color-gray-500: #a08ca6;
-  --color-gray-600: #a08ca6;
-  --color-gray-700: #a08ca6;
-  --color-zinc-200: #6e5470;
-  --color-zinc-300: #6e5470;
-  --color-zinc-400: #6e5470;
-  --color-zinc-500: #a08ca6;
-  --color-zinc-600: #a08ca6;
-  --color-zinc-700: #a08ca6;
-  --color-orange-200: #b8730e;
-  --color-orange-300: #b8730e;
-  --color-orange-400: #b8730e;
-  --color-orange-500: #b8730e;
-  --color-orange-600: #b8730e;
-  --color-amber-200: #b8730e;
-  --color-amber-300: #b8730e;
-  --color-amber-400: #b8730e;
-  --color-amber-500: #b8730e;
-  --color-amber-600: #b8730e;
-  --color-yellow-200: #b8730e;
-  --color-yellow-300: #b8730e;
-  --color-yellow-400: #b8730e;
-  --color-yellow-500: #b8730e;
-  --color-yellow-600: #b8730e;
-  --color-violet-200: #d9487c;
-  --color-violet-300: #d9487c;
-  --color-violet-400: #d9487c;
-  --color-violet-500: #d9487c;
-  --color-violet-600: #d9487c;
-  --color-purple-200: #d9487c;
-  --color-purple-300: #d9487c;
-  --color-purple-400: #d9487c;
-  --color-purple-500: #d9487c;
-  --color-purple-600: #d9487c;
-  --color-indigo-200: #d9487c;
-  --color-indigo-300: #d9487c;
-  --color-indigo-400: #d9487c;
-  --color-indigo-500: #d9487c;
-  --color-indigo-600: #d9487c;
-  --color-pink-200: #d9487c;
-  --color-pink-300: #d9487c;
-  --color-pink-400: #d9487c;
-  --color-pink-500: #d9487c;
-  --color-pink-600: #d9487c;
-  --color-fuchsia-200: #d9487c;
-  --color-fuchsia-300: #d9487c;
-  --color-fuchsia-400: #d9487c;
-  --color-fuchsia-500: #d9487c;
-  --color-fuchsia-600: #d9487c;
-  --color-rose-200: #d9487c;
-  --color-rose-300: #d9487c;
-  --color-rose-400: #d9487c;
-  --color-rose-500: #d9487c;
-  --color-rose-600: #d9487c;
-}
-
-/* Classement : l'élève connecté pulse doucement sur la montagne */
+/* Classement : l'élève connecté pulse doucement */
 @keyframes kz-me-pulse {
   0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 55%, transparent); }
   50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--brand) 0%, transparent); }
 }
 .kz-me-pulse { animation: kz-me-pulse 2.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .kz-me-pulse { animation: none; } }
+
+/* ── Micro-interactions ───────────────────────────────────────────────────── */
+.kz-btn { transition: transform .15s ease, background-color .15s ease, box-shadow .15s ease; }
+/* Le bouton d'action principal, façon jeu : un relief qui s'enfonce au clic */
+.kz-cta { background: var(--cta); color: var(--on-cta); box-shadow: 0 5px 0 color-mix(in srgb, var(--cta) 62%, #5a1a08); transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease; }
+.kz-cta:hover { background: var(--cta-hover); transform: translateY(-1px); box-shadow: 0 6px 0 color-mix(in srgb, var(--cta) 62%, #5a1a08); }
+.kz-cta:active { transform: translateY(4px); box-shadow: 0 1px 0 color-mix(in srgb, var(--cta) 62%, #5a1a08); }
+.kz-btn:hover { transform: translateY(-1px); }
+.kz-btn:active { transform: translateY(1px) scale(.98); }
+.kz-lift { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.kz-lift:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--line-strong); }
+.kz-link { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .25s ease; }
+.kz-link:hover { background-size: 100% 1px; }
+@media (prefers-reduced-motion: reduce) {
+  .kz-btn, .kz-lift, .kz-link, .kz-cta { transition: none; }
+  .kz-btn:hover, .kz-lift:hover, .kz-btn:active, .kz-cta:hover, .kz-cta:active { transform: none; }
+}
+
+/* Entrée du héros, une seule fois au chargement */
+@keyframes kz-float { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-18px); } }
+.kz-float-up { animation: kz-float 1.4s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) { .kz-float-up { animation-duration: .01s; } }
+@keyframes kz-enter { from { opacity: .01; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-enter] > * { animation: kz-enter .7s cubic-bezier(.2,.7,.2,1) both; }
+  [data-enter] > *:nth-child(2) { animation-delay: .08s; }
+  [data-enter] > *:nth-child(3) { animation-delay: .16s; }
+  [data-enter] > *:nth-child(4) { animation-delay: .24s; }
+  [data-enter] > *:nth-child(5) { animation-delay: .32s; }
+}
+
+/* L'interface d'origine écrit ses textes secondaires en blanc transparent (« text-white/60 »).
+   On les ramène tous à l'encre secondaire, lisible sur les deux thèmes (WCAG AA).
+   :where() garde une spécificité basse : les états de survol continuent de s'appliquer. */
+@layer utilities {
+  :where(html[data-theme]) .text-white\/30, :where(html[data-theme]) .text-white\/35,
+  :where(html[data-theme]) .text-white\/40, :where(html[data-theme]) .text-white\/45,
+  :where(html[data-theme]) .text-white\/50, :where(html[data-theme]) .text-white\/55,
+  :where(html[data-theme]) .text-white\/60, :where(html[data-theme]) .text-white\/65,
+  :where(html[data-theme]) .text-muted-foreground { color: var(--ink-2); }
+}

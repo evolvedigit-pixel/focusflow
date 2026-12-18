@@ -4,7 +4,6 @@
 // gagne des pièces, puis achète et place des éléments. Tout reste dans son navigateur.
 
 import { useState } from "react"
-import { AnimatePresence, motion } from "framer-motion"
 import { Coins, RotateCcw, Timer, X } from "lucide-react"
 import { TownMap, ItemPreview } from "@/components/town-map"
 import { ITEM, SIZE, coinsFor, type TownGround, type TownObject } from "@/lib/town"
@@ -60,19 +59,17 @@ export function TownDemo() {
 
   return (
     <div className="relative mx-auto w-full min-w-0 max-w-xl">
-      <div className="overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl">
+      <div className="overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-[var(--shadow)]">
         <div className="relative">
           <TownMap objects={objects} ground={START_GROUND} night={theme === "night"} ghost={ghost} showGrid={!!buying}
             onTile={place} onHover={buying ? (x, y) => { if (window.matchMedia("(hover: hover)").matches) setHover({ x, y }) } : undefined}
             className="block h-auto w-full touch-manipulation select-none" />
           <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-surface/90 px-3 py-1.5 text-sm font-bold text-gold backdrop-blur">
             <Coins className="h-4 w-4" /> {coins}
-            <AnimatePresence>
-              {gain && (
-                <motion.span key={gain.k} initial={{ opacity: 1, y: 0 }} animate={{ opacity: 0, y: -18 }} transition={{ duration: 1.4 }}
-                  onAnimationComplete={() => setGain(null)} className="absolute -right-10 text-sm font-bold text-gold">+{gain.n}</motion.span>
-              )}
-            </AnimatePresence>
+            {gain && (
+              <span key={gain.k} onAnimationEnd={() => setGain(null)} aria-hidden
+                className="kz-float-up absolute -right-10 text-sm font-bold text-gold">+{gain.n}</span>
+            )}
           </div>
         </div>
 
@@ -89,12 +86,12 @@ export function TownDemo() {
             <div className="flex flex-wrap gap-2">
               {SESSIONS.map(m => (
                 <button key={m} onClick={() => session(m)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-line px-3 py-2 text-sm font-semibold text-white/85 hover:border-white/30">
+                  className="kz-btn inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line px-3 py-2 text-sm font-semibold text-white/85 hover:border-white/30">
                   <Timer className="h-4 w-4 text-brand" /> {m} min <span className="text-gold">+{coinsFor(m)}</span>
                 </button>
               ))}
               <button onClick={() => { setCoins(120); setObjects(START_OBJECTS); setBuying(null) }} aria-label="Recommencer"
-                className="ml-auto inline-flex items-center rounded-xl border border-line px-3 py-2 text-white/60 hover:text-white"><RotateCcw className="h-4 w-4" /></button>
+                className="kz-btn ml-auto inline-flex min-h-11 min-w-11 justify-center items-center rounded-xl border border-line px-3 py-2 text-white/60 hover:text-white"><RotateCcw className="h-4 w-4" /></button>
             </div>
           </div>
           <div>

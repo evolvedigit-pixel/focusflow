@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { LegalPage } from "@/components/legal-page"
 import { EDITOR, LEGAL_UPDATED } from "@/lib/legal"
 
-export const metadata: Metadata = { title: "Politique de confidentialité" }
+export const metadata: Metadata = { title: "Politique de confidentialité", alternates: { canonical: "/confidentialite" } }
 
 export default function Confidentialite() {
   const mail = <a href={`mailto:${EDITOR.email}`}>{EDITOR.email}</a>

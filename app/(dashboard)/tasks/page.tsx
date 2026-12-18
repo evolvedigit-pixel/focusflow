@@ -34,7 +34,7 @@ const TASK_SUGGESTIONS = [
 ]
 
 function getCategoryColor(id: string) {
-  return taskCategories.find(c => c.id===id)?.color ?? "#8b5cf6"
+  return taskCategories.find(c => c.id===id)?.color ?? "#1f7a52"
 }
 function getPriorityColor(id: string) {
   return priorities.find(p => p.id===id)?.color ?? "#f59e0b"
@@ -268,7 +268,7 @@ function OneOffTasks() {
         <p className="text-sm text-white/50">Tes tâches ponctuelles, classées par priorité.</p>
         <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
           onClick={() => setShowAdd(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-on-brand bg-brand hover:bg-brand-hover shadow-lg shadow-violet-900/40 transition-all">
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-on-brand bg-brand hover:bg-brand-hover shadow-lg transition-all">
           <Plus className="h-4 w-4"/> Nouvelle tâche
         </motion.button>
       </motion.div>
@@ -306,7 +306,7 @@ function OneOffTasks() {
           </div>
           <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
             onClick={() => setShowAdd(true)}
-            className="mt-6 flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-on-brand mx-auto bg-brand hover:bg-brand-hover shadow-lg shadow-violet-900/40">
+            className="mt-6 flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-on-brand mx-auto bg-brand hover:bg-brand-hover shadow-lg">
             <Plus className="h-4 w-4"/> Créer une tâche personnalisée
           </motion.button>
         </motion.div>
@@ -335,7 +335,7 @@ function OneOffTasks() {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/55"/>
             <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher une tâche…"
-              className="pl-9 bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl"/>
+              className="pl-9 bg-white/[0.04] border-white/[0.08] focus:border-brand/50 rounded-xl"/>
           </div>
           <div className="flex flex-wrap gap-2">
             <div className="flex rounded-lg border border-white/[0.08] bg-white/[0.03] p-0.5">
@@ -504,12 +504,12 @@ function Modal({ title, children, onClose }: { title:string; children:React.Reac
       <motion.div initial={{ scale:0.94, y:16, opacity:0 }} animate={{ scale:1, y:0, opacity:1 }}
         exit={{ scale:0.94, y:8, opacity:0 }} transition={{ type:"spring", stiffness:400, damping:30 }}
         className="w-full max-w-md rounded-2xl border border-white/[0.1] overflow-hidden"
-        style={{ background:"linear-gradient(135deg,color-mix(in srgb, var(--color-white) 5%, transparent),color-mix(in srgb, var(--color-white) 2%, transparent))", backdropFilter:"blur(24px)", boxShadow:"0 24px 80px rgba(0,0,0,0.6)" }}>
+        style={{ background:"var(--surface)", backdropFilter:"blur(24px)", boxShadow:"0 24px 80px rgba(0,0,0,0.6)" }}>
         <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.07]">
           <h3 className="text-sm font-semibold text-white">{title}</h3>
-          <motion.button whileHover={{ scale:1.1, rotate:90 }} whileTap={{ scale:0.9 }} onClick={onClose}
+          <motion.button aria-label="Fermer" whileHover={{ scale:1.1, rotate:90 }} whileTap={{ scale:0.9 }} onClick={onClose}
             className="w-7 h-7 flex items-center justify-center rounded-lg text-white/65 hover:text-white hover:bg-white/[0.08] transition-colors">
-            <X className="h-4 w-4"/>
+            <X className="h-4 w-4" aria-hidden="true"/>
           </motion.button>
         </div>
         <div className="p-6">{children}</div>
@@ -531,21 +531,21 @@ function TodoForm({ values, onChange, onSubmit, onCancel, label }: {
         <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Titre de la tâche</label>
         <Input value={values.title} onChange={e => onChange({...values,title:e.target.value})}
           placeholder="Qu'est-ce qui doit être fait ?"
-          className="bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl"
+          className="bg-white/[0.04] border-white/[0.08] focus:border-brand/50 rounded-xl"
           autoFocus onKeyDown={e => e.key==="Enter" && onSubmit()}/>
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Catégorie</label>
           <select value={values.category} onChange={e => onChange({...values,category:e.target.value})}
-            className="w-full rounded-xl bg-white/[0.04] border border-white/[0.08] px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500/50 appearance-none cursor-pointer">
+            className="w-full rounded-xl bg-white/[0.04] border border-white/[0.08] px-3 py-2.5 text-sm text-white focus:outline-none focus:border-brand/50 appearance-none cursor-pointer">
             {taskCategories.map(c => <option key={c.id} value={c.id} className="bg-zinc-900">{c.name}</option>)}
           </select>
         </div>
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Priorité</label>
           <select value={values.priority} onChange={e => onChange({...values,priority:e.target.value})}
-            className="w-full rounded-xl bg-white/[0.04] border border-white/[0.08] px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500/50 appearance-none cursor-pointer">
+            className="w-full rounded-xl bg-white/[0.04] border border-white/[0.08] px-3 py-2.5 text-sm text-white focus:outline-none focus:border-brand/50 appearance-none cursor-pointer">
             {priorities.map(p => <option key={p.id} value={p.id} className="bg-zinc-900">{p.name}</option>)}
           </select>
         </div>
@@ -553,7 +553,7 @@ function TodoForm({ values, onChange, onSubmit, onCancel, label }: {
       <div className="space-y-1.5">
         <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Date d'échéance</label>
         <Input type="date" value={values.due_date} onChange={e => onChange({...values,due_date:e.target.value})}
-          className="bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl"/>
+          className="bg-white/[0.04] border-white/[0.08] focus:border-brand/50 rounded-xl"/>
       </div>
       <div className="flex gap-3 pt-2">
         <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }} onClick={onSubmit}

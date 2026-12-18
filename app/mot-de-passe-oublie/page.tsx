@@ -29,7 +29,7 @@ export default function ForgotPasswordPage() {
       <div className="flex flex-col items-center gap-3 text-center">
         <MailCheck className="h-10 w-10 text-brand" />
         <p className="text-sm text-white/70">Clique sur le lien dans l&apos;e-mail pour choisir un nouveau mot de passe. Pense à vérifier tes spams.</p>
-        <button onClick={() => setSent(false)} className="mt-2 text-sm font-semibold text-violet-400 hover:text-violet-300">Je n&apos;ai rien reçu, renvoyer</button>
+        <button onClick={() => setSent(false)} className="mt-2 text-sm font-semibold text-brand hover:text-brand">Je n&apos;ai rien reçu, renvoyer</button>
       </div>
     </AuthCard>
   )

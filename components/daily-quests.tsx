@@ -64,11 +64,11 @@ export function DailyQuests() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
                   <span className={`truncate text-sm ${claimed ? "text-white/50 line-through" : "text-white/85"}`}>{q.title}</span>
-                  <span className="flex-shrink-0 text-xs font-bold text-amber-300/80">+{q.xp} XP</span>
+                  <span className="flex-shrink-0 text-xs font-bold text-gold">+{q.xp} XP</span>
                 </div>
                 <div className="mt-1.5 flex items-center gap-2">
                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.06]">
-                    <motion.div className="h-full rounded-full" style={{ background: claimed ? "#4ade80" : "linear-gradient(90deg,var(--brand),var(--gold))" }}
+                    <motion.div className="h-full rounded-full" style={{ background: claimed ? "var(--ink-3)" : "var(--brand)" }}
                       initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.6 }} />
                   </div>
                   <span className="text-xs text-white/65">{value}/{q.target} {q.unit}</span>
@@ -79,7 +79,7 @@ export function DailyQuests() {
               ) : ready ? (
                 <motion.button onClick={() => claim(q.id)} disabled={claiming === q.id}
                   animate={{ scale: [1, 1.06, 1] }} transition={{ repeat: Infinity, duration: 1.6 }}
-                  className="flex flex-shrink-0 items-center gap-1 rounded-lg bg-gradient-to-r from-amber-400 to-orange-500 px-2.5 py-1.5 text-xs font-bold text-black">
+                  className="flex flex-shrink-0 items-center gap-1 rounded-lg bg-gold px-2.5 py-1.5 text-xs font-bold text-[var(--paper)]">
                   {claiming === q.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Gift className="h-3 w-3" />} Récupérer
                 </motion.button>
               ) : null}

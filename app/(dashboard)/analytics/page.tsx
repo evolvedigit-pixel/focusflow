@@ -17,16 +17,16 @@ import {
 // Les graphiques sont dessinés en SVG, qui ne lit pas les variables CSS : on choisit donc en JS.
 const PALETTES = {
   night: {
-    primary: "#f7b6c8", context: "#5f5266", goal: "rgba(243,233,240,0.5)",
-    grid: "rgba(243,233,240,0.07)", axis: "rgba(243,233,240,0.5)",
-    series: ["#338ced", "#e76624", "#00a888", "#d28e05"], other: "#5f5266",
-    ramp: ["#7a3356", "#a8476f", "#d26b97", "#f7b6c8"], empty: "rgba(243,233,240,0.06)",
+    primary: "#7ddba3", context: "#5a4a3d", goal: "rgba(251,239,224,0.5)",
+    grid: "rgba(251,239,224,0.07)", axis: "rgba(251,239,224,0.55)",
+    series: ["#7ddba3", "#ffc46b", "#8fb8e0", "#e6cf75"], other: "#5a4a3d",
+    ramp: ["#2c5a40", "#3f7d58", "#62a77e", "#7ddba3"], empty: "rgba(251,239,224,0.06)",
   },
   day: {
-    primary: "#d9487c", context: "#cbb7c6", goal: "rgba(42,21,48,0.45)",
-    grid: "rgba(42,21,48,0.08)", axis: "rgba(42,21,48,0.55)",
-    series: ["#257de0", "#f47230", "#00b894", "#f2a600"], other: "#b7a5b3",
-    ramp: ["#e98fb2", "#d9628f", "#bd3d71", "#8c2250"], empty: "rgba(42,21,48,0.07)",
+    primary: "#1f7a52", context: "#c9cbbf", goal: "rgba(28,30,26,0.45)",
+    grid: "rgba(28,30,26,0.08)", axis: "rgba(28,30,26,0.6)",
+    series: ["#1f7a52", "#c0662a", "#3f6f9e", "#b08a1c"], other: "#b9bcb0",
+    ramp: ["#a9d2b6", "#6fae86", "#3f8460", "#1f4f37"], empty: "rgba(28,30,26,0.07)",
   },
 }
 // Mis à jour au rendu de la page selon l'ambiance (voir AnalyticsPage)
@@ -86,7 +86,7 @@ function Section({ icon: Icon, title, subtitle, children, delay = 0, right }: an
         <div className="mb-5 flex flex-wrap items-start justify-between gap-2">
           <div>
             <div className="flex items-center gap-2">
-              <Icon className="h-5 w-5 text-violet-300" />
+              <Icon className="h-5 w-5 text-brand" />
               <h2 className="font-semibold">{title}</h2>
             </div>
             {subtitle && <p className="mt-1 text-xs text-white/50">{subtitle}</p>}
@@ -303,7 +303,7 @@ export default function AnalyticsPage() {
   }, [sessions, longestStreak, xpDays])
 
   if (loading) return (
-    <div className="flex min-h-[60vh] items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-violet-400" /></div>
+    <div className="flex min-h-[60vh] items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-brand" /></div>
   )
 
   const goalPct = Math.min(100, Math.round((a.tw.min / 60 / weeklyGoal) * 100))
@@ -327,7 +327,7 @@ export default function AnalyticsPage() {
               <Delta now={a.tw.min} before={a.lw.min} />
               <div className="mt-4">
                 <div className="mb-1.5 flex items-center justify-between text-xs text-white/50">
-                  <span>Objectif : <input type="number" value={weeklyGoal} min={1} max={80}
+                  <span>Objectif : <input type="number" aria-label="Objectif en heures par semaine" value={weeklyGoal} min={1} max={80}
                     onChange={e => changeGoal(Number(e.target.value))}
                     className="w-10 rounded bg-white/[0.06] px-1 text-center text-white focus:outline-none" /> h / semaine</span>
                   <span className="font-semibold text-white/80">{goalPct} %</span>
@@ -418,7 +418,7 @@ export default function AnalyticsPage() {
               <ReferenceLine y={weeklyGoal} stroke={C.goal} strokeDasharray="4 4" ifOverflow="extendDomain"
                 label={{ value: `Objectif ${weeklyGoal}h`, position: "insideTopRight", fill: C.axis, fontSize: 11 }} />
               <Area type="monotone" dataKey="heures" name="Focus" stroke={C.primary} strokeWidth={2}
-                fill="url(#ffArea)" dot={false} activeDot={{ r: 5, stroke: theme === "day" ? "#ffffff" : "#1f1729", strokeWidth: 2 }} />
+                fill="url(#ffArea)" dot={false} activeDot={{ r: 5, stroke: theme === "day" ? "#ffffff" : "#1a1e1a", strokeWidth: 2 }} />
             </AreaChart>
           </ResponsiveContainer>
         )}
@@ -481,7 +481,7 @@ export default function AnalyticsPage() {
       <Section icon={Award} title="Succès" subtitle={`${a.badges.filter(b => b.ok).length} / ${a.badges.length} débloqués`} delay={0.45}>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {a.badges.map(b => (
-            <div key={b.name} className={`rounded-2xl border p-4 text-center transition-all ${b.ok ? "border-violet-400/30 bg-violet-400/[0.07]" : "border-white/[0.06] bg-white/[0.02] opacity-50 grayscale"}`}>
+            <div key={b.name} className={`rounded-2xl border p-4 text-center transition-all ${b.ok ? "border-brand/30 bg-brand/[0.07]" : "border-white/[0.06] bg-white/[0.02] opacity-50 grayscale"}`}>
               <b.icon className={`mx-auto h-8 w-8 ${b.ok ? "text-brand" : "text-white/50"}`} />
               <div className="mt-2 text-sm font-semibold">{b.name}</div>
               <div className="text-xs text-white/50">{b.desc}</div>

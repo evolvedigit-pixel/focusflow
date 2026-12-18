@@ -3,8 +3,8 @@
 // Dessiné dans un repère 1000 × 600, centré en x = 500 (sommet vers y = 328).
 
 const PALETTES = {
-  day: { lit: "#c3acdf", shade: "#9a82c4", snow: "#ffffff", snowShade: "#ddd3f1", ink: "#4a3366", cloud: "#ffffff", cloudInk: "#c9a9c9", forest: "#7f6aa3", forest2: "#6b5690" },
-  night: { lit: "#4a2b66", shade: "#2f1b48", snow: "#efe4f1", snowShade: "#a996c4", ink: "#140a20", cloud: "#3a2550", cloudInk: "#5c4278", forest: "#1d1130", forest2: "#170d27" },
+  day: { lit: "#c9d3c3", shade: "#a7b5a2", snow: "#ffffff", snowShade: "#e4e8df", ink: "#3d4a3c", cloud: "#ffffff", cloudInk: "#c9cfc2", forest: "#5e7d63", forest2: "#4b6a51" },
+  night: { lit: "#2f3a30", shade: "#232c24", snow: "#e6e8df", snowShade: "#9aa595", ink: "#0b0f0b", cloud: "#262d26", cloudInk: "#3c463c", forest: "#18201a", forest2: "#131a14" },
 }
 
 const BODY = "M468 332 L478 327 L488 331 L497 326 L506 330 L516 326 L532 332 C 570 376, 672 482, 960 600 L40 600 C 328 482, 430 376, 468 332 Z"

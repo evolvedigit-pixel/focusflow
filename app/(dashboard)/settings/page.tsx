@@ -122,8 +122,8 @@ export default function SettingsPage() {
     if (/[^A-Za-z0-9]/.test(pwd)) score++
     if (score <= 1) return { label:"Faible", color:"#ef4444", width:"25%" }
     if (score === 2) return { label:"Moyen",  color:"#f59e0b", width:"50%" }
-    if (score === 3) return { label:"Bon",    color:"#06b6d4", width:"75%" }
-    return              { label:"Fort",    color:"#22c55e", width:"100%" }
+    if (score === 3) return { label:"Bon",    color:"#4f6d7a", width:"75%" }
+    return              { label:"Fort",    color:"var(--brand)", width:"100%" }
   }
   const pwdStrength = passwordStrength(newPwd)
 
@@ -145,8 +145,7 @@ export default function SettingsPage() {
         <GlassCard className="p-6">
           <h2 className="font-semibold text-white">Ambiance</h2>
           <p className="mb-4 mt-1 text-sm text-white/60">
-            En automatique, Kanzen passe au lever de soleil à 6 h et au crépuscule à Kyoto à 18 h.
-            Le soleil, puis la lune, suivent l'heure réelle dans le ciel.
+            En automatique, Kanzen passe en clair à 6 h et en sombre à 18 h.
           </p>
           <ThemeToggle />
           <CalmToggle />
@@ -167,7 +166,7 @@ export default function SettingsPage() {
           <div className="flex items-center gap-3 mb-5">
             <div className="w-10 h-10 rounded-xl flex items-center justify-center"
               style={{ background:"color-mix(in srgb, var(--brand) 15%, transparent)", border:"1px solid color-mix(in srgb, var(--brand) 25%, transparent)" }}>
-              <Mail className="h-5 w-5 text-violet-400"/>
+              <Mail className="h-5 w-5 text-brand"/>
             </div>
             <div>
               <h2 className="font-semibold text-white">Adresse email</h2>
@@ -179,12 +178,12 @@ export default function SettingsPage() {
               <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Nouvel email</label>
               <Input value={newEmail} onChange={e => setNewEmail(e.target.value)}
                 placeholder="nouveau@email.com" type="email"
-                className="bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl"
+                className="bg-white/[0.04] border-white/[0.08] focus:border-brand/50 rounded-xl"
                 onKeyDown={e => e.key==="Enter" && handleChangeEmail()}/>
             </div>
             <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}
               onClick={handleChangeEmail} disabled={savingEmail || !newEmail}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-40 transition-all"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-on-brand disabled:opacity-40 transition-all"
               style={{ background:"var(--brand)", boxShadow:"0 4px 16px color-mix(in srgb, var(--brand) 30%, transparent)" }}>
               {savingEmail ? <Loader2 size={14} className="animate-spin"/> : <Check size={14}/>}
               {savingEmail ? "Envoi..." : "Mettre à jour l'email"}
@@ -214,7 +213,7 @@ export default function SettingsPage() {
                 <Input value={newPwd} onChange={e => setNewPwd(e.target.value)}
                   placeholder="••••••••" type={showNew ? "text" : "password"}
                   className="bg-white/[0.04] border-white/[0.08] focus:border-brand rounded-xl pr-10"/>
-                <button onClick={() => setShowNew(!showNew)}
+                <button type="button" onClick={() => setShowNew(!showNew)} aria-label={showNew ? "Masquer le mot de passe" : "Afficher le mot de passe"}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-white/55 hover:text-white/60 transition-colors">
                   {showNew ? <EyeOff size={16}/> : <Eye size={16}/>}
                 </button>
@@ -243,7 +242,7 @@ export default function SettingsPage() {
                   className={cn("bg-white/[0.04] border-white/[0.08] rounded-xl pr-10",
                     confirmPwd && confirmPwd !== newPwd ? "border-red-500/50" : confirmPwd && confirmPwd === newPwd ? "border-green-500/50" : "focus:border-brand")}
                   onKeyDown={e => e.key==="Enter" && handleChangePassword()}/>
-                <button onClick={() => setShowConfirm(!showConfirm)}
+                <button type="button" onClick={() => setShowConfirm(!showConfirm)} aria-label={showConfirm ? "Masquer la confirmation" : "Afficher la confirmation"}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-white/55 hover:text-white/60 transition-colors">
                   {showConfirm ? <EyeOff size={16}/> : <Eye size={16}/>}
                 </button>
@@ -314,7 +313,7 @@ export default function SettingsPage() {
                     onClick={handleDeleteAccount}
                     disabled={deletingAccount || deleteInput !== "SUPPRIMER"}
                     className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-40 transition-all"
-                    style={{ background:"linear-gradient(135deg,#dc2626,#ef4444)", boxShadow:"0 4px 16px rgba(239,68,68,0.3)" }}>
+                    style={{ background:"#b3261e" }}>
                     {deletingAccount ? <Loader2 size={14} className="animate-spin"/> : <Trash2 size={14}/>}
                     {deletingAccount ? "Suppression..." : "Supprimer définitivement"}
                   </motion.button>

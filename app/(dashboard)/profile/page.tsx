@@ -190,7 +190,7 @@ export default function ProfilePage() {
       {/* CARTE PROFIL */}
       <motion.div initial={{ opacity:0, y:-10 }} animate={{ opacity:1, y:0 }}>
         <GlassCard className="p-6 sm:p-8 relative overflow-hidden" glow="purple">
-          <div className="absolute -right-16 -top-16 h-52 w-52 rounded-full bg-violet-500/10 blur-3xl pointer-events-none"/>
+          <div className="absolute -right-16 -top-16 h-52 w-52 rounded-full bg-brand/10 blur-3xl pointer-events-none"/>
           <div className="absolute -left-12 bottom-0 h-40 w-40 rounded-full bg-cyan-400/8 blur-3xl pointer-events-none"/>
 
           <div className="relative flex flex-col gap-6 sm:flex-row sm:items-start">
@@ -203,7 +203,7 @@ export default function ProfilePage() {
                   {avatarUrl ? (
                     <img src={avatarUrl} alt="avatar" className="w-full h-full object-cover"/>
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-3xl font-bold text-white">{initials}</div>
+                    <div className="w-full h-full flex items-center justify-center text-3xl font-bold text-on-brand">{initials}</div>
                   )}
                 </div>
                 {uploadingPhoto && (
@@ -211,11 +211,11 @@ export default function ProfilePage() {
                     <Loader2 className="h-6 w-6 animate-spin text-white"/>
                   </div>
                 )}
-                <button onClick={() => fileRef.current?.click()}
+                <button aria-label="Changer la photo" onClick={() => fileRef.current?.click()}
                   className="absolute flex items-center justify-center rounded-full text-white shadow-xl"
                   style={{ background:"var(--brand)", border:"2.5px solid #09090b",
                     width:32, height:32, bottom:-4, right:-4, zIndex:30 }}>
-                  <Camera size={14}/>
+                  <Camera size={14} aria-hidden="true"/>
                 </button>
                 <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handlePhotoUpload}/>
                 <div className="absolute flex items-center justify-center rounded-full font-bold text-white"
@@ -239,10 +239,10 @@ export default function ProfilePage() {
                         style={{ background:"rgba(34,197,94,0.2)", color:"#4ade80" }}>
                         {savingName ? <Loader2 size={14} className="animate-spin"/> : <Check size={14}/>}
                       </button>
-                      <button onClick={() => setEditingName(false)}
+                      <button aria-label="Fermer" onClick={() => setEditingName(false)}
                         className="w-8 h-8 rounded-lg flex items-center justify-center"
                         style={{ background:"color-mix(in srgb, var(--color-white) 5%, transparent)", color:"color-mix(in srgb, var(--color-white) 60%, transparent)" }}>
-                        <X size={14}/>
+                        <X size={14} aria-hidden="true"/>
                       </button>
                     </div>
                   ) : (
@@ -259,7 +259,7 @@ export default function ProfilePage() {
                   <motion.div
                     initial={{ scale:0.8, opacity:0 }} animate={{ scale:1, opacity:1 }}
                     className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
-                    style={{ background:`${league.color}20`, border:`1px solid ${league.color}50`, color:league.color }}>
+                    style={{ background:`color-mix(in srgb, ${league.color} 14%, transparent)`, border:`1px solid color-mix(in srgb, ${league.color} 45%, transparent)`, color:"var(--ink)" }}>
                     {league.emoji} {league.name}
                   </motion.div>
                   <span className="text-xs text-white/55">{totalXP.toLocaleString()} XP total</span>
@@ -285,20 +285,20 @@ export default function ProfilePage() {
                       style={{ background:"rgba(34,197,94,0.2)", color:"#4ade80" }}>
                       {savingBio ? <Loader2 size={14} className="animate-spin"/> : <Check size={14}/>}
                     </button>
-                    <button onClick={() => setEditingBio(false)}
+                    <button aria-label="Fermer" onClick={() => setEditingBio(false)}
                       className="w-8 h-8 rounded-lg flex items-center justify-center"
                       style={{ background:"color-mix(in srgb, var(--color-white) 5%, transparent)", color:"color-mix(in srgb, var(--color-white) 60%, transparent)" }}>
-                      <X size={14}/>
+                      <X size={14} aria-hidden="true"/>
                     </button>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-2 group cursor-pointer"
-                    onClick={() => { setTempBio(bio); setEditingBio(true) }}>
-                    <p className="text-sm" style={{ color:"color-mix(in srgb, var(--color-white) 60%, transparent)" }}>
+                  <button type="button" className="flex items-center gap-2 group text-left"
+                    onClick={() => { setTempBio(bio); setEditingBio(true) }} aria-label={bio ? "Modifier ma bio" : "Ajouter une bio"}>
+                    <span className="text-sm text-ink-2">
                       {bio || "Clique pour ajouter une bio..."}
-                    </p>
-                    <Edit3 size={12} className="opacity-0 group-hover:opacity-100 transition-opacity" style={{ color:"color-mix(in srgb, var(--color-white) 60%, transparent)" }}/>
-                  </div>
+                    </span>
+                    <Edit3 size={12} aria-hidden className="text-ink-2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"/>
+                  </button>
                 )}
               </div>
             </div>
@@ -310,16 +310,17 @@ export default function ProfilePage() {
               <div className="w-full rounded-xl px-4 py-3"
                 style={{ background:`${league.color}10`, border:`1px solid ${league.color}25` }}>
                 <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-1.5 text-xs font-bold" style={{ color:league.color }}>
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-ink">
                     {league.emoji} {league.name}
                   </div>
                   <span className="text-xs text-white/55">
                     {league.name === "Ultime" ? "MAX" : `${(league.maxXP - totalXP).toLocaleString()} XP restants`}
                   </span>
                 </div>
-                <div className="h-1.5 rounded-full overflow-hidden" style={{ background:"color-mix(in srgb, var(--color-white) 6%, transparent)" }}>
+                <div className="h-1.5 rounded-full overflow-hidden" style={{ background:"color-mix(in srgb, var(--color-white) 6%, transparent)" }}
+                  role="progressbar" aria-label={`Progression vers la ligue suivante`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(leaguePct)}>
                   <motion.div className="h-full rounded-full"
-                    style={{ background:`linear-gradient(90deg,${league.color}80,${league.color})` }}
+                    style={{ background: "var(--gold)" }}
                     initial={{ width:0 }} animate={{ width:`${leaguePct}%` }} transition={{ duration:1 }}/>
                 </div>
                 <div className="text-xs text-white/55 mt-1 text-right">
@@ -333,7 +334,7 @@ export default function ProfilePage() {
                   <span className="text-xs text-muted-foreground">Niveau {p?.level??1} → {(p?.level??1)+1}</span>
                   <span className="text-xs font-medium">{p?.xp?.toLocaleString()} / {p?.xp_to_next_level?.toLocaleString()} XP</span>
                 </div>
-                <Progress value={xpProgress} className="h-2"/>
+                <Progress value={xpProgress} className="h-2" aria-label="Progression vers le niveau suivant"/>
                 <p className="mt-1 text-xs text-muted-foreground text-right">{Math.round(xpProgress)}% vers le niveau {(p?.level??1)+1}</p>
               </div>
             </div>
@@ -346,8 +347,8 @@ export default function ProfilePage() {
         {stats.map((stat,i) => (
           <motion.div key={stat.label} initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.1+i*0.05 }}>
             <GlassCard className="p-5 text-center">
-              <div className={`mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${stat.color} opacity-80`}>
-                <stat.icon className="h-5 w-5 text-white"/>
+              <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft">
+                <stat.icon className="h-5 w-5 text-brand"/>
               </div>
               <p className="text-2xl font-bold">
                 <AnimatedCounter value={stat.value}/>{(stat as any).suffix??""}
@@ -410,7 +411,7 @@ export default function ProfilePage() {
                 <XAxis dataKey="month" stroke="#8a7f8f" fontSize={12}/>
                 <YAxis stroke="#8a7f8f" fontSize={12}/>
                 <Tooltip contentStyle={{ background:"rgba(0,0,0,0.8)", border:"1px solid color-mix(in srgb, var(--color-white) 10%, transparent)", borderRadius:"8px" }}/>
-                <Bar dataKey="xp" fill="url(#barGrad)" radius={[4,4,0,0]} name="XP"/>
+                <Bar dataKey="xp" fill="var(--brand)" radius={[4,4,0,0]} name="XP"/>
                 <defs>
                   <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" style={{ stopColor:"var(--brand)" }}/>

@@ -1,91 +1,26 @@
-"use client"
-
 import Link from "next/link"
-import { LogoMark } from "@/components/logo"
-import { motion } from "framer-motion"
-import { Home, ArrowLeft } from "lucide-react"
+import { Logo } from "@/components/logo"
+import { ArrowRight } from "lucide-react"
 
 export default function NotFound() {
   return (
-    <div className="relative min-h-screen flex items-center justify-center overflow-hidden px-4"
-      style={{ background:"var(--background)" }}>
-
-      {/* Halos */}
-      <div className="pointer-events-none fixed inset-0">
-        <div className="absolute top-1/4 left-1/3 h-[400px] w-[400px] rounded-full bg-purple-500/12 blur-[120px]"/>
-        <div className="absolute bottom-1/4 right-1/3 h-[300px] w-[300px] rounded-full bg-cyan-500/08 blur-[100px]"/>
-      </div>
-
-      {/* Grille déco */}
-      <div className="pointer-events-none fixed inset-0 opacity-[0.015]"
-        style={{ backgroundImage:"linear-gradient(color-mix(in srgb, var(--brand) 100%, transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb, var(--brand) 100%, transparent) 1px,transparent 1px)", backgroundSize:"60px 60px" }}/>
-
-      <div className="relative z-10 text-center max-w-lg mx-auto">
-
-        {/* Logo */}
-        <motion.div initial={{ opacity:0, y:-16 }} animate={{ opacity:1, y:0 }}
-          className="flex items-center justify-center gap-2.5 mb-12">
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <LogoMark size={36}/>
-            <span className="text-lg font-black text-white" style={{ fontFamily:"var(--font-display)" }}>Kanzen</span>
+    <div className="flex min-h-screen flex-col px-4 py-6 sm:px-8">
+      <Link href="/" aria-label="Kanzen, accueil" className="kz-btn self-start"><Logo size={30} /></Link>
+      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center" data-enter>
+        <p className="font-mono text-sm font-bold text-brand">Erreur 404</p>
+        <h1 className="mt-3 font-display text-[clamp(2.5rem,7vw,4.5rem)] font-extrabold leading-[0.98] tracking-[-0.035em] text-ink">
+          Cette page n&apos;a jamais poussé.
+        </h1>
+        <p className="mt-5 text-lg text-ink-2">Le lien est peut-être ancien, ou mal recopié. Ton jardin, lui, est toujours là.</p>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <Link href="/dashboard" className="kz-btn inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand px-6 font-bold text-on-brand hover:bg-brand-hover">
+            Revenir à ma journée <ArrowRight className="h-4 w-4" />
           </Link>
-        </motion.div>
-
-        {/* 404 géant */}
-        <motion.div initial={{ opacity:0, scale:0.8 }} animate={{ opacity:1, scale:1 }}
-          transition={{ type:"spring", stiffness:300, damping:24 }}
-          className="relative mb-6">
-          <div className="font-black text-center select-none"
-            style={{ fontSize:"clamp(100px,20vw,180px)", lineHeight:1, fontFamily:"var(--font-display)",
-              background:"linear-gradient(135deg,color-mix(in srgb, var(--brand) 30%, transparent),rgba(99,102,241,0.1))",
-              WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent",
-              filter:"drop-shadow(0 0 40px color-mix(in srgb, var(--brand) 20%, transparent))" }}>
-            404
-          </div>
-          {/* Astronaute flottant */}
-          <motion.div
-            animate={{ y:[0,-12,0], rotate:[-3,3,-3] }}
-            transition={{ duration:4, repeat:Infinity, ease:"easeInOut" }}
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-6xl pointer-events-none select-none"
-            style={{ filter:"drop-shadow(0 8px 24px rgba(0,0,0,0.4))" }}>
-            🧑‍🚀
-          </motion.div>
-        </motion.div>
-
-        {/* Texte */}
-        <motion.div initial={{ opacity:0, y:16 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.15 }}>
-          <h1 className="text-2xl font-black text-white mb-3" style={{ fontFamily:"var(--font-display)", letterSpacing:"-0.3px" }}>
-            Page introuvable
-          </h1>
-          <p className="text-white/65 text-sm leading-relaxed mb-8 max-w-sm mx-auto">
-            Cette page semble avoir dérivé dans l'espace. Elle n'existe pas ou a été déplacée.
-          </p>
-        </motion.div>
-
-        {/* Boutons */}
-        <motion.div initial={{ opacity:0, y:12 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.25 }}
-          className="flex items-center justify-center gap-3 flex-wrap">
-          <Link href="/dashboard">
-            <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
-              className="flex items-center gap-2 h-11 px-6 rounded-xl text-sm font-bold text-white"
-              style={{ background:"var(--brand)", boxShadow:"0 8px 24px color-mix(in srgb, var(--brand) 35%, transparent)" }}>
-              <Home className="h-4 w-4"/> Retour au dashboard
-            </motion.button>
+          <Link href="/" className="kz-btn inline-flex h-12 items-center justify-center rounded-xl border border-line-strong bg-surface px-6 font-bold text-ink hover:border-ink">
+            Page d&apos;accueil
           </Link>
-          <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
-            onClick={() => window.history.back()}
-            className="flex items-center gap-2 h-11 px-6 rounded-xl text-sm font-medium text-white/50 transition-all hover:text-white/80"
-            style={{ background:"color-mix(in srgb, var(--color-white) 4%, transparent)", border:"1px solid color-mix(in srgb, var(--color-white) 8%, transparent)" }}>
-            <ArrowLeft className="h-4 w-4"/> Page précédente
-          </motion.button>
-        </motion.div>
-
-        {/* Citation du bas */}
-        <motion.p initial={{ opacity:0 }} animate={{ opacity:1 }} transition={{ delay:0.4 }}
-          className="mt-12 text-xs text-white/55 italic">
-          « Même les explorateurs se perdent parfois. »
-        </motion.p>
-      </div>
+        </div>
+      </main>
     </div>
   )
 }

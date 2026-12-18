@@ -1,21 +1,21 @@
 import type { Metadata, Viewport } from "next"
-import { Geist_Mono, Shippori_Mincho, Zen_Kaku_Gothic_New } from "next/font/google"
+import { Geist_Mono, Fredoka, Nunito } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { themeInitScript } from "@/lib/theme"
 import { MotionProvider } from "@/components/motion-provider"
 import "./globals.css"
 
-// Titres : Shippori Mincho (style estampe) · Texte : Zen Kaku Gothic New
-const mincho = Shippori_Mincho({
+// Titres : Fredoka (ronde, chaleureuse) · Texte : Nunito (douce et très lisible)
+const title = Fredoka({
   subsets: ["latin"],
-  variable: "--font-mincho",
-  weight: ["500", "700", "800"],
+  variable: "--font-title",
+  weight: ["500", "600", "700"],
 })
 
-const zen = Zen_Kaku_Gothic_New({
+const body = Nunito({
   subsets: ["latin"],
-  variable: "--font-zen",
-  weight: ["400", "500", "700"],
+  variable: "--font-body",
+  weight: ["400", "500", "600", "700", "800"],
 })
 
 const geistMono = Geist_Mono({
@@ -25,37 +25,37 @@ const geistMono = Geist_Mono({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://focusflow-omega-roan.vercel.app"
 const description =
-  "Kanzen transforme tes révisions en jeu de progression : timer Pomodoro, un jardin japonais à construire avec tes sessions, XP, séries de jours, planning et classement. Gratuit, pensé pour les étudiants."
+  "Kanzen calcule chaque jour les chapitres que tu es en train d'oublier et te dit quoi revoir. Le planning de révision pour le bac et les partiels, sans IA. 7 jours gratuits."
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Kanzen — Révise mieux, pas plus",
+    default: "Kanzen — Revois ce que tu oublies",
     template: "%s · Kanzen",
   },
   description,
   applicationName: "Kanzen",
   appleWebApp: { capable: true, title: "Kanzen", statusBarStyle: "default" },
-  keywords: ["pomodoro", "révisions", "jardin zen", "motivation", "étudiant", "concentration", "productivité", "habitudes", "planning"],
+  keywords: ["application révision", "pomodoro", "planning de révision", "examens", "bac", "partiels", "étudiant", "lycéen", "concentration", "jardin zen"],
   openGraph: {
     type: "website",
     locale: "fr_FR",
     url: "/",
     siteName: "Kanzen",
-    title: "Kanzen — Révise mieux, pas plus",
+    title: "Kanzen — Revois ce que tu oublies",
     description,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kanzen — Révise mieux, pas plus",
+    title: "Kanzen — Revois ce que tu oublies",
     description,
   },
 }
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fff6f0" },
-    { media: "(prefers-color-scheme: dark)", color: "#150f1d" },
+    { media: "(prefers-color-scheme: light)", color: "#fff8ee" },
+    { media: "(prefers-color-scheme: dark)", color: "#1c1611" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -72,7 +72,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body
-        className={`${mincho.variable} ${zen.variable} ${geistMono.variable} font-sans antialiased min-h-screen`}
+        className={`${title.variable} ${body.variable} ${geistMono.variable} font-sans antialiased min-h-screen`}
       >
         <MotionProvider>{children}</MotionProvider>
         {process.env.NODE_ENV === "production" && <Analytics />}

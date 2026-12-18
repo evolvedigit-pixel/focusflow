@@ -1,31 +1,36 @@
-// Logo Kanzen complet en SVG brut, pour les images générées (icône iPhone, image de partage).
-const flower = (x: number, y: number, s: number) =>
-  [[0, -2.2], [2.1, -0.7], [1.3, 1.8], [-1.3, 1.8], [-2.1, -0.7]]
-    .map(([cx, cy]) => `<circle cx="${x + cx * s}" cy="${y + cy * s}" r="${2.2 * s}" fill="#f9a8d4"/>`).join("") +
-  `<circle cx="${x}" cy="${y}" r="${0.9 * s}" fill="#be185d"/>`
+// Logo Kanzen : le sceau.
+// « Kanzen » (完全) veut dire « complet » en japonais : le tampon qui valide un travail revu.
+// Un disque vermillon, un anneau intérieur et un K dont le bras du haut remonte en courbe,
+// comme la mémoire après chaque rappel. Version brute en SVG pour les images générées.
 
-export function kanzenLogoSvg(rounded = true) {
+export const LOGO = {
+  seal: "#d9472b",   // vermillon des sceaux japonais
+  ink: "#fff8ee",    // crème du site
+  paper: "#fff8ee",
+  k: "M40.5 32 V68 M45.5 51 L61 68 M44 50 Q58.5 50 61 32",
+}
+
+/** Le sceau seul ; `small` retire l'anneau fin pour les très petites tailles */
+export function sealSvgInner(small = false) {
+  return `<circle cx="50" cy="50" r="48" fill="${LOGO.seal}"/>` +
+    (small ? "" : `<circle cx="50" cy="50" r="40.5" fill="none" stroke="${LOGO.ink}" stroke-width="2.6"/>`) +
+    `<path d="${LOGO.k}" fill="none" stroke="${LOGO.ink}" stroke-width="${small ? 9 : 7.2}" stroke-linecap="round" stroke-linejoin="round"/>`
+}
+
+/** Icône d'appli : fond crème plein, sceau centré dans la zone sûre (80 %) */
+export function kanzenLogoSvg(_rounded = true) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
-<defs>
-<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e1065"/><stop offset=".55" stop-color="#6d28d9"/><stop offset="1" stop-color="#c084fc"/></linearGradient>
-<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c1d95"/><stop offset="1" stop-color="#1e0b3d"/></linearGradient>
-<clipPath id="c"><rect width="100" height="100" rx="${rounded ? 24 : 0}"/></clipPath>
-</defs>
-<g clip-path="url(#c)">
-<rect width="100" height="100" fill="url(#s)"/>
-<circle cx="65" cy="45" r="15" fill="#fbcfe8" opacity=".4"/>
-<path d="M14 100 L52 60 Q55.5 56.5 59 56 L71 56 Q74.5 56.5 78 60 L116 100 Z" fill="url(#f)"/>
-<path d="M52.6 59.3 Q55.5 56.5 59 56 L71 56 Q74.5 56.5 77.4 59.3 L73 66.5 L69.5 62.5 L65 68 L60.5 62.5 L57 66.5 Z" fill="#fff"/>
-<path d="M22 24 V72 M25 51 L49 27" stroke="#fff" stroke-width="9.5" stroke-linecap="round"/>
-<path d="M37 26 H50 V39" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M34 47 L51 72" stroke="#f472b6" stroke-width="9.5" stroke-linecap="round"/>
-<path d="M104 12 C92 13 84 10 76 5 M90 12 C87 16 86 19 87 23" stroke="#3b1a2b" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-${flower(96, 11, 1.2)}${flower(80, 6, 1.05)}${flower(87, 23, 1)}
-<g fill="#fbcfe8"><ellipse cx="74" cy="30" rx="1.6" ry="1" transform="rotate(30 74 30)"/><ellipse cx="90" cy="40" rx="1.5" ry=".9" transform="rotate(-20 90 40)"/><ellipse cx="60" cy="18" rx="1.4" ry=".9" transform="rotate(40 60 18)"/><ellipse cx="94" cy="58" rx="1.4" ry=".9"/></g>
-</g>
+<rect width="100" height="100" fill="${LOGO.paper}"/>
+<g transform="translate(50 50) scale(.78) translate(-50 -50)">${sealSvgInner()}</g>
 </svg>`
 }
 
 export function kanzenLogoDataUri(rounded = true) {
   return `data:image/svg+xml;base64,${Buffer.from(kanzenLogoSvg(rounded)).toString("base64")}`
+}
+
+/** Le sceau seul sur fond transparent (image de partage) */
+export function kanzenSealDataUri() {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">${sealSvgInner()}</svg>`
+  return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`
 }
