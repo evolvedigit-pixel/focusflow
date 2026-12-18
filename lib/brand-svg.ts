@@ -4,7 +4,7 @@
 // comme la mémoire après chaque rappel. Version brute en SVG pour les images générées.
 
 export const LOGO = {
-  seal: "#d9472b",   // vermillon des sceaux japonais
+  seal: "#c8401f",   // vermillon des sceaux japonais
   ink: "#fff8ee",    // crème du site
   paper: "#fff8ee",
   k: "M40.5 32 V68 M45.5 51 L61 68 M44 50 Q58.5 50 61 32",

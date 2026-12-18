@@ -189,7 +189,7 @@ function Garden() {
           {!t.is_me && <Link href="/jardin" className="mb-1 inline-flex items-center gap-1 text-sm text-white/60 hover:text-white"><ArrowLeft className="h-3.5 w-3.5" /> Mon jardin</Link>}
           <h1 className="text-2xl font-bold sm:text-3xl">{t.is_me ? "Mon jardin" : `Le jardin de ${first}`}</h1>
           <p className="mt-1 text-white/65">
-            {t.is_me ? "Tes sessions de focus te rapportent des pièces. Achète et place ce que tu veux." : `${placed.length} élément${placed.length > 1 ? "s" : ""} posé${placed.length > 1 ? "s" : ""}, session après session.`}
+            {t.is_me ? "Il pousse avec tes révisions : chaque minute passée sur un chapitre te rapporte des pièces. Achète et place ce que tu veux." : `${placed.length} élément${placed.length > 1 ? "s" : ""} posé${placed.length > 1 ? "s" : ""}, révision après révision.`}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -343,11 +343,11 @@ function Garden() {
           <div className="rounded-2xl border border-line bg-panel p-5 backdrop-blur-xl">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0">
-                <h2 className="flex items-center gap-2 font-bold text-white"><Info className="h-4 w-4 text-brand" /> Gagner des pièces</h2>
-                <p className="mt-1 text-sm text-white/65">Plus ta session est longue, plus le bonus est grand. Si tu quittes Kanzen plus d'une minute pendant la session, elle rapporte moitié moins.</p>
+                <h2 className="flex items-center gap-2 font-bold text-white"><Info className="h-4 w-4 text-brand" /> Faire pousser ton jardin</h2>
+                <p className="mt-1 text-sm text-white/65">Révise un chapitre du plan du soir : plus la session est longue, plus le bonus est grand. Si tu quittes Kanzen plus d'une minute pendant la session, elle rapporte moitié moins.</p>
               </div>
-              <Link href="/focus" className="flex flex-shrink-0 items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-on-brand">
-                <Play className="h-4 w-4 fill-current" /> Lancer une session
+              <Link href="/focus" className="kz-cta flex min-h-11 flex-shrink-0 items-center gap-2 rounded-xl px-4 text-sm font-bold">
+                <Play className="h-4 w-4 fill-current" /> Réviser un chapitre
               </Link>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">

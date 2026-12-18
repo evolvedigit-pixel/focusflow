@@ -7,13 +7,16 @@ import { Input } from "@/components/ui/input"
 import { createClient } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
 import { awardXP } from "@/lib/xp"
+import { getProgramme } from "@/lib/programme"
+import { isSealed, type Chapter } from "@/lib/memoire"
+import { ChapterSeal } from "@/components/sceau"
 import { SakuraBranches, SakuraFlower, shadeFor, SAKURA_SHADES } from "@/components/sakura-branch"
 
 const CATEGORIES = [
-  { id:"apprentissage", label:"Ce que j'ai appris",   color:"var(--brand)", icon:Brain },
-  { id:"fierté",        label:"Ce dont je suis fier", color:"var(--brand)", icon:Award },
-  { id:"amélioration",  label:"Ce que j'améliore",    color:"var(--brand)", icon:TrendingUp },
-  { id:"blocage",       label:"Ce qui m'a bloqué",    color:"var(--brand)", icon:Construction },
+  { id:"apprentissage", label:"Ce que j'ai compris",   color:"var(--brand)", icon:Brain },
+  { id:"fierté",        label:"Une victoire", color:"var(--brand)", icon:Award },
+  { id:"amélioration",  label:"À reprendre demain",    color:"var(--brand)", icon:TrendingUp },
+  { id:"blocage",       label:"Ce qui résiste",    color:"var(--brand)", icon:Construction },
   { id:"gratitude",     label:"Gratitude",            color:"var(--brand)", icon:HeartHandshake },
   { id:"libre",         label:"Note libre",           color:"var(--brand)", icon:PenLine },
 ]
@@ -29,13 +32,37 @@ const MOODS = [
 const POSTIT_COLORS = SAKURA_SHADES
 
 const JOURNAL_PROMPTS = [
-  { prompt:"Qu'est-ce que j'ai appris aujourd'hui ?",       category:"apprentissage" },
-  { prompt:"De quoi suis-je fier aujourd'hui ?",            category:"fierté" },
-  { prompt:"Qu'est-ce que je veux améliorer demain ?",      category:"amélioration" },
-  { prompt:"Qu'est-ce qui m'a bloqué aujourd'hui ?",        category:"blocage" },
-  { prompt:"Pour quoi suis-je reconnaissant aujourd'hui ?", category:"gratitude" },
-  { prompt:"Une pensée libre du moment...",                 category:"libre" },
+  { prompt:"Qu'est-ce que j'ai enfin compris ce soir ?",     category:"apprentissage" },
+  { prompt:"Quel point résiste encore ?",                    category:"blocage" },
+  { prompt:"Qu'est-ce que je reprends demain en premier ?",  category:"amélioration" },
+  { prompt:"Quelle petite victoire ce soir ?",               category:"fierté" },
+  { prompt:"Pour quoi suis-je reconnaissant aujourd'hui ?",  category:"gratitude" },
+  { prompt:"Une pensée libre du moment…",                    category:"libre" },
 ]
+
+function RevisedToday({ onPick }: { onPick: (name: string) => void }) {
+  const [list, setList] = useState<Chapter[]>([])
+  useEffect(() => {
+    getProgramme().then(p => {
+      const day = new Date().toDateString()
+      setList((p?.chapters ?? []).filter(c => c.last_reviewed && new Date(c.last_reviewed).toDateString() === day && c.reviews > 0))
+    }).catch(() => {})
+  }, [])
+  if (!list.length) return null
+  return (
+    <section aria-labelledby="ravives" className="rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow)]">
+      <h2 id="ravives" className="text-sm font-bold text-ink">Ravivés aujourd'hui · écris ce que tu en retiens</h2>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {list.map(c => (
+          <button key={c.id} onClick={() => onPick(c.name)}
+            className="kz-lift inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-[var(--paper)] py-1.5 pl-1.5 pr-4 text-sm font-bold text-ink hover:border-ink">
+            <ChapterSeal name={c.name} sealed={isSealed(c)} size={30} />{c.name}
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
 
 type JournalEntry = {
   id:string; user_id:string; title:string; content:string;
@@ -130,16 +157,19 @@ export default function JournalPage() {
         className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            Journal de bord
+            Carnet du soir
           </h1>
-          <p className="text-sm text-white/65 mt-0.5 first-letter:uppercase">{today}</p>
+          <p className="mt-0.5 text-sm text-ink-2"><span className="first-letter:uppercase inline-block">{today}</span> · Deux lignes après la révision : écrire ce qu'on a compris aide à le retenir.</p>
         </div>
         <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
           onClick={() => setShowNew(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-on-brand bg-brand hover:bg-brand-hover shadow-lg transition-all">
+          className="kz-cta flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold">
           <Plus className="h-4 w-4"/> Nouvelle note
         </motion.button>
       </motion.div>
+
+      {/* ── Les chapitres ravivés aujourd'hui : un clic pour écrire dessus ── */}
+      <RevisedToday onPick={name => openWithPrompt({ prompt: `Ce que je retiens de « ${name} »`, category: "apprentissage" })} />
 
       {/* ── STATS RAPIDES : une seule ligne ── */}
       {entries.length > 0 && (() => { const Fav = mostUsedCat.icon; return (
@@ -161,9 +191,9 @@ export default function JournalPage() {
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[color-mix(in_srgb,var(--brand)_14%,transparent)]">
               <BookOpen className="h-7 w-7 text-brand" />
             </div>
-            <h3 className="mt-4 text-lg font-bold text-white">Ton journal est vide</h3>
+            <h3 className="mt-4 text-lg font-bold text-white">Ton carnet est vide</h3>
             <p className="mt-2 text-sm text-white/65 max-w-sm mx-auto">
-              Écrire chaque jour, même 5 minutes, améliore ta clarté mentale et ta discipline. Par quoi tu commences ?
+              Après une révision, écris en deux lignes ce que tu as compris, ou ce qui bloque encore. Par quoi tu commences ?
             </p>
           </div>
 
@@ -202,7 +232,7 @@ export default function JournalPage() {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/55"/>
             <Input value={search} onChange={e => setSearch(e.target.value)}
-              placeholder="Rechercher dans le journal…"
+              placeholder="Rechercher dans le carnet…"
               className="pl-9 bg-white/[0.04] border-white/[0.08] focus:border-brand/50 rounded-xl"/>
           </div>
           <div className="flex flex-wrap gap-2">

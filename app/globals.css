@@ -144,7 +144,7 @@ html { scroll-behavior: smooth; }
 
 /* ════════════════════════════════════════════════════════════════════════════
    Kanzen : « Cosy »
-   Crème chaud, vert feuille, corail réservé à l'action principale, or pour les récompenses.
+   Crème chaud, encre brune, vermillon du sceau pour la marque et l'action, vert = mémoire solide, or = à revoir.
    Thème posé sur <html data-theme="day|night"> par lib/theme.ts.
    ════════════════════════════════════════════════════════════════════════════ */
 @theme inline {
@@ -167,6 +167,8 @@ html { scroll-behavior: smooth; }
   --color-cta-hover: var(--cta-hover);
   --color-on-cta: var(--on-cta);
   --color-cta-soft: var(--cta-soft);
+  --color-seal: var(--seal);
+  --color-ink-fade: var(--ink-fade);
   --color-leaf: var(--leaf);
   --color-sky: var(--sky);
 }
@@ -203,10 +205,13 @@ html[data-theme="day"] {
   --gold-soft: #fff0c2;
   --panel: #ffffff;
   --surface: #ffffff;
-  --cta: #ff6b4a;           /* texte brun dessus : 5,6:1 */
-  --cta-hover: #ff5a36;
-  --on-cta: #2b2118;
-  --cta-soft: #ffe3d6;
+  --cta: #c8401f;           /* vermillon du sceau · crème dessus : 4,7:1 */
+  --cta-hover: #b3371a;
+  --on-cta: #fff8ee;
+  --cta-soft: #fbe3d8;
+  --seal: #c8401f;          /* le sceau : marque, action, chapitre scellé */
+  --seal-stamp: #c8401f;    /* fond des tampons (lettres crème : 4,7:1) */
+  --ink-fade: rgba(43, 33, 24, 0.34); /* encre qui s'efface */
   --leaf: #2f9e6b;          /* décor (illustrations) */
   --sky: #d9f1ff;
   --surface-2: #fff3e3;
@@ -406,10 +411,13 @@ html[data-theme="night"] {
   --gold-soft: rgba(255, 196, 107, 0.14);
   --panel: #261e17;
   --surface: #261e17;
-  --cta: #ff8a6b;
-  --cta-hover: #ff9d82;
+  --cta: #ef6a4b;           /* encre sombre dessus : 5,8:1 */
+  --cta-hover: #f5805f;
   --on-cta: #1c1611;
-  --cta-soft: rgba(255, 138, 107, 0.16);
+  --cta-soft: rgba(239, 106, 75, 0.16);
+  --seal: #ef6a4b;
+  --seal-stamp: #c8401f;
+  --ink-fade: rgba(251, 239, 224, 0.30);
   --leaf: #3fae78;
   --sky: #1f2a33;
   --surface-2: #2e251d;

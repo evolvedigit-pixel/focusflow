@@ -19,6 +19,8 @@ import {
 import Link from "next/link"
 import { coinsFor } from "@/lib/town"
 import { cn } from "@/lib/utils"
+import { useFocusChapter, ChapterBar, ReviewDialog } from "@/components/chapter-focus"
+import type { Chapter } from "@/lib/memoire"
 
 const AMBIENT_SOUNDS = [
   { id:"rain"   as AmbientSound, label:"Pluie",    icon:CloudRain },
@@ -50,6 +52,11 @@ export default function FocusPage() {
   const awaySec  = useRef(0)
   const hiddenAt = useRef<number | null>(null)
   const modeChoiceTimeout = useRef<NodeJS.Timeout | undefined>(undefined)
+  // Le chapitre révisé pendant la session (programme)
+  const fc = useFocusChapter()
+  const chapterRef = useRef<Chapter | null>(null)
+  chapterRef.current = fc.chapter
+  const [reviewFor, setReviewFor] = useState<Chapter | null>(null)
 
   const isCreative     = selected.id === "creative"
   const activeDuration = isCreative ? customDuration : selected.duration
@@ -91,6 +98,8 @@ export default function FocusPage() {
       if (hiddenAt.current !== null) away += Math.max(0, (Math.min(Date.now(), ended.endAt ?? Date.now()) - hiddenAt.current) / 1000)
       const distracted = away >= 60
       setGardenGain(coinsFor(minutes, distracted))
+      // Session sur un chapitre (au moins 10 min) : on demande comment c'était
+      if (chapterRef.current && minutes >= 10) setReviewFor(chapterRef.current)
       awaySec.current = 0; hiddenAt.current = document.hidden ? Date.now() : null
       createFocusSession({ session_type: ended.type, duration: minutes, subject: ended.subject, distracted })
         .then(r => {
@@ -263,6 +272,16 @@ export default function FocusPage() {
     awaySec.current = 0
     setShowModeChoice(false)
     setJustFinished(null)
+  }
+
+  // Le chapitre choisi donne la matière de la session
+  useEffect(() => {
+    if (fc.chapter && !(hasStarted && !isBreak)) timer.update({ subject: fc.chapter.subject })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fc.chapter?.id])
+
+  function nextInPlan(after: Chapter) {
+    return fc.plan.find(c => c.id !== after.id && c.id !== reviewFor?.id) ?? null
   }
 
   const beginRun = () => { if (state.subject) rememberSubject(state.subject); timer.start() }
@@ -484,6 +503,14 @@ export default function FocusPage() {
   return (
     <div className="relative flex min-h-[calc(100vh-4rem)] flex-col items-center">
       {overlays}
+      <ReviewDialog chapter={reviewFor} next={reviewFor ? nextInPlan(reviewFor) : null}
+        onSaved={c => fc.replace(c)}
+        onClose={() => { setReviewFor(null); fc.choose(null) }}
+        onNext={c => { setReviewFor(null); fc.choose(c.id) }} />
+      {/* Le chapitre révisé */}
+      <div className="mb-4 flex w-full justify-center">
+        <ChapterBar {...fc} locked={hasStarted && !isBreak} />
+      </div>
       {/* Réglages de la session */}
       <div className="flex w-full flex-wrap items-center justify-center gap-2">
         {sessionTypes.map(s => (
@@ -500,7 +527,7 @@ export default function FocusPage() {
       <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
         <label className={cn("flex items-center gap-2 rounded-full px-4 py-2", glass)}>
           <BookOpen className="h-4 w-4 text-white/60"/>
-          <input list="ff-subjects" value={state.subject} disabled={hasStarted && !isBreak}
+          <input list="ff-subjects" value={state.subject} disabled={(hasStarted && !isBreak) || !!fc.chapter}
             onChange={e => timer.update({ subject: e.target.value.slice(0, 40) })}
             placeholder="Matière (ex. Maths)" aria-label="Matière"
             className="w-36 bg-transparent text-sm text-white placeholder:text-white/65 focus:outline-none disabled:opacity-60"/>
