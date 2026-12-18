@@ -36,3 +36,6 @@ begin
 end $$;
 drop trigger if exists chapters_limit on public.chapters;
 create trigger chapters_limit before insert on public.chapters for each row execute function public.chapters_limit();
+
+-- Les visiteurs non connectés n'ont rien à faire sur cette table
+revoke all on public.chapters from anon;
