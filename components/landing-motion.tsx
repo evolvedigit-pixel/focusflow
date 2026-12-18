@@ -38,7 +38,7 @@ export function ReinkWord({ children }: { children: ReactNode }) {
   const reduce = useReducedMotion()
   return (
     <span className="relative inline-block">
-      <motion.span className="relative z-10 inline-block text-[var(--pop)]"
+      <motion.span className="land-grad-text relative z-10 inline-block"
         initial={reduce ? false : { opacity: 0.18, filter: "blur(6px)" }}
         animate={{ opacity: 1, filter: "blur(0px)" }}
         transition={{ duration: 1.3, delay: 0.55, ease: EASE }}>
@@ -46,7 +46,8 @@ export function ReinkWord({ children }: { children: ReactNode }) {
       </motion.span>
       {/* Coup de pinceau sous le mot */}
       <svg aria-hidden viewBox="0 0 400 40" preserveAspectRatio="none" className="absolute -bottom-[0.12em] left-[-2%] h-[0.28em] w-[104%]">
-        <motion.path d="M6 26 C 90 10, 170 30, 250 18 S 360 12, 394 20" fill="none" stroke="var(--pop)" strokeWidth="9" strokeLinecap="round"
+        <defs><linearGradient id="land-brush" x1="0" x2="1"><stop offset="0" stopColor="#ffe45c" /><stop offset="1" stopColor="#ff9a1a" /></linearGradient></defs>
+        <motion.path d="M6 26 C 90 10, 170 30, 250 18 S 360 12, 394 20" fill="none" stroke="url(#land-brush)" strokeWidth="9" strokeLinecap="round"
           initial={reduce ? false : { pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 0.9 }}
           transition={{ duration: 0.9, delay: 1.25, ease: EASE }} />
       </svg>
@@ -344,7 +345,7 @@ function StackCard({ s, i, total, progress }: { s: Step; i: number; total: numbe
       <motion.article style={{ scale }} className={`grid h-full origin-top gap-8 overflow-hidden rounded-[32px] border p-6 sm:p-10 lg:grid-cols-[1fr_minmax(0,400px)] lg:items-center lg:gap-14 lg:p-14 ${night ? "land-night border-[var(--hair)]" : s.tone === "white" ? "border-line bg-surface" : "border-line bg-surface-2"}`}>
         <div className="min-w-0">
           <div className="flex items-center gap-3">
-            <span className="ld flex h-12 w-12 -rotate-6 items-center justify-center rounded-[22%] bg-[var(--seal-stamp)] text-lg font-semibold text-[#fff8ee]">{s.n}</span>
+            <span className="ld land-stamp-grad flex h-12 w-12 -rotate-6 items-center justify-center rounded-[22%] text-lg font-semibold text-[#fff8ee]">{s.n}</span>
             <span className={`text-sm font-medium ${night ? "text-[var(--cream-3)]" : "text-ink-2"}`}>Étape {s.n} sur {total}</span>
           </div>
           <h3 className={`ld mt-6 text-[clamp(2rem,4vw,3.4rem)] font-semibold leading-[1.02] ${night ? "text-[var(--cream)]" : "text-ink"}`}>{s.title}</h3>

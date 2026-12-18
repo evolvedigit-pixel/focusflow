@@ -195,7 +195,7 @@ export function Landing({ fontClass = "" }: { fontClass?: string }) {
         </section>
 
         {/* ── LE JOUR J ── */}
-        <section id="jour-j" aria-labelledby="jourj-titre" className="land-red scroll-mt-16 relative isolate overflow-hidden py-24 sm:py-32">
+        <section id="jour-j" aria-labelledby="jourj-titre" className="land-red land-band scroll-mt-16 relative isolate overflow-hidden py-24 sm:py-32">
           <div className={`${wrap} grid items-center gap-14 lg:grid-cols-[0.9fr_1.1fr]`}>
             <Rise>
               <p className={`${kicker} text-[#fff]`}>Le jour J</p>
@@ -274,8 +274,8 @@ export function Landing({ fontClass = "" }: { fontClass?: string }) {
                   ))}
                 </ul>
               </div>
-              <div className="land-night relative flex flex-col overflow-hidden rounded-[32px] border border-[var(--hair)] p-8">
-                <span aria-hidden className="ld absolute right-6 top-6 flex h-16 w-16 rotate-[-10deg] items-center justify-center rounded-[22%] bg-[var(--seal-stamp)] text-[13px] font-semibold uppercase leading-tight tracking-[0.06em] text-[#fff8ee]">
+              <div className="land-night land-glow-card relative flex flex-col overflow-hidden rounded-[32px] border border-[var(--hair)] p-8">
+                <span aria-hidden className="ld absolute right-6 top-6 flex h-16 w-16 rotate-[-10deg] items-center justify-center rounded-[22%] land-stamp-grad text-[13px] font-semibold uppercase leading-tight tracking-[0.06em] text-[#fff8ee]">
                   <span className="absolute inset-[9%] rounded-[16%] border-[1.5px] border-[#fff8ee]/70" />À vie
                 </span>
                 <h3 className="ld text-2xl font-semibold text-[var(--cream)]">Kanzen</h3>
@@ -328,12 +328,12 @@ export function Landing({ fontClass = "" }: { fontClass?: string }) {
         </section>
 
         {/* ── APPEL FINAL ── */}
-        <section id="fin" aria-labelledby="final-titre" className="land-night relative isolate overflow-hidden py-28 sm:py-40">
+        <section id="fin" aria-labelledby="final-titre" className="land-night land-final relative isolate overflow-hidden py-28 sm:py-40">
           <p aria-hidden lang="ja" className="pointer-events-none absolute -right-6 top-1/2 -z-10 -translate-y-1/2 select-none text-[clamp(11rem,30vw,26rem)] font-bold leading-none text-[rgba(212,47,11,.2)]">完全</p>
           <div className={`${wrap} relative`}>
             <Rise>
               <h2 id="final-titre" className="ld max-w-4xl text-[clamp(2.8rem,8vw,6.8rem)] font-semibold leading-[0.94] tracking-[-0.045em] text-[var(--cream)]">
-                Ce soir, tu sauras <span className="text-[var(--seal-hi)]">quoi réviser.</span>
+                Ce soir, tu sauras <span className="land-grad-text">quoi réviser.</span>
               </h2>
               <p className="mt-6 max-w-lg text-lg text-[var(--cream-2)]">Ton plan est prêt deux minutes après l&apos;inscription. Kanzen veut dire « complet » en japonais.</p>
               <div className="mt-10 flex flex-col gap-3 sm:flex-row">

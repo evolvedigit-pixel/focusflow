@@ -708,9 +708,9 @@ html[data-calm="1"] .animate-pulse { animation: none; }
   background: var(--paper);
   color: var(--ink);
 }
-.kz-land .land-red { background: radial-gradient(120% 80% at 50% 0%, var(--red) 0%, var(--red) 55%, var(--red-deep) 100%); color: #fff; --cream-2: rgba(255,255,255,.92); --cream-3: rgba(255,255,255,.9); --hair: rgba(255,255,255,.28); }
-.kz-land .land-red .land-btn-seal { background: var(--night); color: #fff; box-shadow: 0 14px 30px -14px rgba(0,0,0,.7); }
-.kz-land .land-red .land-btn-seal:hover { background: #000; }
+.kz-land .land-red { background: linear-gradient(172deg, #9c1b05 0%, #c4280a 22%, #d42f0b 42%, #e5420f 64%, #f2601a 82%, #ff8a2a 100%); color: #fff; --cream-2: rgba(255,255,255,.92); --cream-3: rgba(255,255,255,.9); --hair: rgba(255,255,255,.28); }
+.kz-land .land-red .land-btn-seal { background: linear-gradient(180deg, #2a2a2e, #0b0b0c); color: #fff; box-shadow: 0 14px 30px -14px rgba(0,0,0,.7); }
+.kz-land .land-red .land-btn-seal:hover { background: linear-gradient(180deg, #34343a, #000); }
 .kz-land .land-red .land-night-box { --cream-2: rgba(255,255,255,.8); --cream-3: rgba(255,255,255,.62); --hair: rgba(255,255,255,.14); }
 .kz-land .land-mark { background: linear-gradient(transparent 58%, var(--pop) 58%, var(--pop) 92%, transparent 92%); padding: 0 .06em; }
 .kz-land .ld { font-family: var(--font-land-display), system-ui, sans-serif; letter-spacing: -0.035em; font-optical-sizing: auto; }
@@ -727,8 +727,8 @@ html[data-calm="1"] .animate-pulse { animation: none; }
 .land-btn:active { transform: translateY(1px) scale(.98); }
 .land-btn .land-arrow { transition: transform .2s ease; }
 .land-btn:hover .land-arrow { transform: translateX(3px); }
-.land-btn-seal { background: var(--seal-stamp); color: #fff; box-shadow: 0 10px 30px -12px rgba(212, 47, 11, .8), inset 0 1px 0 rgba(255,255,255,.18); }
-.land-btn-seal:hover { background: var(--red-deep); }
+.land-btn-seal { background: linear-gradient(135deg, #ff6a2e 0%, #e0380d 55%, #b8260a 100%); color: #fff; box-shadow: 0 10px 30px -12px rgba(212, 47, 11, .8), inset 0 1px 0 rgba(255,255,255,.18); }
+.land-btn-seal:hover { background: linear-gradient(135deg, #ff7a3e 0%, #d42f0b 55%, #a92406 100%); }
 .land-btn-cream { background: var(--cream); color: var(--night); }
 .land-btn-cream:hover { background: #fff; }
 .land-btn-ghost-dark { color: var(--cream); box-shadow: inset 0 0 0 1.5px var(--hair); }
@@ -758,3 +758,12 @@ html[data-calm="1"] .animate-pulse { animation: none; }
   .land-btn:hover, .land-btn:active, .land-card-lift:hover { transform: none; }
 }
 html[data-calm="1"] .land-blob-a, html[data-calm="1"] .land-blob-b, html[data-calm="1"] .land-marquee { animation: none; }
+
+/* Dégradés de la page d'accueil */
+.kz-land .land-grad-text { background: linear-gradient(95deg, #ffe45c 0%, #ffc21a 55%, #ffa31a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.kz-land .land-grad-red { background: linear-gradient(95deg, #d42f0b 0%, #b8260a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.kz-land .land-band { background: linear-gradient(125deg, #a01d06 0%, #d42f0b 45%, #ec4d14 75%, #ff7a26 100%); }
+.kz-land .land-glow-card { background: radial-gradient(120% 70% at 100% 0%, rgba(255,106,46,.35), transparent 55%), radial-gradient(90% 60% at 0% 100%, rgba(212,47,11,.25), transparent 60%), var(--night); }
+.kz-land .land-final { background: radial-gradient(70% 90% at 85% 50%, rgba(212,47,11,.55), transparent 65%), radial-gradient(50% 60% at 10% 100%, rgba(255,138,42,.25), transparent 70%), var(--night); }
+.kz-land .land-soft { background: linear-gradient(180deg, var(--paper) 0%, #ffffff 100%); }
+.kz-land .land-stamp-grad { background: linear-gradient(135deg, #ff6a2e, #d42f0b 60%, #a92406); }
