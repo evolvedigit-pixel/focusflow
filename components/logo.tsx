@@ -1,14 +1,15 @@
 import { LOGO } from "@/lib/brand-svg"
 
-// Logo Kanzen : un K qui pousse. La tige, une feuille, un trait.
+// Logo Kanzen : le sceau. « Kanzen » veut dire « complet » : le tampon du travail revu.
+// En dessous de 28 px, l'anneau fin disparaît et le K s'épaissit pour rester lisible.
 
 export function LogoMark({ size = 36, className = "" }: { size?: number; className?: string }) {
+  const small = size < 28
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" className={className} aria-hidden="true">
-      <rect width="100" height="100" rx="22" fill={LOGO.bg} />
-      <path d={LOGO.leafPath} fill={LOGO.leaf} />
-      {size >= 28 && <path d={LOGO.rib} stroke={LOGO.bg} strokeWidth="2.4" strokeLinecap="round" fill="none" opacity=".55" />}
-      <path d={`${LOGO.stem} ${LOGO.arm}`} stroke={LOGO.ink} strokeWidth={size < 28 ? 13 : 11} strokeLinecap="round" fill="none" />
+      <circle cx="50" cy="50" r="48" fill={LOGO.seal} />
+      {!small && <circle cx="50" cy="50" r="40.5" fill="none" stroke={LOGO.ink} strokeWidth="2.6" />}
+      <path d={LOGO.k} fill="none" stroke={LOGO.ink} strokeWidth={small ? 9 : 7.2} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }

@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og"
-import { kanzenLogoDataUri } from "@/lib/brand-svg"
+import { kanzenSealDataUri } from "@/lib/brand-svg"
 
 export const alt = "Kanzen — Ne révise plus au hasard. Revois ce que tu oublies."
 export const size = { width: 1200, height: 630 }
@@ -26,7 +26,7 @@ export default function OpengraphImage() {
           </div>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={kanzenLogoDataUri()} width={300} height={300} alt="" />
+        <img src={kanzenSealDataUri()} width={300} height={300} alt="" />
       </div>
     ),
     size,
