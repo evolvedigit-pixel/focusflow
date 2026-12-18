@@ -31,6 +31,27 @@ export function memState(ch: Pick<Chapter, "stability" | "last_reviewed">, now =
   return r >= 0.8 ? "solide" : r >= 0.5 ? "fragile" : "oublie"
 }
 
+/**
+ * Le sceau : un chapitre est « scellé » quand il tient plus d'une semaine sans rappel
+ * au-dessus de 80 % retenu : exp(-7 / S) ≥ 0,8, soit S ≥ 7 / ln(1,25) ≈ 31,4 jours.
+ * Le sceau pâlit si on laisse le chapitre s'effacer sous 80 %.
+ */
+export const SEAL_STABILITY = 31.4
+export function isSealed(ch: Pick<Chapter, "stability" | "last_reviewed">, now = Date.now()): boolean {
+  return !!ch.last_reviewed && ch.stability >= SEAL_STABILITY && retention(ch, now) >= 0.8
+}
+/** Combien de révisions « moyennes » au bon moment il reste avant le sceau (estimation) */
+export function reviewsToSeal(ch: Pick<Chapter, "stability" | "last_reviewed">): number {
+  let s = ch.last_reviewed ? ch.stability : 0, n = 0
+  while (s < SEAL_STABILITY && n < 8) { s = s === 0 ? 3 : s * 1.5; n++ }
+  return n
+}
+/** Mémoire moyenne du programme, en % (les chapitres jamais vus comptent pour 0) */
+export function memoryAvg(chapters: Pick<Chapter, "stability" | "last_reviewed">[], now = Date.now()): number {
+  if (!chapters.length) return 0
+  return Math.round(chapters.reduce((a, c) => a + retention(c, now), 0) / chapters.length * 100)
+}
+
 export const STATE_LABEL: Record<MemState, string> = {
   solide: "Solide", fragile: "À revoir", oublie: "En train de s'effacer", nouveau: "Pas encore vu",
 }

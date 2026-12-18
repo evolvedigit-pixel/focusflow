@@ -107,7 +107,7 @@ export const QUESTS: { id: QuestId; title: string; emoji: string; target: number
   { id: "focus_90",   title: "Cumule 90 min de focus",            emoji: "🔥", target: 90, unit: "min",      xp: 50 },
   { id: "tasks_3",    title: "Termine 3 tâches",                  emoji: "✅", target: 3,  unit: "tâches",   xp: 30 },
   { id: "habit_1",    title: "Coche une habitude",                emoji: "🌱", target: 1,  unit: "habitude", xp: 15 },
-  { id: "journal_1",  title: "Écris dans ton journal",            emoji: "📝", target: 1,  unit: "entrée",   xp: 15 },
+  { id: "journal_1",  title: "Écris dans ton carnet du soir",            emoji: "📝", target: 1,  unit: "entrée",   xp: 15 },
 ]
 
 export type QuestState = { day: string; progress: Record<QuestId, number>; claimed: string[] }

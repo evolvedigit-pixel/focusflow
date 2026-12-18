@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client"
 import { useTheme } from "@/lib/theme"
 import { getStudyProfile, saveWeeklyGoal } from "@/lib/study"
 import { GlassCard } from "@/components/ui/glass-card"
+import { MemoryProgress } from "@/components/memory-progress"
 import { Sprout, Moon, Hourglass, Medal, Footprints, Sunrise, Library, AlarmClock, Trophy, Loader2, TrendingUp, TrendingDown, Clock, Zap, Target, Flame, BarChart2, CalendarDays, BookOpen, Award, Minus } from "lucide-react"
 import {
   AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid,
@@ -313,9 +314,13 @@ export default function AnalyticsPage() {
   return (
     <div className="space-y-5">
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-2xl font-bold sm:text-3xl">Analyse</h1>
-        <p className="mt-1 text-muted-foreground">Ta progression, semaine après semaine</p>
+        <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">Ma progression</h1>
+        <p className="mt-1 text-ink-2">Ce que tu retiens, et le travail qui l'a construit</p>
       </motion.div>
+
+      <MemoryProgress />
+
+      <h2 className="pt-2 font-display text-xl font-bold text-ink">Ton travail</h2>
 
       {/* ── CETTE SEMAINE : le chiffre clé d'abord ── */}
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>

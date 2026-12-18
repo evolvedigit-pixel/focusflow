@@ -127,7 +127,7 @@ export function Landing() {
             </div>
             <div className={`${card} p-5 sm:p-7`}>
               <div className="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold">
-                <span className="flex items-center gap-2 text-ink-2"><span className="h-1.5 w-6 rounded-full bg-cta" />Révisé une fois</span>
+                <span className="flex items-center gap-2 text-ink-2"><span className="h-1.5 w-6 rounded-full bg-ink-fade" />Révisé une fois</span>
                 <span className="flex items-center gap-2 text-ink-2"><span className="h-1.5 w-6 rounded-full bg-brand" />Revu aux bons moments</span>
               </div>
               <ForgettingCurve />

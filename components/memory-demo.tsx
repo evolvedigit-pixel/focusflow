@@ -34,8 +34,8 @@ const EXAM_DAYS = 120
 export const TONE: Record<ReturnType<typeof memState>, { bar: string; chip: string }> = {
   solide: { bar: "bg-brand", chip: "bg-brand-soft text-brand" },
   fragile: { bar: "bg-gold", chip: "bg-gold-soft text-gold" },
-  oublie: { bar: "bg-cta", chip: "bg-cta-soft text-[color-mix(in_srgb,var(--cta)_50%,var(--ink))]" },
-  nouveau: { bar: "bg-line-strong", chip: "bg-muted text-ink-2" },
+  oublie: { bar: "bg-ink-fade", chip: "bg-muted text-ink-2" },
+  nouveau: { bar: "bg-line", chip: "border border-dashed border-line-strong text-ink-2" },
 }
 
 function useReducedMotion() {
@@ -204,7 +204,7 @@ export function ProjectionSlider() {
         <p className="font-display text-6xl font-bold leading-none tabular-nums text-brand" aria-live="polite">{pct}&nbsp;%</p>
       </div>
       <div className="mt-4 h-4 overflow-hidden rounded-full bg-muted">
-        <div className={`h-full rounded-full transition-[width] duration-500 ${pct >= 80 ? "bg-brand" : pct >= 50 ? "bg-gold" : "bg-cta"}`} style={{ width: `${pct}%` }} />
+        <div className={`h-full rounded-full transition-[width] duration-500 ${pct >= 80 ? "bg-brand" : pct >= 50 ? "bg-gold" : "bg-ink-fade"}`} style={{ width: `${pct}%` }} />
       </div>
       <p className="mt-4 text-sm text-ink-2">Exemple : {sample.length} chapitres (maths, philo, physique, SVT), bac dans 150 jours, un tiers des chapitres jamais vus. Dans l'appli, le calcul se fait sur ton programme à toi.</p>
     </div>
@@ -228,7 +228,7 @@ export function ForgettingCurve() {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Sans révision, le souvenir d'un chapitre chute en quelques jours. Avec des rappels espacés, il reste haut.">
       {[0.25, 0.5, 0.75, 1].map(r => <line key={r} x1={P} x2={W - P} y1={y(r)} y2={y(r)} stroke="var(--line)" strokeWidth="1.5" />)}
-      <polyline points={once} fill="none" stroke="var(--cta)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      <polyline points={once} fill="none" stroke="var(--ink-fade)" strokeWidth="4" strokeDasharray="1 7" strokeLinecap="round" strokeLinejoin="round" />
       <polyline points={pts.join(" ")} fill="none" stroke="var(--brand)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
       {[2, 6, 14].map(d => <circle key={d} cx={x(d)} cy={y(1)} r="6" fill="var(--brand)" />)}
       <text x={P} y={H - 6} fontSize="13" fontWeight="700" fill="var(--ink-2)">Jour 1</text>

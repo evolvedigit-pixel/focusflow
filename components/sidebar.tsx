@@ -17,45 +17,45 @@ import { createClient } from "@/lib/supabase/client"
 import type { Profile } from "@/lib/db"
 
 const navGroups = [
-  { title:"Travailler", items:[
-    { href:"/dashboard",   icon:Sun,             label:"Aujourd'hui"     },
-    { href:"/programme",   icon:Route,           label:"Mon programme"   },
-    { href:"/focus",       icon:Timer,           label:"Focus"           },
-    { href:"/salle",       icon:Users,           label:"Salle d'étude"   },
-    { href:"/tasks",       icon:CheckSquare,     label:"Tâches"          },
-  ]},
-  { title:"Organiser", items:[
-    { href:"/planner",     icon:CalendarDays,    label:"Planning"        },
-    { href:"/habits",      icon:Activity,        label:"Habitudes"       },
-    { href:"/goals",       icon:Star,            label:"Objectifs"       },
+  { title:"Réviser", items:[
+    { href:"/dashboard",   icon:Sun,             label:"Aujourd'hui"       },
+    { href:"/programme",   icon:Route,           label:"Mon programme"     },
+    { href:"/focus",       icon:Timer,           label:"Focus"             },
+    { href:"/salle",       icon:Users,           label:"Salle d'étude"     },
   ]},
   { title:"Progresser", items:[
-    { href:"/jardin",      icon:Flower2,         label:"Mon jardin"      },
-    { href:"/analytics",   icon:BarChart2,       label:"Analyse"         },
-    { href:"/leaderboard", icon:Trophy,          label:"Classement"      },
-    { href:"/journal",     icon:BookOpen,        label:"Journal"         },
+    { href:"/analytics",   icon:BarChart2,       label:"Ma progression"    },
+    { href:"/leaderboard", icon:Trophy,          label:"Tableau d'honneur" },
+    { href:"/jardin",      icon:Flower2,         label:"Mon jardin"        },
+    { href:"/journal",     icon:BookOpen,        label:"Carnet du soir"    },
+  ]},
+  { title:"Organiser", items:[
+    { href:"/tasks",       icon:CheckSquare,     label:"Devoirs et tâches" },
+    { href:"/planner",     icon:CalendarDays,    label:"Planning"          },
+    { href:"/habits",      icon:Activity,        label:"Habitudes"         },
+    { href:"/goals",       icon:Star,            label:"Objectifs"         },
   ]},
 ]
 
 // Tout le reste, dans la feuille « Plus »
 const moreItems = [
-  { href:"/planner",     icon:CalendarDays, label:"Planning"   },
-  { href:"/salle",       icon:Users,       label:"Salle d'étude" },
-  { href:"/tasks",       icon:CheckSquare, label:"Tâches"      },
-  { href:"/habits",      icon:Activity,    label:"Habitudes"   },
-  { href:"/goals",       icon:Star,        label:"Objectifs"   },
-  { href:"/analytics",   icon:BarChart2,   label:"Analyse"     },
-  { href:"/leaderboard", icon:Trophy,      label:"Classement"  },
-  { href:"/journal",     icon:BookOpen,    label:"Journal"     },
-  { href:"/profile",     icon:User,        label:"Profil"      },
-  { href:"/settings",    icon:Settings,    label:"Paramètres"  },
+  { href:"/salle",       icon:Users,        label:"Salle d'étude"     },
+  { href:"/analytics",   icon:BarChart2,    label:"Ma progression"    },
+  { href:"/leaderboard", icon:Trophy,       label:"Tableau d'honneur" },
+  { href:"/journal",     icon:BookOpen,     label:"Carnet du soir"    },
+  { href:"/tasks",       icon:CheckSquare,  label:"Devoirs et tâches" },
+  { href:"/planner",     icon:CalendarDays, label:"Planning"          },
+  { href:"/habits",      icon:Activity,     label:"Habitudes"         },
+  { href:"/goals",       icon:Star,         label:"Objectifs"         },
+  { href:"/profile",     icon:User,         label:"Profil"            },
+  { href:"/settings",    icon:Settings,     label:"Paramètres"        },
 ]
 
 // Barre du bas sur téléphone : les 4 écrans du quotidien + « Plus »
 const tabs = [
   { href:"/dashboard", icon:Sun,          label:"Aujourd'hui" },
-  { href:"/focus",     icon:Timer,        label:"Focus"       },
   { href:"/programme", icon:Route,        label:"Programme"   },
+  { href:"/focus",     icon:Timer,        label:"Focus"       },
   { href:"/jardin",    icon:Flower2,      label:"Jardin"      },
 ]
 

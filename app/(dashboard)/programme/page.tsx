@@ -11,6 +11,8 @@ import {
 } from "@/lib/memoire"
 import { getProgramme, saveSettings, addChapters, reviewChapter, deleteChapter, type Level, type Programme } from "@/lib/programme"
 import { TONE } from "@/components/memory-demo"
+import { ChapterSeal, ReadinessRing } from "@/components/sceau"
+import { isSealed } from "@/lib/memoire"
 
 const card = "rounded-[24px] border-2 border-line bg-surface"
 const cta = "kz-cta inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 text-base font-extrabold disabled:opacity-60"
@@ -177,6 +179,7 @@ function Dashboard({ data, setData, onEdit }: { data: Programme; setData: (p: Pr
   const proj = useMemo(() => projection(chapters, dailyMinutes, examDate, now), [chapters, dailyMinutes, examDate, now])
   const left = daysUntil(examDate, now)
   const avg = Math.round(chapters.reduce((n, c) => n + retention(c, now), 0) / chapters.length * 100)
+  const sealed = chapters.filter(c => isSealed(c, now)).length
   const bySubject = useMemo(() => {
     const m = new Map<string, Chapter[]>()
     for (const c of chapters) m.set(c.subject, [...(m.get(c.subject) ?? []), c])
@@ -189,7 +192,7 @@ function Dashboard({ data, setData, onEdit }: { data: Programme; setData: (p: Pr
       const u = await reviewChapter(c, r)
       setData({ ...data, chapters: chapters.map(x => x.id === c.id ? u : x) })
       const d = Math.max(1, Math.round(-u.stability * Math.log(0.8)))
-      setMsg(`${c.name} : prochain rappel dans ${d} jour${d > 1 ? "s" : ""}.`)
+      setMsg(isSealed(u) && !isSealed(c) ? `Sceau posé sur ${c.name} : il tient plus d'une semaine sans rappel.` : `${c.name} : prochain rappel dans ${d} jour${d > 1 ? "s" : ""}.`)
       setRating(null)
     } catch { setMsg("L'enregistrement a échoué. Réessaie.") }
     setBusy(false)
@@ -218,18 +221,24 @@ function Dashboard({ data, setData, onEdit }: { data: Programme; setData: (p: Pr
         <button onClick={onEdit} className="kz-btn inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-line px-4 text-sm font-bold text-ink hover:border-ink"><Settings2 className="h-4 w-4" />Modifier</button>
       </header>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className={`${card} p-5`}>
-          <p className="text-sm font-bold text-ink-2">Mémoire du programme aujourd'hui</p>
-          <p className="mt-1 font-display text-4xl font-bold tabular-nums text-ink">{avg}&nbsp;%</p>
-          <div className="mt-3 h-3 overflow-hidden rounded-full bg-muted"><div className={`h-full rounded-full ${avg >= 60 ? "bg-brand" : avg >= 35 ? "bg-gold" : "bg-cta"}`} style={{ width: `${avg}%` }} /></div>
+      <div className="grid gap-4 md:grid-cols-[1.25fr_1fr_1fr]">
+        <div className={`${card} flex items-center gap-5 p-5`}>
+          {proj ? <ReadinessRing pct={proj.readyPct} size={116} /> : <ReadinessRing pct={0} size={116} label="date d'examen ?" tone="fade" />}
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-ink-2">À ce rythme, le jour J</p>
+            {proj ? <p className="mt-1 text-sm text-ink">{proj.readyPct >= 80 ? "Tu es sur la bonne voie. Garde ce rythme." : <>Ajoute du temps par jour pour monter ce chiffre. <button onClick={onEdit} className="font-bold text-brand underline underline-offset-2">Régler</button></>}</p>
+              : <p className="mt-1 text-sm text-ink">Ajoute la date de ton examen pour voir où tu en seras. <button onClick={onEdit} className="font-bold text-brand underline underline-offset-2">Ajouter</button></p>}
+          </div>
         </div>
         <div className={`${card} p-5`}>
-          <p className="text-sm font-bold text-ink-2">Prêt le jour J, à ce rythme</p>
-          {proj ? (<>
-            <p className="mt-1 font-display text-4xl font-bold tabular-nums text-brand">{proj.readyPct}&nbsp;%</p>
-            <p className="mt-2 text-sm text-ink-2">{proj.readyPct >= 80 ? "Tu es sur la bonne voie. Garde ce rythme." : "Ajoute du temps par jour pour monter ce chiffre."}</p>
-          </>) : <p className="mt-2 text-sm text-ink-2">Ajoute la date de ton examen pour voir la projection. <button onClick={onEdit} className="font-bold text-brand underline">Ajouter</button></p>}
+          <p className="text-sm font-bold text-ink-2">Mémoire aujourd'hui</p>
+          <p className="mt-1 font-display text-4xl font-bold tabular-nums text-ink">{avg}&nbsp;%</p>
+          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-muted"><div className={`h-full rounded-full ${avg >= 60 ? "bg-brand" : avg >= 35 ? "bg-gold" : "bg-ink-fade"}`} style={{ width: `${avg}%` }} /></div>
+        </div>
+        <div className={`${card} p-5`}>
+          <p className="text-sm font-bold text-ink-2">Chapitres scellés</p>
+          <p className="mt-1 flex items-baseline gap-1.5 font-display text-4xl font-bold tabular-nums text-ink">{sealed}<span className="text-lg text-ink-2">/ {chapters.length}</span></p>
+          <p className="mt-2 text-xs font-semibold text-ink-2">Tiennent plus d'une semaine sans rappel</p>
         </div>
       </div>
 
@@ -243,16 +252,16 @@ function Dashboard({ data, setData, onEdit }: { data: Programme; setData: (p: Pr
               return (
                 <li key={c.id} className="rounded-2xl border-2 border-line p-4">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="font-display text-lg font-bold text-ink-2">{i + 1}</span>
+                    <span className="relative"><ChapterSeal name={c.name} sealed={isSealed(c, now)} size={42} /><span className="absolute -left-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[11px] font-bold text-[var(--paper)]">{i + 1}</span></span>
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-bold text-ink-2">{c.subject} · {BLOCK} min</p>
                       <p className="font-bold text-ink">{c.name}</p>
                     </div>
                     <span className={`rounded-full px-2.5 py-1 text-xs font-extrabold ${TONE[st].chip}`}>{STATE_LABEL[st]}</span>
                     <div className="flex w-full gap-2 sm:w-auto">
-                      <Link href="/focus" className="kz-btn inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-line px-3 text-sm font-bold text-ink hover:border-ink sm:flex-none"><Timer className="h-4 w-4" />Minuteur</Link>
                       <button onClick={() => setRating(rating === c.id ? null : c.id)} aria-expanded={rating === c.id}
-                        className="kz-cta inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-sm font-extrabold sm:flex-none"><Check className="h-4 w-4" />Je l'ai revu</button>
+                        className="kz-btn inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-line px-3 text-sm font-bold text-ink hover:border-ink sm:flex-none"><Check className="h-4 w-4" />Déjà revu</button>
+                      <Link href={`/focus?chapitre=${c.id}`} className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-sm font-extrabold sm:flex-none ${i === 0 ? "kz-cta" : "kz-btn border-2 border-ink text-ink"}`}><Timer className="h-4 w-4" />Réviser {BLOCK} min</Link>
                     </div>
                   </div>
                   {rating === c.id && <RatingRow c={c} />}
@@ -266,7 +275,7 @@ function Dashboard({ data, setData, onEdit }: { data: Programme; setData: (p: Pr
       <section aria-labelledby="carte" className="space-y-4">
         <div>
           <h2 id="carte" className="font-display text-2xl font-bold text-ink">La carte de ta mémoire</h2>
-          <p className="mt-1 text-sm text-ink-2">Tu as revu un chapitre en dehors du plan ? Touche-le pour le noter.</p>
+          <p className="mt-1 text-sm text-ink-2">Pleine, l'encre tient. Pâle, elle s'efface. Un chapitre qui tient plus d'une semaine sans rappel reçoit ton sceau. Tu as revu un chapitre en dehors du plan&nbsp;? Touche-le pour le noter.</p>
         </div>
         {bySubject.map(([s, list]) => (
           <div key={s} className={`${card} p-4 sm:p-5`}>
@@ -276,11 +285,12 @@ function Dashboard({ data, setData, onEdit }: { data: Programme; setData: (p: Pr
                 const r = retention(c, now), st = memState(c, now)
                 return (
                   <li key={c.id} className="rounded-2xl border-2 border-line bg-[var(--paper)] p-3">
-                    <div className="flex items-start gap-2">
+                    <div className="flex items-start gap-2.5">
+                      <ChapterSeal name={c.name} sealed={isSealed(c, now)} size={34} className="mt-1" />
                       <button onClick={() => setRating(rating === `m-${c.id}` ? null : `m-${c.id}`)} aria-expanded={rating === `m-${c.id}`}
                         aria-label={`${c.name} : ${STATE_LABEL[st]}${st === "nouveau" ? "" : `, ${Math.round(r * 100)} % retenu`}. Noter une révision`}
                         className="min-h-11 min-w-0 flex-1 text-left">
-                        <span className="flex justify-between gap-2"><b className="truncate text-ink">{c.name}</b><span className="text-xs font-bold tabular-nums text-ink-2">{st === "nouveau" ? "—" : `${Math.round(r * 100)} %`}</span></span>
+                        <span className="flex justify-between gap-2"><b className="truncate text-ink">{c.name}</b><span className="whitespace-nowrap text-xs font-bold tabular-nums text-ink-2">{st === "nouveau" ? "—" : `${Math.round(r * 100)} %`}</span></span>
                         <span className="mt-2 block h-2 overflow-hidden rounded-full bg-muted"><span className={`block h-full rounded-full ${TONE[st].bar}`} style={{ width: `${st === "nouveau" ? 0 : Math.max(4, r * 100)}%` }} /></span>
                       </button>
                       <button onClick={() => remove(c)} aria-label={`Retirer ${c.name}`} className="inline-flex h-11 w-9 flex-shrink-0 items-center justify-center rounded-lg text-ink-2 hover:bg-muted"><Trash2 className="h-4 w-4" /></button>

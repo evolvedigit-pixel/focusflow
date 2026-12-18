@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Bell, Timer, Moon, Clock, Mountain, Volume2, Play, Check, Info } from "lucide-react"
+import { Bell, Timer, Moon, Clock, Trophy, Volume2, Play, Check, Info } from "lucide-react"
 import { GlassCard } from "@/components/ui/glass-card"
 import { cn } from "@/lib/utils"
 import { usePrefs, savePrefs, getPrefs, WEEKDAYS, type Prefs, type LeaderboardChoice } from "@/lib/prefs"
@@ -211,7 +211,7 @@ export function RevisionSettings() {
       </Section>
 
       {/* ── Classement ── */}
-      <Section icon={Mountain} title="Classement" hint="Ce que les autres élèves voient de toi sur la montagne.">
+      <Section icon={Trophy} title="Tableau d'honneur" hint="Ce que les autres élèves voient de toi dans le classement.">
         <div className="grid gap-2 sm:grid-cols-3">
           {BOARD.map(b => (
             <button key={b.v} onClick={() => save({ leaderboard: b.v })} aria-pressed={prefs.leaderboard === b.v}
