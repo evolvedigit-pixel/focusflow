@@ -3,7 +3,6 @@
 // Bouton « Continuer avec Google » + séparateur, partagé par la connexion et l'inscription.
 
 import { useState } from "react"
-import { motion } from "framer-motion"
 import { Loader2 } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { currentNext } from "@/lib/next-path"
@@ -22,10 +21,8 @@ export function GoogleButton({ separator = "ou avec ton email" }: { separator?: 
 
   return (
     <>
-      <motion.button type="button" whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-        onClick={handleOAuth} disabled={loading}
-        className="mb-6 flex h-12 w-full items-center justify-center gap-3 rounded-xl text-sm font-semibold text-white transition-all"
-        style={{ background: "color-mix(in srgb, var(--color-white) 6%, transparent)", border: "1px solid color-mix(in srgb, var(--color-white) 12%, transparent)" }}>
+      <button type="button" onClick={handleOAuth} disabled={loading}
+        className="kz-btn mb-6 flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-line-strong bg-surface text-base font-bold text-ink hover:border-ink">
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : (
           <>
             <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
@@ -37,16 +34,13 @@ export function GoogleButton({ separator = "ou avec ton email" }: { separator?: 
             Continuer avec Google
           </>
         )}
-      </motion.button>
-      <div className="relative mb-6">
-        <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-white/[0.06]" /></div>
-        <div className="relative flex justify-center">
-          <span className="px-3 text-xs text-white/55" style={{ background: "color-mix(in srgb, var(--color-white) 3%, transparent)" }}>{separator}</span>
-        </div>
+      </button>
+      <div className="mb-6 flex items-center gap-3 text-sm text-ink-2">
+        <span className="h-px flex-1 bg-line-strong" />{separator}<span className="h-px flex-1 bg-line-strong" />
       </div>
     </>
   )
 }
 
 /** Style commun des libellés de champs (connexion + inscription) */
-export const fieldLabel = "text-xs font-semibold uppercase tracking-wider text-white/65"
+export const fieldLabel = "text-sm font-bold text-ink"

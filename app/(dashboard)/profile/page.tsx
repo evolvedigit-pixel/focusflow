@@ -211,11 +211,11 @@ export default function ProfilePage() {
                     <Loader2 className="h-6 w-6 animate-spin text-white"/>
                   </div>
                 )}
-                <button onClick={() => fileRef.current?.click()}
+                <button aria-label="Changer la photo" onClick={() => fileRef.current?.click()}
                   className="absolute flex items-center justify-center rounded-full text-white shadow-xl"
                   style={{ background:"var(--brand)", border:"2.5px solid #09090b",
                     width:32, height:32, bottom:-4, right:-4, zIndex:30 }}>
-                  <Camera size={14}/>
+                  <Camera size={14} aria-hidden="true"/>
                 </button>
                 <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handlePhotoUpload}/>
                 <div className="absolute flex items-center justify-center rounded-full font-bold text-white"
@@ -239,10 +239,10 @@ export default function ProfilePage() {
                         style={{ background:"rgba(34,197,94,0.2)", color:"#4ade80" }}>
                         {savingName ? <Loader2 size={14} className="animate-spin"/> : <Check size={14}/>}
                       </button>
-                      <button onClick={() => setEditingName(false)}
+                      <button aria-label="Fermer" onClick={() => setEditingName(false)}
                         className="w-8 h-8 rounded-lg flex items-center justify-center"
                         style={{ background:"color-mix(in srgb, var(--color-white) 5%, transparent)", color:"color-mix(in srgb, var(--color-white) 60%, transparent)" }}>
-                        <X size={14}/>
+                        <X size={14} aria-hidden="true"/>
                       </button>
                     </div>
                   ) : (
@@ -285,10 +285,10 @@ export default function ProfilePage() {
                       style={{ background:"rgba(34,197,94,0.2)", color:"#4ade80" }}>
                       {savingBio ? <Loader2 size={14} className="animate-spin"/> : <Check size={14}/>}
                     </button>
-                    <button onClick={() => setEditingBio(false)}
+                    <button aria-label="Fermer" onClick={() => setEditingBio(false)}
                       className="w-8 h-8 rounded-lg flex items-center justify-center"
                       style={{ background:"color-mix(in srgb, var(--color-white) 5%, transparent)", color:"color-mix(in srgb, var(--color-white) 60%, transparent)" }}>
-                      <X size={14}/>
+                      <X size={14} aria-hidden="true"/>
                     </button>
                   </div>
                 ) : (
@@ -319,7 +319,7 @@ export default function ProfilePage() {
                 </div>
                 <div className="h-1.5 rounded-full overflow-hidden" style={{ background:"color-mix(in srgb, var(--color-white) 6%, transparent)" }}>
                   <motion.div className="h-full rounded-full"
-                    style={{ background:`linear-gradient(90deg,${league.color}80,${league.color})` }}
+                    style={{ background: "var(--gold)" }}
                     initial={{ width:0 }} animate={{ width:`${leaguePct}%` }} transition={{ duration:1 }}/>
                 </div>
                 <div className="text-xs text-white/55 mt-1 text-right">
@@ -346,8 +346,8 @@ export default function ProfilePage() {
         {stats.map((stat,i) => (
           <motion.div key={stat.label} initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.1+i*0.05 }}>
             <GlassCard className="p-5 text-center">
-              <div className={`mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${stat.color} opacity-80`}>
-                <stat.icon className="h-5 w-5 text-white"/>
+              <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft">
+                <stat.icon className="h-5 w-5 text-brand"/>
               </div>
               <p className="text-2xl font-bold">
                 <AnimatedCounter value={stat.value}/>{(stat as any).suffix??""}
@@ -410,7 +410,7 @@ export default function ProfilePage() {
                 <XAxis dataKey="month" stroke="#8a7f8f" fontSize={12}/>
                 <YAxis stroke="#8a7f8f" fontSize={12}/>
                 <Tooltip contentStyle={{ background:"rgba(0,0,0,0.8)", border:"1px solid color-mix(in srgb, var(--color-white) 10%, transparent)", borderRadius:"8px" }}/>
-                <Bar dataKey="xp" fill="url(#barGrad)" radius={[4,4,0,0]} name="XP"/>
+                <Bar dataKey="xp" fill="var(--brand)" radius={[4,4,0,0]} name="XP"/>
                 <defs>
                   <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" style={{ stopColor:"var(--brand)" }}/>

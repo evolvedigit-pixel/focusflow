@@ -35,7 +35,7 @@ type GoalStep = {
 }
 
 const GOAL_COLORS = [
-  "#8b5cf6","#06b6d4","#22c55e","#f59e0b","#ec4899","#ef4444","#f97316","#6366f1",
+  "#2d6a4c","#06b6d4","#22c55e","#f59e0b","#c0662a","#ef4444","#f97316","#5a5e55",
 ]
 
 const GOAL_EMOJIS = [
@@ -89,13 +89,13 @@ function GoalCard({
       style={{ border:`1px solid ${goal.color}30`, background:`color-mix(in srgb, var(--color-white) 2%, transparent)` }}>
 
       {/* Barre de couleur top */}
-      <div className="h-1 w-full" style={{ background:`linear-gradient(90deg,${goal.color},${goal.color}60)` }}/>
+      <div className="h-1 w-full" style={{ background: goal.color }}/>
 
       {/* En-tête */}
       <div className="px-5 py-4">
         <div className="flex items-start gap-3">
           {/* Emoji + checkbox */}
-          <button onClick={() => onToggleGoal(goal.id, !goal.completed)}
+          <button onClick={() => onToggleGoal(goal.id, !goal.completed)} aria-label={goal.completed ? `Marquer « ${goal.title} » comme non atteint` : `Marquer « ${goal.title} » comme atteint`} aria-pressed={!!goal.completed}
             className="flex-shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center text-2xl transition-all hover:scale-110"
             style={{ background:`${goal.color}15`, border:`1px solid ${goal.color}30` }}>
             {goal.completed ? "✅" : goal.emoji}
@@ -127,9 +127,9 @@ function GoalCard({
 
           {/* Actions */}
           <div className="flex items-center gap-1 flex-shrink-0">
-            <button onClick={() => onDelete(goal.id)}
+            <button aria-label="Supprimer" onClick={() => onDelete(goal.id)}
               className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-red-400 hover:bg-red-500/10 transition-all">
-              <Trash2 size={13}/>
+              <Trash2 size={13} aria-hidden="true"/>
             </button>
             <button onClick={() => setExpanded(!expanded)}
               className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-white hover:bg-white/[0.06] transition-all">
@@ -149,8 +149,8 @@ function GoalCard({
           <div className="h-2 rounded-full overflow-hidden" style={{ background:"color-mix(in srgb, var(--color-white) 6%, transparent)" }}>
             <motion.div className="h-full rounded-full"
               style={{ background: progress === 100
-                ? "linear-gradient(90deg,#22c55e,#4ade80)"
-                : `linear-gradient(90deg,${goal.color}80,${goal.color})` }}
+                ? "var(--brand)"
+                : goal.color }}
               initial={{ width:0 }} animate={{ width:`${progress}%` }}
               transition={{ duration:0.8, ease:"easeOut" }}/>
           </div>
@@ -170,7 +170,7 @@ function GoalCard({
                     initial={{ opacity:0, x:-8 }} animate={{ opacity:1, x:0 }}
                     exit={{ opacity:0, x:8 }} transition={{ delay:i*0.03 }}
                     className="flex items-center gap-3 py-2 group rounded-xl px-2 hover:bg-white/[0.02] transition-colors">
-                    <button onClick={() => onToggleStep(step.id, !step.completed)}
+                    <button onClick={() => onToggleStep(step.id, !step.completed)} aria-pressed={!!step.completed} aria-label={`Étape « ${step.title} »`}
                       className="flex-shrink-0 transition-transform hover:scale-110">
                       {step.completed ? (
                         <motion.div initial={{ scale:0.5 }} animate={{ scale:1 }}
@@ -188,9 +188,9 @@ function GoalCard({
                     <span className={cn("text-sm flex-1", step.completed ? "line-through text-white/55" : "text-white/70")}>
                       {step.title}
                     </span>
-                    <button onClick={() => onDeleteStep(step.id)}
+                    <button aria-label="Fermer" onClick={() => onDeleteStep(step.id)}
                       className="opacity-0 group-hover:opacity-100 w-5 h-5 flex items-center justify-center rounded text-white/55 hover:text-red-400 transition-all">
-                      <X size={11}/>
+                      <X size={11} aria-hidden="true"/>
                     </button>
                   </motion.div>
                 ))}
@@ -206,14 +206,14 @@ function GoalCard({
                     placeholder="Nouvelle étape..."
                     className="flex-1 h-8 text-sm bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-lg"
                     autoFocus onKeyDown={e => { if (e.key==="Enter") handleAddStep(); if (e.key==="Escape") setAddingStep(false) }}/>
-                  <button onClick={handleAddStep}
+                  <button aria-label="Valider" onClick={handleAddStep}
                     className="w-7 h-7 flex items-center justify-center rounded-lg text-white flex-shrink-0"
                     style={{ background:goal.color }}>
-                    <Check size={13}/>
+                    <Check size={13} aria-hidden="true"/>
                   </button>
-                  <button onClick={() => setAddingStep(false)}
+                  <button aria-label="Fermer" onClick={() => setAddingStep(false)}
                     className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:bg-white/[0.06] flex-shrink-0">
-                    <X size={13}/>
+                    <X size={13} aria-hidden="true"/>
                   </button>
                 </motion.div>
               ) : (
@@ -340,14 +340,14 @@ export default function GoalsPage() {
       <motion.div initial={{ opacity:0, y:-12 }} animate={{ opacity:1, y:0 }}
         className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl bg-gradient-to-r from-white to-white/60 bg-clip-text text-transparent">
+          <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
             Objectifs
           </h1>
           <p className="text-sm text-white/65 mt-0.5">Tes grandes ambitions, étape par étape</p>
         </div>
         <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
           onClick={() => setShowAdd(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-on-brand bg-brand hover:bg-brand-hover shadow-lg shadow-violet-900/40 transition-all">
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-on-brand bg-brand hover:bg-brand-hover shadow-lg transition-all">
           <Plus className="h-4 w-4"/> Nouvel objectif
         </motion.button>
       </motion.div>
@@ -445,15 +445,15 @@ export default function GoalsPage() {
             <motion.div initial={{ scale:0.94, y:16, opacity:0 }} animate={{ scale:1, y:0, opacity:1 }}
               exit={{ scale:0.94, y:8, opacity:0 }} transition={{ type:"spring", stiffness:400, damping:30 }}
               className="w-full max-w-md rounded-2xl border border-white/[0.1] overflow-hidden"
-              style={{ background:"linear-gradient(135deg,rgba(20,20,35,0.98),rgba(10,10,20,0.98))",
+              style={{ background:"var(--surface)",
                 backdropFilter:"blur(24px)", boxShadow:"0 24px 80px rgba(0,0,0,0.7)" }}>
 
               <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.07]">
                 <h3 className="font-semibold text-white">Nouvel objectif</h3>
-                <motion.button whileHover={{ scale:1.1, rotate:90 }} whileTap={{ scale:0.9 }}
+                <motion.button aria-label="Fermer" whileHover={{ scale:1.1, rotate:90 }} whileTap={{ scale:0.9 }}
                   onClick={() => setShowAdd(false)}
                   className="w-7 h-7 flex items-center justify-center rounded-lg text-white/65 hover:text-white hover:bg-white/[0.08]">
-                  <X className="h-4 w-4"/>
+                  <X className="h-4 w-4" aria-hidden="true"/>
                 </motion.button>
               </div>
 

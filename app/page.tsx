@@ -1,319 +1,458 @@
 "use client"
 
+// Page d'accueil Kanzen v2 : « Carnet ».
+// Papier quadrillé, encre, vert mousse. L'appli est montrée en vrai (HTML vivant), jamais en capture.
+
 import Link from "next/link"
-import { useEffect, useState } from "react"
-import { motion } from "framer-motion"
+import { useEffect, useRef, useState } from "react"
 import {
-  ArrowRight, Timer, Trophy, BarChart3, Zap, Target, Flame, BookOpen,
-  CheckSquare, Calendar, ChevronDown, Check, GraduationCap, Lightbulb, Flower2, Coins,
+  ArrowRight, ArrowUpRight, CalendarDays, Coins, Users, Flame, BarChart3, Plus, Minus, Check,
+  Pause, Volume2, Menu, X,
 } from "lucide-react"
 import { Logo } from "@/components/logo"
-import { SkyBackdrop } from "@/components/sky-backdrop"
 import { TownDemo } from "@/components/town-demo"
 import { HeroGarden } from "@/components/hero-garden"
+import { coinsFor } from "@/lib/town"
 
 // ── Contenu ──────────────────────────────────────────────────────────────────
-const highlights = [
-  {
-    icon: Timer, tag: "Focus", color: "var(--brand)",
-    title: "Un timer qui te tient",
-    text: "Pomodoro, travail profond ou durée libre, en plein écran avec des sons d'ambiance. Les pauses s'enchaînent toutes seules et le timer reste exact même si tu changes d'onglet.",
-    points: ["Choix de la matière avant chaque session", "Pauses automatiques", "Mode plein écran immersif"],
-    img: "/landing/focus.jpg", alt: "Le timer Alchimie de Kanzen pendant une session Pomodoro de maths, devant le mont Fuji",
-  },
-  {
-    icon: Flower2, tag: "Ton jardin", color: "var(--brand)",
-    title: "Construis ton jardin japonais",
-    text: "Chaque session de focus te rapporte des pièces, et plus elle est longue, plus le bonus est grand. Avec tes pièces, achète cerisiers, ponts rouges, lanternes, maisons, temples ou pagodes, et place-les où tu veux. Essaie ici :",
-    points: ["Plus de 30 éléments japonais", "Une session de 90 min rapporte le double", "Visite le jardin de tes amis"],
-    img: "", alt: "",
-  },
-  {
-    icon: Zap, tag: "Motivation", color: "var(--gold)",
-    title: "De l'XP pour chaque effort",
-    text: "Sessions, tâches, habitudes, journal : tout rapporte de l'XP. Trois quêtes par jour te donnent un objectif clair, et ta série de jours multiplie tes gains jusqu'à ×1,5.",
-    points: ["Quêtes du jour", "Niveaux et classement", "Bonus de série"],
-    img: "/landing/dashboard.jpg", alt: "La page Aujourd'hui avec le plan du jour et les quêtes",
-  },
-  {
-    icon: BarChart3, tag: "Progression", color: "var(--brand)",
-    title: "Tes progrès, enfin visibles",
-    text: "Ton année de travail case par case, ta meilleure heure pour te concentrer, ton temps par matière et ton objectif de la semaine.",
-    points: ["Calendrier de l'année", "Temps par matière", "Comparaison avec la semaine passée"],
-    img: "/landing/analytics.jpg", alt: "La page Analyse avec le calendrier d'activité de l'année",
-  },
-]
-
-const features = [
-  { icon: CheckSquare, title: "Tâches et routine" },
-  { icon: Calendar, title: "Planning de la semaine" },
-  { icon: Flame, title: "Habitudes" },
-  { icon: Target, title: "Objectifs par étapes" },
-  { icon: BookOpen, title: "Journal" },
-  { icon: Trophy, title: "Classement" },
-]
-
-const useCases = [
-  { icon: GraduationCap, title: "Partiels & examens", text: "Ajoute ta date d'examen, découpe chaque matière en sessions courtes et suis le compte à rebours jusqu'au jour J." },
-  { icon: BookOpen, title: "Bac, concours & prépa", text: "Tiens le rythme sur des mois grâce aux séries de jours et aux habitudes : la régularité bat les nuits blanches." },
-  { icon: Lightbulb, title: "Projets & mémoire", text: "Transforme un gros projet en tâches concrètes, note ce que tu apprends dans ton journal et avance sans procrastiner." },
-]
-
 const faqs = [
-  { q: "Kanzen est-il vraiment gratuit ?", a: "Oui. Toutes les fonctionnalités sont gratuites, sans carte bancaire ni période d'essai." },
-  { q: "C'est quoi la méthode Pomodoro ?", a: "Tu travailles en blocs de concentration (25 minutes par défaut) séparés de courtes pauses. C'est une méthode simple et reconnue pour rester concentré plus longtemps sans t'épuiser." },
-  { q: "Comment je gagne de l'XP ?", a: "Chaque session de focus, tâche terminée, habitude cochée et quête du jour te rapporte de l'XP. Tu montes en niveau et tu peux te comparer aux autres dans le classement." },
-  { q: "Mes données sont-elles privées ?", a: "Tes tâches, ton journal et tes habitudes ne sont visibles que par toi. Seuls ton pseudo et ton XP apparaissent dans le classement." },
-  { q: "Ça marche sur téléphone ?", a: "Oui, Kanzen fonctionne dans le navigateur de ton téléphone, de ta tablette et de ton ordinateur." },
+  { q: "Comment je gagne des pièces ?", a: "Chaque session de focus terminée en rapporte : 10 pièces pour 10 minutes, 30 pour 25 minutes, 75 pour 50 minutes, 180 pour 90 minutes. Plus la session est longue, plus le bonus grimpe." },
+  { q: "Et si je quitte l'onglet pendant une session ?", a: "Le minuteur continue, mais la session compte comme distraite : tu gagnes deux fois moins de pièces. Reste sur Kanzen et ton jardin pousse deux fois plus vite." },
+  { q: "C'est quoi la méthode Pomodoro ?", a: "Tu travailles par blocs de concentration (25 minutes par défaut) séparés de courtes pauses. Kanzen enchaîne les pauses tout seul, tu n'as qu'à lancer." },
+  { q: "Mes données sont-elles privées ?", a: "Tes tâches, ton journal et tes habitudes ne sont visibles que par toi. Tu choisis dans les paramètres si ton pseudo apparaît au classement." },
+  { q: "Il y a de l'IA dans Kanzen ?", a: "Non. Personne ne révise à ta place. Kanzen te donne un cadre, le travail reste le tien." },
+  { q: "Ça marche sur téléphone ?", a: "Oui. Kanzen tourne dans le navigateur de ton téléphone, de ta tablette et de ton ordinateur, et s'installe sur l'écran d'accueil comme une appli." },
 ]
 
-// ── Petits composants ────────────────────────────────────────────────────────
-function LiveTimer() {
-  const TOTAL = 25 * 60
-  const [left, setLeft] = useState(18 * 60 + 42)
+const MANIFESTE = "Pas d'IA qui révise à ta place. Pas de fil infini. Un minuteur, tes matières, et un jardin qui garde la trace de chaque minute passée à travailler."
+
+const wrap = "mx-auto w-full max-w-6xl px-4 sm:px-6"
+const h2 = "font-display text-[clamp(2rem,4.2vw,3.25rem)] font-bold leading-[1.05] text-ink"
+const eyebrow = "mb-4 text-sm font-bold uppercase tracking-[0.14em] text-brand"
+const btnPrimary = "kz-btn inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand px-6 font-bold text-on-brand hover:bg-brand-hover"
+const btnGhost = "kz-btn inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-6 font-bold text-ink hover:border-ink"
+
+// ── Fragments de l'appli, en HTML vivant ─────────────────────────────────────
+function useCountdown(start: number, total: number) {
+  const [left, setLeft] = useState(start)
   useEffect(() => {
-    const id = setInterval(() => setLeft(l => (l <= 1 ? TOTAL : l - 1)), 1000)
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const id = setInterval(() => setLeft(l => (l <= 1 ? total : l - 1)), 1000)
     return () => clearInterval(id)
-  }, [TOTAL])
-  // Même style que le timer « Alchimie » : arc pointillé, soleil qui avance, chiffres creusés
-  const progress = 1 - left / TOTAL
-  const angle = Math.PI * (1 - progress)
-  const sx = 60 + 50 * Math.cos(angle), sy = 58 - 50 * Math.sin(angle)
-  const time = `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`
+  }, [total])
+  return left
+}
+const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`
+
+/** La fenêtre de l'appli : un minuteur en cours à gauche, le jardin à droite */
+function AppFrame() {
+  const TOTAL = 50 * 60
+  const left = useCountdown(31 * 60 + 12, TOTAL)
+  const done = 1 - left / TOTAL
   return (
-    <div className="relative w-[150px]">
-      <svg width="150" height="70" viewBox="0 0 120 64" className="absolute inset-x-0 top-0" aria-hidden>
-        <path d="M10 58 A50 50 0 0 1 110 58" fill="none" strokeDasharray="1.5 4" strokeLinecap="round"
-          style={{ stroke: "color-mix(in srgb, var(--color-white) 35%, transparent)" }} strokeWidth="1.5" />
-        <circle cx={sx} cy={sy} r="9" fill="var(--gold)" opacity="0.25" />
-        <circle cx={sx} cy={sy} r="4.5" fill="var(--gold)" />
-      </svg>
-      <div className="relative pt-7 text-center">
-        <div className="text-4xl font-bold tabular-nums leading-none"
-          style={{ fontFamily: "var(--font-display)", color: "transparent", WebkitTextStroke: "1px color-mix(in srgb, var(--color-white) 75%, transparent)",
-            backgroundImage: "linear-gradient(180deg, color-mix(in srgb, var(--color-white) 55%, transparent), color-mix(in srgb, var(--brand) 35%, transparent))",
-            WebkitBackgroundClip: "text", backgroundClip: "text" }}>
-          {time}
+    <div className="overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-[var(--shadow)]">
+      <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
+        <Logo size={20} textClassName="text-sm" />
+        <div className="flex items-center gap-1.5 rounded-full bg-gold-soft px-2.5 py-1 text-xs font-bold text-gold">
+          <Coins className="h-3.5 w-3.5" /> 1 240
         </div>
-        <div className="mt-1.5 text-xs text-white/70">Pomodoro · <span className="font-semibold text-brand">Maths</span></div>
+      </div>
+      <div className="grid md:grid-cols-[0.9fr_1.1fr]">
+        <div className="flex flex-col justify-between gap-6 border-b border-line p-5 md:border-b-0 md:border-r">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-ink-2">Session en cours</p>
+            <p className="mt-1 font-display text-lg font-bold text-ink">Maths · Suites numériques</p>
+          </div>
+          <div>
+            <p className="kz-glass-time font-display text-[clamp(3.5rem,7vw,5rem)] font-bold leading-none">{mmss(left)}</p>
+            <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-muted">
+              <div className="h-full rounded-full bg-brand transition-[width] duration-1000 ease-linear" style={{ width: `${done * 100}%` }} />
+            </div>
+            <div className="mt-2 flex justify-between gap-3 text-xs text-ink-2">
+              <span>Bloc de 50 min</span>
+              <span className="font-bold text-gold">+{coinsFor(50)} pièces à la fin</span>
+            </div>
+          </div>
+          <div className="flex items-center gap-2" aria-hidden>
+            <span className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-brand text-sm font-bold text-on-brand"><Pause className="h-4 w-4" /> Pause</span>
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line text-ink-2"><Volume2 className="h-4 w-4" /></span>
+          </div>
+        </div>
+        <div className="relative bg-surface-2">
+          <HeroGarden className="block h-auto w-full" />
+          <p className="absolute bottom-3 left-3 rounded-full border border-line bg-surface px-3 py-1 text-xs font-bold text-ink">
+            Prochain achat : <span className="text-gold">Érable rouge · 70</span>
+          </p>
+        </div>
       </div>
     </div>
   )
 }
 
-function BrowserFrame({ src, alt, priority = false }: { src: string; alt: string; priority?: boolean }) {
-  // Deux captures par écran : l'app en journée et le soir, affichées selon l'ambiance du visiteur
-  const day = src.replace(".jpg", "-day.jpg"), night = src.replace(".jpg", "-night.jpg")
+function SubjectChips() {
+  const [on, setOn] = useState("Maths")
+  const [dur, setDur] = useState(50)
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_30px_80px_rgba(60,20,50,0.35)]">
-      <div className="flex items-center gap-1.5 border-b border-line px-4 py-2.5">
-        <span className="h-2.5 w-2.5 rounded-full bg-white/15" /><span className="h-2.5 w-2.5 rounded-full bg-white/15" /><span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+    <div className="space-y-3">
+      <div className="flex flex-wrap gap-2">
+        {["Maths", "Philo", "Anglais", "SVT"].map(s => (
+          <button key={s} onClick={() => setOn(s)} aria-pressed={on === s}
+            className={`kz-btn min-h-11 rounded-lg border px-3 text-sm font-bold ${on === s ? "border-brand bg-brand-soft text-brand" : "border-line text-ink-2 hover:border-line-strong"}`}>{s}</button>
+        ))}
       </div>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={day} alt={alt} width={1440} height={900} loading={priority ? "eager" : "lazy"} className="kz-day block h-auto w-full" />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={night} alt={alt} width={1440} height={900} loading={priority ? "eager" : "lazy"} className="kz-night block h-auto w-full" />
+      <div className="flex gap-2">
+        {[25, 50, 90].map(m => (
+          <button key={m} onClick={() => setDur(m)} aria-pressed={dur === m}
+            className={`kz-btn min-h-11 flex-1 rounded-lg border text-sm font-bold ${dur === m ? "border-ink bg-ink text-[var(--paper)]" : "border-line text-ink-2 hover:border-line-strong"}`}>{m} min</button>
+        ))}
+      </div>
+      <p className="text-sm text-ink-2">{on}, {dur} minutes : <b className="text-gold">{coinsFor(dur)} pièces</b> si tu tiens jusqu'au bout.</p>
     </div>
   )
 }
 
-function StickyMobileCta() {
-  const [show, setShow] = useState(false)
+function MiniTimer() {
+  const left = useCountdown(18 * 60 + 40, 25 * 60)
+  return (
+    <div>
+      <p className="kz-glass-time font-display text-6xl font-bold leading-none">{mmss(left)}</p>
+      <div className="mt-4 flex items-center gap-2 rounded-lg border border-line bg-surface-2 px-3 py-2.5 text-sm text-ink-2">
+        <span className="h-2 w-2 flex-shrink-0 rounded-full bg-gold" />
+        Onglet quitté : la session compte moitié moins.
+      </div>
+    </div>
+  )
+}
+
+function RewardTable() {
+  return (
+    <table className="w-full text-left text-sm">
+      <tbody>
+        {[10, 25, 50, 90].map(m => (
+          <tr key={m} className="border-b border-line last:border-0">
+            <td className="py-2.5 font-bold text-ink">{m} min</td>
+            <td className="py-2.5 text-right font-bold tabular-nums text-gold">{coinsFor(m)} pièces</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+function ExamCard() {
+  const rows: [string, string, number][] = [["Partiel de maths", "J-12", 64], ["Oral d'anglais", "J-19", 40], ["Bac de philo", "J-41", 18]]
+  return (
+    <ul className="space-y-2">
+      {rows.map(([n, j, p]) => (
+        <li key={n} className="rounded-lg border border-line bg-surface p-3">
+          <div className="flex items-center justify-between text-sm"><b className="text-ink">{n}</b><span className="font-bold tabular-nums text-brand">{j}</span></div>
+          <div className="mt-2 h-1 rounded-full bg-muted"><div className="h-full rounded-full bg-brand" style={{ width: `${p}%` }} /></div>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function RoomCard() {
+  return (
+    <div>
+      <div className="flex -space-x-2">
+        {["L", "S", "N", "A"].map((c, i) => (
+          <span key={c} className={`flex h-10 w-10 items-center justify-center rounded-full border-2 border-surface text-sm font-bold ${i < 3 ? "bg-brand text-on-brand" : "bg-muted text-ink-2"}`}>{c}</span>
+        ))}
+      </div>
+      <p className="mt-3 text-sm text-ink-2"><b className="text-ink">3 en focus</b> · fin du bloc dans 12 min</p>
+      <p className="mt-1 font-mono text-xs text-ink-2">Code de la salle : KZ7Q2</p>
+    </div>
+  )
+}
+
+function StreakCard() {
+  const days = ["L", "M", "M", "J", "V", "S", "D"]
+  const state = [1, 1, 1, 2, 1, 1, 0] // 1 = travaillé, 2 = jour de repos, 0 = aujourd'hui
+  return (
+    <div>
+      <div className="flex gap-1.5">
+        {days.map((d, i) => (
+          <div key={i} className="flex flex-1 flex-col items-center gap-1.5">
+            <span className={`flex aspect-square w-full items-center justify-center rounded-md text-xs font-bold ${state[i] === 1 ? "bg-brand text-on-brand" : state[i] === 2 ? "border border-dashed border-line-strong text-ink-2" : "border-2 border-brand text-brand"}`}>
+              {state[i] === 1 ? <Check className="h-3.5 w-3.5" /> : state[i] === 2 ? "–" : "?"}
+            </span>
+            <span className="text-[11px] text-ink-2">{d}</span>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 text-sm text-ink-2"><b className="text-ink">Série de 23 jours</b>, jours de repos compris.</p>
+    </div>
+  )
+}
+
+function YearCard() {
+  // Une année de travail d'exemple, toujours la même (pas de hasard au rendu)
+  const cells = Array.from({ length: 7 * 18 }, (_, i) => {
+    const r = Math.abs((Math.sin(i * 12.9898) * 43758.5453) % 1)
+    return r > 0.82 ? 4 : r > 0.6 ? 3 : r > 0.38 ? 2 : r > 0.2 ? 1 : 0
+  })
+  const tone = ["bg-muted", "bg-brand/25", "bg-brand/50", "bg-brand/75", "bg-brand"]
+  return (
+    <div>
+      <div className="grid grid-flow-col grid-rows-7 gap-[3px]">
+        {cells.map((c, i) => <span key={i} className={`aspect-square rounded-[2px] ${tone[c]}`} />)}
+      </div>
+      <p className="mt-3 text-sm text-ink-2">Ta meilleure heure : <b className="text-ink">entre 9 h et 10 h</b></p>
+    </div>
+  )
+}
+
+/** Le manifeste : les mots s'encrent au fil de la lecture, dans sa propre section */
+function Manifeste() {
+  const ref = useRef<HTMLParagraphElement>(null)
+  const [p, setP] = useState(1)
   useEffect(() => {
-    const onScroll = () => setShow(window.scrollY > 520)
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const el = ref.current
+    if (!el) return
+    const onScroll = () => {
+      const r = el.getBoundingClientRect(), vh = window.innerHeight
+      const t = (vh * 0.85 - r.top) / (r.height + vh * 0.35)
+      setP(Math.min(1, Math.max(0, t)))
+    }
     onScroll()
     window.addEventListener("scroll", onScroll, { passive: true })
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
+  const words = MANIFESTE.split(" ")
   return (
-    <div className={`fixed inset-x-0 bottom-0 z-50 border-t border-white/[0.08] bg-black/70 p-3 backdrop-blur-xl transition-transform duration-300 sm:hidden ${show ? "translate-y-0" : "translate-y-full"}`}
-      style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}>
-      <Link href="/signup" className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand font-bold text-on-brand">
-        Commencer gratuitement <ArrowRight className="h-4 w-4" />
-      </Link>
-    </div>
+    <p ref={ref} className="font-display text-[clamp(1.9rem,4.6vw,3.6rem)] font-bold leading-[1.12] tracking-tight">
+      {words.map((w, i) => (
+        <span key={i} className="transition-colors duration-300" style={{ color: i / words.length < p ? "var(--ink)" : "color-mix(in srgb, var(--ink) 22%, transparent)" }}>
+          {w}{" "}
+        </span>
+      ))}
+    </p>
   )
 }
 
-const h2 = "text-3xl font-black tracking-tight text-white sm:text-4xl"
-const sora = { fontFamily: "var(--font-display)" }
+function Nav() {
+  const [open, setOpen] = useState(false)
+  const links = [["#methode", "La méthode"], ["#jardin", "Le jardin"], ["#outils", "Les outils"], ["#faq", "Questions"]]
+  return (
+    <header className="sticky top-0 z-50 border-b border-line bg-[color-mix(in_srgb,var(--paper)_92%,transparent)] backdrop-blur">
+      <a href="#contenu" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:font-bold">Aller au contenu</a>
+      <div className={`${wrap} flex h-16 items-center justify-between gap-4`}>
+        <Link href="/" aria-label="Kanzen, accueil" className="kz-btn"><Logo size={30} /></Link>
+        <nav aria-label="Principal" className="hidden items-center gap-7 text-sm font-bold text-ink-2 md:flex">
+          {links.map(([h, l]) => <a key={h} href={h} className="kz-link py-2 hover:text-ink">{l}</a>)}
+        </nav>
+        <div className="flex items-center gap-2">
+          <Link href="/login" className="kz-link hidden px-2 py-2 text-sm font-bold text-ink-2 hover:text-ink sm:block">Se connecter</Link>
+          <Link href="/signup" className={`${btnPrimary} !h-10 px-4 text-sm`}>Créer mon compte</Link>
+          <button onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls="menu-mobile" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
+            className="kz-btn inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line text-ink md:hidden">
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </div>
+      {open && (
+        <div id="menu-mobile" className="fixed inset-x-0 bottom-0 top-16 z-40 flex flex-col gap-1 overflow-y-auto bg-[var(--paper)] px-4 py-6 md:hidden">
+          {links.map(([h, l]) => (
+            <a key={h} href={h} onClick={() => setOpen(false)} className="flex min-h-14 items-center border-b border-line font-display text-2xl font-bold text-ink">{l}</a>
+          ))}
+          <div className="mt-6 grid gap-3">
+            <Link href="/signup" className={btnPrimary}>Créer mon compte <ArrowRight className="h-4 w-4" /></Link>
+            <Link href="/login" className={btnGhost}>Se connecter</Link>
+          </div>
+        </div>
+      )}
+    </header>
+  )
+}
+
+function Card({ title, text, children }: { title: string; text: string; children: React.ReactNode }) {
+  return (
+    <article className="kz-lift flex flex-col justify-between gap-6 rounded-2xl border border-line bg-surface p-6">
+      <div>
+        <h3 className="font-display text-xl font-bold text-ink">{title}</h3>
+        <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{text}</p>
+      </div>
+      {children}
+    </article>
+  )
+}
+
+const step = "flex flex-col gap-6 rounded-2xl border border-line bg-surface p-6"
 
 // ── Page ─────────────────────────────────────────────────────────────────────
 export default function LandingPage() {
+  const [openFaq, setOpenFaq] = useState<number | null>(0)
   return (
-    <div className="relative isolate min-h-screen overflow-hidden" style={{ background: "var(--background)" }}>
-      <SkyBackdrop className="absolute inset-x-0 top-0 h-[100svh] min-h-[720px]" />
+    <div className="min-h-screen text-ink">
+      <Nav />
 
-      {/* ── MENU ── */}
-      <nav className="fixed left-0 right-0 top-0 z-50 border-b border-white/[0.06] bg-black/40 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
-          <Link href="/" aria-label="Kanzen, accueil"><Logo size={34} /></Link>
-          <div className="flex items-center gap-3">
-            <Link href="/login" className="hidden text-sm text-white/60 transition-colors hover:text-white sm:block">Se connecter</Link>
-            <Link href="/signup" className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-on-brand hover:bg-brand-hover">
-              <span className="sm:hidden">Commencer</span>
-              <span className="hidden sm:inline">Commencer gratuitement</span>
-            </Link>
-          </div>
-        </div>
-      </nav>
-
-      {/* ── HÉROS ── */}
-      <section className="relative px-5 pb-16 pt-32 sm:pt-40">
-        <div className="mx-auto max-w-6xl">
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-3xl text-center">
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.04] px-4 py-1.5 text-sm text-white/70">
-              <GraduationCap className="h-4 w-4 text-brand" /> L'app de révision gamifiée pour étudiants
-            </p>
-            <h1 className="font-black tracking-tight text-white" style={{ ...sora, fontSize: "clamp(40px,6.5vw,80px)", lineHeight: 1.02, letterSpacing: "-2px" }}>
-              Révise mieux,<br /><span className="text-brand">pas plus.</span>
-            </h1>
-            <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-white/60">
-              Des sessions de focus courtes, un jardin japonais à construire avec chaque session et tes progrès sous les yeux. Pour que réviser devienne une habitude, pas une corvée.
-            </p>
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Link href="/signup">
-                <motion.span whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
-                  className="flex h-14 items-center gap-2 rounded-2xl bg-brand px-8 text-base font-bold text-on-brand shadow-[0_10px_40px_color-mix(in srgb, var(--brand) 45%, transparent)] hover:bg-brand-hover">
-                  Commencer gratuitement <ArrowRight className="h-5 w-5" />
-                </motion.span>
-              </Link>
-              <a href="#fonctionnalites" className="flex h-14 items-center rounded-2xl px-6 text-base font-medium text-white/70 hover:text-white">
-                Voir l'app en action ↓
-              </a>
+      <main id="contenu">
+        {/* ── HÉROS ── */}
+        <section className="flex min-h-[calc(100svh-4rem)] items-center py-12 lg:py-16">
+          <div className={`${wrap} grid items-center gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-12`}>
+            <div data-enter>
+              <p className={eyebrow}>L'app de révision des lycéens et étudiants</p>
+              <h1 className="font-display text-[clamp(2.5rem,5.2vw,4.25rem)] font-extrabold leading-[1] tracking-[-0.035em] text-ink">
+                Révise 50&nbsp;minutes.<br /><span className="text-brand">Plante un&nbsp;érable.</span>
+              </h1>
+              <p className="mt-6 max-w-lg text-lg leading-relaxed text-ink-2">
+                Lance un minuteur, termine ta session, dépense tes pièces dans ton jardin. 50 minutes de focus rapportent {coinsFor(50)} pièces : assez pour un érable rouge.
+              </p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <Link href="/signup" className={btnPrimary}>Créer mon compte <ArrowRight className="h-4 w-4" /></Link>
+                <a href="#methode" className={btnGhost}>Voir la méthode</a>
+              </div>
+              <p className="mt-5 text-sm text-ink-2">Sans carte bancaire · Ordinateur et téléphone</p>
             </div>
-            <ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-white/50">
-              {["Gratuit", "Sans carte bancaire", "Sur ordi et téléphone"].map(t => (
-                <li key={t} className="flex items-center gap-1.5"><Check className="h-4 w-4 text-green-400" />{t}</li>
+            <div data-enter className="min-w-0"><div><AppFrame /></div></div>
+          </div>
+        </section>
+
+        {/* ── LA MÉTHODE ── */}
+        <section id="methode" className="scroll-mt-16 border-t border-line py-20 lg:py-24">
+          <div className={wrap}>
+            <div className="max-w-2xl">
+              <p className={eyebrow}>La méthode</p>
+              <h2 className={h2}>Trois gestes, tous les jours.</h2>
+            </div>
+            <ol className="mt-12 grid gap-4 md:grid-cols-3">
+              <li className={step}>
+                <div>
+                  <span className="font-mono text-sm font-bold text-brand">01</span>
+                  <h3 className="mt-2 font-display text-xl font-bold">Choisis ta matière et ta durée</h3>
+                </div>
+                <SubjectChips />
+              </li>
+              <li className={step}>
+                <div>
+                  <span className="font-mono text-sm font-bold text-brand">02</span>
+                  <h3 className="mt-2 font-display text-xl font-bold">Reste sur ta session</h3>
+                </div>
+                <MiniTimer />
+              </li>
+              <li className={step}>
+                <div>
+                  <span className="font-mono text-sm font-bold text-brand">03</span>
+                  <h3 className="mt-2 font-display text-xl font-bold">Encaisse tes pièces</h3>
+                </div>
+                <RewardTable />
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        {/* ── LE JARDIN ── */}
+        <section id="jardin" className="scroll-mt-16 border-t border-line bg-surface-2 py-20 lg:py-24">
+          <div className={`${wrap} grid items-center gap-12 lg:grid-cols-[0.8fr_1.2fr]`}>
+            <div>
+              <p className={eyebrow}>Le jardin</p>
+              <h2 className={h2}>Chaque minute devient un objet que tu poses.</h2>
+              <p className="mt-5 max-w-md text-lg leading-relaxed text-ink-2">
+                Plus de 30 éléments, du rocher à 15 pièces au château à 2 500. Tu les places où tu veux, et tes amis peuvent venir visiter. Essaie à côté : fais une session, achète, pose.
+              </p>
+            </div>
+            <div className="min-w-0"><TownDemo /></div>
+          </div>
+        </section>
+
+        {/* ── LES OUTILS ── */}
+        <section id="outils" className="scroll-mt-16 border-t border-line py-20 lg:py-24">
+          <div className={wrap}>
+            <div className="max-w-2xl">
+              <p className={eyebrow}>Les outils</p>
+              <h2 className={h2}>Tout ce qu'il faut pour tenir jusqu'à l'examen.</h2>
+            </div>
+            <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+              <Card title="Planning d'examens" text="Tes dates d'examen, découpées en sessions courtes jusqu'au jour J."><ExamCard /></Card>
+              <Card title="Salle d'étude" text="Un code, tes amis, le même minuteur pour tout le monde."><RoomCard /></Card>
+              <Card title="Habitudes et série" text="Des jours de repos prévus, pour que la série tienne des mois."><StreakCard /></Card>
+              <Card title="Analyse" text="Ton année case par case et tes meilleures heures."><YearCard /></Card>
+            </div>
+            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-bold text-ink-2">
+              {([[CalendarDays, "Planning de la semaine"], [Users, "Classement entre amis"], [Flame, "Quêtes du jour"], [BarChart3, "Temps par matière"]] as const).map(([Icon, t]) => (
+                <li key={t} className="flex items-center gap-2"><Icon className="h-4 w-4 text-brand" />{t}</li>
               ))}
             </ul>
-          </motion.div>
+          </div>
+        </section>
 
-          <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.7 }}
-            className="relative mx-auto mt-14 max-w-4xl">
-            <HeroGarden />
-            <div className="absolute -bottom-6 -left-2 rounded-2xl border border-white/[0.1] bg-surface/95 p-4 shadow-2xl backdrop-blur-xl sm:-left-8">
-              <LiveTimer />
-            </div>
-            <div className="absolute -right-2 -top-5 flex items-center gap-2 rounded-2xl border border-amber-300/25 bg-surface/95 px-4 py-3 text-sm font-bold text-gold shadow-2xl sm:-right-6">
-              <Coins className="h-4 w-4" /> +75 pièces · 50 min de focus
-            </div>
-          </motion.div>
-        </div>
-      </section>
+        {/* ── MANIFESTE ── */}
+        <section aria-label="Notre parti pris" className="flex min-h-[80svh] items-center border-t border-line bg-surface py-20">
+          <div className={wrap}>
+            <div className="max-w-4xl"><Manifeste /></div>
+          </div>
+        </section>
 
-      {/* ── FONCTIONNALITÉS (alternées, parcours en Z) ── */}
-      <section id="fonctionnalites" className="relative scroll-mt-20 px-5 py-20 sm:py-24">
-        <div className="mx-auto max-w-6xl space-y-24">
-          {highlights.map((f, i) => (
-            <div key={f.title} className="reveal grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-              <div className={i % 2 === 1 ? "min-w-0 lg:order-2" : "min-w-0"}>
-                <p className="mb-3 inline-flex items-center gap-2 text-sm font-semibold" style={{ color: f.color }}>
-                  <f.icon className="h-4 w-4" /> {f.tag}
-                </p>
-                <h2 className={h2} style={sora}>{f.title}</h2>
-                <p className="mt-4 text-lg leading-relaxed text-white/60">{f.text}</p>
-                <ul className="mt-6 space-y-2.5">
-                  {f.points.map(p => (
-                    <li key={p} className="flex items-center gap-3 text-white/80">
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/[0.06]"><Check className="h-3.5 w-3.5" style={{ color: f.color }} /></span>
-                      {p}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className={i % 2 === 1 ? "min-w-0 lg:order-1" : "min-w-0"}>
-                {f.img ? <BrowserFrame src={f.img} alt={f.alt} /> : <TownDemo />}
-              </div>
+        {/* ── FAQ ── */}
+        <section id="faq" className="scroll-mt-16 border-t border-line py-20 lg:py-24">
+          <div className={`${wrap} grid gap-10 lg:grid-cols-[0.8fr_1.2fr]`}>
+            <div>
+              <p className={eyebrow}>Questions</p>
+              <h2 className={h2}>Ce qu'on nous demande avant de commencer.</h2>
             </div>
-          ))}
-
-          <div className="reveal text-center">
-            <p className="mb-4 text-sm text-white/50">Et aussi</p>
-            <div className="flex flex-wrap justify-center gap-2">
-              {features.map(f => (
-                <span key={f.title} className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] px-4 py-2 text-sm text-white/70">
-                  <f.icon className="h-4 w-4 text-violet-300" /> {f.title}
-                </span>
-              ))}
+            <div className="border-t border-line">
+              {faqs.map((f, i) => {
+                const open = openFaq === i
+                return (
+                  <div key={f.q} className="border-b border-line">
+                    <h3>
+                      <button onClick={() => setOpenFaq(open ? null : i)} aria-expanded={open} aria-controls={`faq-${i}`}
+                        className="flex min-h-16 w-full items-center justify-between gap-4 py-4 text-left font-display text-lg font-bold text-ink hover:text-brand">
+                        {f.q}
+                        {open ? <Minus className="h-5 w-5 flex-shrink-0" /> : <Plus className="h-5 w-5 flex-shrink-0" />}
+                      </button>
+                    </h3>
+                    <div id={`faq-${i}`} hidden={!open} className="pb-5 pr-8 leading-relaxed text-ink-2">{f.a}</div>
+                  </div>
+                )
+              })}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ── POUR LES ÉTUDIANTS ── */}
-      <section className="relative px-5 py-14 sm:py-16">
-        <div className="mx-auto max-w-6xl">
-          <div className="reveal mb-10 text-center">
-            <h2 className={h2} style={sora}>Pensé pour tes <span className="text-orange-300">révisions</span></h2>
-            <p className="mx-auto mt-4 max-w-xl text-white/60">Que tu prépares tes partiels, le bac ou un concours, Kanzen t'aide à travailler régulièrement.</p>
+        {/* ── APPEL FINAL ── */}
+        <section className="border-t border-line bg-brand py-20 text-on-brand lg:py-28">
+          <div className={`${wrap} flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-end`}>
+            <h2 className="max-w-3xl font-display text-[clamp(2.4rem,6vw,4.75rem)] font-extrabold leading-[0.98] tracking-[-0.03em]">
+              Ta première session dure 25 minutes.
+            </h2>
+            <Link href="/signup" className="kz-btn inline-flex h-14 flex-shrink-0 items-center gap-2 rounded-xl bg-[var(--on-brand)] px-7 font-bold text-brand">
+              Créer mon compte <ArrowUpRight className="h-5 w-5" />
+            </Link>
           </div>
-          <div className="grid gap-4 sm:grid-cols-3">
-            {useCases.map(u => (
-              <div key={u.title} className="reveal rounded-2xl border border-white/[0.08] bg-white/[0.03] p-6">
-                <u.icon className="mb-4 h-8 w-8 text-brand" />
-                <h3 className="mb-2 font-bold text-white">{u.title}</h3>
-                <p className="text-sm leading-relaxed text-white/60">{u.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
-      {/* ── FAQ ── */}
-      <section id="faq" className="relative scroll-mt-20 px-5 py-14 sm:py-16">
-        <div className="mx-auto max-w-3xl">
-          <h2 className={`reveal mb-10 text-center ${h2}`} style={sora}>Questions fréquentes</h2>
-          <div className="space-y-3">
-            {faqs.map(f => (
-              <details key={f.q} className="reveal group rounded-2xl border border-white/[0.08] bg-white/[0.03] px-6 py-4 open:bg-white/[0.05]">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-white [&::-webkit-details-marker]:hidden">
-                  {f.q}
-                  <ChevronDown className="h-5 w-5 flex-shrink-0 text-white/65 transition-transform group-open:rotate-180" />
-                </summary>
-                <p className="mt-3 text-sm leading-relaxed text-white/60">{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── APPEL FINAL ── */}
-      <section className="relative px-5 pb-20 pt-14 sm:pb-24 sm:pt-16">
-        <div className="reveal mx-auto max-w-3xl rounded-3xl border border-violet-400/20 px-6 py-10 text-center sm:p-14"
-          style={{ background: "radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--brand) 25%, transparent), color-mix(in srgb, var(--color-white) 2%, transparent) 70%)" }}>
-          <h2 className={h2} style={sora}>Ta prochaine session commence maintenant.</h2>
-          <p className="mx-auto mt-4 max-w-lg text-white/60">Crée ton compte en 30 secondes, choisis tes matières et lance 10 minutes de focus.</p>
-          <Link href="/signup" className="mt-8 inline-flex h-14 items-center gap-2 whitespace-nowrap rounded-2xl bg-brand px-7 font-bold text-on-brand shadow-[0_10px_40px_color-mix(in srgb, var(--brand) 45%, transparent)] hover:bg-brand-hover">
-            Commencer gratuitement <ArrowRight className="h-5 w-5" />
-          </Link>
-          <p className="mt-4 text-xs text-white/65">Aucune carte bancaire · Aucun engagement</p>
-        </div>
-      </section>
-
-      <StickyMobileCta />
-
-      {/* Données structurées pour Google : l'application + la FAQ (peut donner des résultats enrichis) */}
+      {/* Données structurées pour Google : l'application + la FAQ */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([
         { "@context": "https://schema.org", "@type": "WebApplication", name: "Kanzen", applicationCategory: "EducationalApplication",
-          operatingSystem: "Web", inLanguage: "fr", description: "Timer Pomodoro, jardin japonais à construire avec tes sessions de focus, XP, séries, planning et classement pour réviser régulièrement." },
+          operatingSystem: "Web", inLanguage: "fr", description: "App de révision : minuteur de focus, planning d'examens, salle d'étude et un jardin qui pousse à chaque session terminée." },
         { "@context": "https://schema.org", "@type": "FAQPage",
           mainEntity: faqs.map(f => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
       ]) }} />
 
-      {/* ── PIED DE PAGE ── */}
-      <footer className="border-t border-white/[0.06] px-5 py-10 pb-24 sm:pb-10">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-          <Logo size={30} textClassName="text-base" />
-          <nav className="flex flex-wrap gap-x-6 text-sm text-white/50" aria-label="Pied de page">
-            <a href="#fonctionnalites" className="inline-flex min-h-11 items-center transition-colors hover:text-white">Fonctionnalités</a>
-            <a href="#faq" className="inline-flex min-h-11 items-center transition-colors hover:text-white">FAQ</a>
-            <Link href="/mentions-legales" className="inline-flex min-h-11 items-center transition-colors hover:text-white">Mentions légales</Link>
-            <Link href="/confidentialite" className="inline-flex min-h-11 items-center transition-colors hover:text-white">Confidentialité</Link>
-            <Link href="/conditions" className="inline-flex min-h-11 items-center transition-colors hover:text-white">Conditions</Link>
+      <footer className="border-t border-line py-12">
+        <div className={`${wrap} grid gap-10 sm:grid-cols-[1.4fr_1fr_1fr]`}>
+          <div>
+            <Logo size={28} textClassName="text-base" />
+            <p className="mt-3 max-w-xs text-sm text-ink-2">L'app de révision où chaque session fait pousser ton jardin.</p>
+          </div>
+          <nav aria-label="Produit" className="flex flex-col text-sm font-bold text-ink-2">
+            <a href="#methode" className="inline-flex min-h-11 items-center hover:text-ink">La méthode</a>
+            <a href="#jardin" className="inline-flex min-h-11 items-center hover:text-ink">Le jardin</a>
+            <a href="#outils" className="inline-flex min-h-11 items-center hover:text-ink">Les outils</a>
+            <Link href="/login" className="inline-flex min-h-11 items-center hover:text-ink">Se connecter</Link>
           </nav>
-          <p className="text-sm text-white/65">© {new Date().getFullYear()} Kanzen</p>
+          <nav aria-label="Informations légales" className="flex flex-col text-sm font-bold text-ink-2">
+            <Link href="/mentions-legales" className="inline-flex min-h-11 items-center hover:text-ink">Mentions légales</Link>
+            <Link href="/confidentialite" className="inline-flex min-h-11 items-center hover:text-ink">Confidentialité</Link>
+            <Link href="/conditions" className="inline-flex min-h-11 items-center hover:text-ink">Conditions d'utilisation</Link>
+          </nav>
         </div>
+        <p className={`${wrap} mt-10 text-sm text-ink-2`}>© {new Date().getFullYear()} Kanzen</p>
       </footer>
     </div>
   )

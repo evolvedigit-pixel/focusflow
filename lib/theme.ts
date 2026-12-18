@@ -1,6 +1,6 @@
 "use client"
 
-// Ambiance de l'app : « day » (lever de soleil, 6 h → 18 h) ou « night » (Kyoto, 18 h → 6 h).
+// Thème de l'app : « day » (clair, 6 h → 18 h) ou « night » (sombre, 18 h → 6 h).
 // La préférence (« auto », « day » ou « night ») est gardée dans le navigateur.
 
 import { useEffect, useState } from "react"

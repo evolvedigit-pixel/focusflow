@@ -97,11 +97,11 @@ export const LEAGUES: League[] = [
   { name:"Argent",      emoji:"🥈", color:"#c0c0c0", minXP:500,   maxXP:1000  },
   { name:"Or",          emoji:"🥇", color:"#ffd700", minXP:1000,  maxXP:2000  },
   { name:"Platine",     emoji:"🔷", color:"#06b6d4", minXP:2000,  maxXP:3500  },
-  { name:"Diamant",     emoji:"💎", color:"#a855f7", minXP:3500,  maxXP:5500  },
+  { name:"Diamant",     emoji:"💎", color:"#3f8460", minXP:3500,  maxXP:5500  },
   { name:"Expert",      emoji:"⚔️",  color:"#f97316", minXP:5500,  maxXP:8000  },
   { name:"Champion",    emoji:"🏆", color:"#eab308", minXP:8000,  maxXP:12000 },
   { name:"Élite",       emoji:"🎯", color:"#ef4444", minXP:12000, maxXP:17000 },
-  { name:"Maître",      emoji:"🧠", color:"#8b5cf6", minXP:17000, maxXP:23000 },
+  { name:"Maître",      emoji:"🧠", color:"#2d6a4c", minXP:17000, maxXP:23000 },
   { name:"Grand Maître",emoji:"👑", color:"#f59e0b", minXP:23000, maxXP:30000 },
   { name:"Légendaire",  emoji:"🌟", color:"#22d3ee", minXP:30000, maxXP:50000 },
   { name:"Ultime",      emoji:"⚡", color:"#ffffff", minXP:50000, maxXP:999999},
@@ -123,11 +123,11 @@ export function getTotalXP(level: number, xp: number): number {
  
 // ─── Config statique ─────────────────────────────────────────────────────────
 export const taskCategories = [
-  { id: 'study',    name: 'Études',    color: '#8b5cf6', label: 'Études'    },
-  { id: 'work',     name: 'Travail',   color: '#06b6d4', label: 'Travail'   },
+  { id: 'study',    name: 'Études',    color: '#3f8460', label: 'Études'    },
+  { id: 'work',     name: 'Travail',   color: '#3f6f9e', label: 'Travail'   },
   { id: 'fitness',  name: 'Sport',     color: '#22c55e', label: 'Sport'     },
   { id: 'personal', name: 'Personnel', color: '#f59e0b', label: 'Personnel' },
-  { id: 'meeting',  name: 'Réunion',   color: '#ec4899', label: 'Réunion'   },
+  { id: 'meeting',  name: 'Réunion',   color: '#9a6b4f', label: 'Réunion'   },
   { id: 'creative', name: 'Créatif',   color: '#ef4444', label: 'Créatif'   },
 ]
  

@@ -22,12 +22,7 @@ const OBJECTS: TownObject[] = ([
   ["pavillon", 6, 8], ["echoppe", 9, 8], ["pagode", 1, 1], ["lanterne", 6, 1],
 ] as [string, number, number, boolean?][]).map(([item, x, y, flip], i) => ({ id: `h${i}`, item, x, y, flip: !!flip }))
 
-export function HeroGarden() {
+export function HeroGarden({ className = "block h-auto w-full" }: { className?: string }) {
   const { theme } = useTheme()
-  return (
-    <div className="overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_30px_80px_rgba(60,20,50,0.35)]">
-      <TownMap objects={OBJECTS} ground={GROUND} night={theme === "night"}
-        className="block h-auto w-full" />
-    </div>
-  )
+  return <TownMap objects={OBJECTS} ground={GROUND} night={theme === "night"} className={className} />
 }

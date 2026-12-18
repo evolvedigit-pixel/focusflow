@@ -49,7 +49,7 @@ export function XpFeedback() {
                 border: `1px solid ${t.kind === "xp" ? "rgba(167,139,250,0.35)" : "rgba(248,113,113,0.35)"}`,
               }}>
               <div className="flex h-8 w-8 items-center justify-center rounded-xl"
-                style={{ background: t.kind === "xp" ? "linear-gradient(135deg,#f59e0b,#fbbf24)" : "rgba(248,113,113,0.2)" }}>
+                style={{ background: t.kind === "xp" ? "var(--gold)" : "rgba(248,113,113,0.2)" }}>
                 {t.kind === "xp" ? <Zap className="h-4 w-4 text-black" /> : <AlertCircle className="h-4 w-4 text-red-300" />}
               </div>
               <div>

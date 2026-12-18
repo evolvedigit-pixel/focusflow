@@ -145,8 +145,7 @@ export default function SettingsPage() {
         <GlassCard className="p-6">
           <h2 className="font-semibold text-white">Ambiance</h2>
           <p className="mb-4 mt-1 text-sm text-white/60">
-            En automatique, Kanzen passe au lever de soleil à 6 h et au crépuscule à Kyoto à 18 h.
-            Le soleil, puis la lune, suivent l'heure réelle dans le ciel.
+            En automatique, Kanzen passe en clair à 6 h et en sombre à 18 h.
           </p>
           <ThemeToggle />
           <CalmToggle />
@@ -214,7 +213,7 @@ export default function SettingsPage() {
                 <Input value={newPwd} onChange={e => setNewPwd(e.target.value)}
                   placeholder="••••••••" type={showNew ? "text" : "password"}
                   className="bg-white/[0.04] border-white/[0.08] focus:border-brand rounded-xl pr-10"/>
-                <button onClick={() => setShowNew(!showNew)}
+                <button type="button" onClick={() => setShowNew(!showNew)} aria-label={showNew ? "Masquer le mot de passe" : "Afficher le mot de passe"}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-white/55 hover:text-white/60 transition-colors">
                   {showNew ? <EyeOff size={16}/> : <Eye size={16}/>}
                 </button>
@@ -243,7 +242,7 @@ export default function SettingsPage() {
                   className={cn("bg-white/[0.04] border-white/[0.08] rounded-xl pr-10",
                     confirmPwd && confirmPwd !== newPwd ? "border-red-500/50" : confirmPwd && confirmPwd === newPwd ? "border-green-500/50" : "focus:border-brand")}
                   onKeyDown={e => e.key==="Enter" && handleChangePassword()}/>
-                <button onClick={() => setShowConfirm(!showConfirm)}
+                <button type="button" onClick={() => setShowConfirm(!showConfirm)} aria-label={showConfirm ? "Masquer la confirmation" : "Afficher la confirmation"}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-white/55 hover:text-white/60 transition-colors">
                   {showConfirm ? <EyeOff size={16}/> : <Eye size={16}/>}
                 </button>
@@ -314,7 +313,7 @@ export default function SettingsPage() {
                     onClick={handleDeleteAccount}
                     disabled={deletingAccount || deleteInput !== "SUPPRIMER"}
                     className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-40 transition-all"
-                    style={{ background:"linear-gradient(135deg,#dc2626,#ef4444)", boxShadow:"0 4px 16px rgba(239,68,68,0.3)" }}>
+                    style={{ background:"#b3261e" }}>
                     {deletingAccount ? <Loader2 size={14} className="animate-spin"/> : <Trash2 size={14}/>}
                     {deletingAccount ? "Suppression..." : "Supprimer définitivement"}
                   </motion.button>

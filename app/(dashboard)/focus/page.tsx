@@ -133,9 +133,9 @@ export default function FocusPage() {
       const label = dt < 60 ? `${Math.round(dt)} s` : `${Math.round(dt / 60)} min`
       setPetalsFalling(
         awaySec.current >= 60 && before < 60
-          ? `Tu as quitté Kanzen ${label} : des pétales sont tombés. Cette session rapportera moitié moins de pièces.`
+          ? `Tu as quitté Kanzen ${label} : cette session rapportera moitié moins de pièces.`
           : awaySec.current >= 60
-            ? `Encore ${label} hors de Kanzen : des pétales tombent.`
+            ? `Encore ${label} hors de Kanzen. Reviens à ta session.`
             : `Tu as quitté Kanzen ${label}. Au-delà d'une minute, ta session rapporte moitié moins de pièces.`)
       setTimeout(() => setPetalsFalling(null), 6500)
     }
@@ -325,9 +325,9 @@ export default function FocusPage() {
   useEffect(() => { setSessionCalm(isRunning) }, [isRunning])
   useEffect(() => () => setSessionCalm(false), [])
 
-  const glass = "border border-[color-mix(in_srgb,var(--color-white)_18%,transparent)] bg-[color-mix(in_srgb,var(--panel)_55%,transparent)] backdrop-blur-xl"
+  const glass = "border border-line bg-surface"
 
-  // ── Le temps, translucide, posé dans le ciel ──
+  // ── Le temps, en grand, à l'encre ──
   const clock = (big: boolean) => (
     <div className="relative flex flex-col items-center text-center">
       <AnimatePresence mode="wait">
@@ -368,8 +368,7 @@ export default function FocusPage() {
       <div className="relative">
         <motion.button onClick={handlePlayClick} whileHover={{ scale:1.05 }} whileTap={{ scale:0.95 }}
           aria-label={isRunning ? "Pause" : "Démarrer"}
-          className={cn("flex items-center justify-center rounded-full text-white", glass, big ? "h-24 w-24" : "h-20 w-20",
-            !isRunning && "shadow-[0_0_40px_color-mix(in_srgb,var(--brand)_35%,transparent)]")}>
+          className={cn("flex items-center justify-center rounded-full bg-brand text-on-brand shadow-[var(--shadow)] hover:bg-brand-hover", big ? "h-24 w-24" : "h-20 w-20")}>
           {isRunning ? <Pause className="h-8 w-8 fill-current"/> : <Play className="ml-1 h-8 w-8 fill-current"/>}
         </motion.button>
         <AnimatePresence>
@@ -428,12 +427,7 @@ export default function FocusPage() {
         {petalsFalling && (
           <motion.div key="petals" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             className="pointer-events-none fixed inset-0 z-[80] overflow-hidden" aria-live="polite">
-            {Array.from({ length: 18 }, (_, i) => (
-              <span key={i} className="absolute top-0 block"
-                style={{ left: `${(i * 37 + 7) % 100}%`, width: 10 + (i % 3) * 3, height: 7 + (i % 3) * 2, borderRadius: "70% 0 70% 0",
-                  background: i % 2 ? "#f08db0" : "#f9c3d3", animation: `kz-petal-fall ${5 + (i % 4)}s linear ${(i % 6) * 0.35}s 1 both` }} />
-            ))}
-            <div className="absolute inset-x-0 top-20 mx-auto w-fit max-w-[92%] rounded-2xl border border-line bg-surface px-5 py-3 text-center text-sm font-semibold text-white shadow-2xl">
+            <div className="absolute inset-x-0 top-20 mx-auto w-fit max-w-[92%] rounded-xl border border-gold bg-gold-soft px-5 py-3 text-center text-sm font-bold text-ink shadow-[var(--shadow)]">
               {petalsFalling}
             </div>
           </motion.div>
@@ -460,7 +454,7 @@ export default function FocusPage() {
       <AnimatePresence>
         {stoppedProud && (
           <motion.div key="proud" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-            className="fixed inset-x-0 bottom-24 z-[80] mx-auto w-fit max-w-[92%] rounded-2xl border border-line bg-surface px-5 py-3 text-center text-sm font-semibold text-white shadow-2xl lg:bottom-10">
+            className="fixed inset-x-0 bottom-24 z-[80] mx-auto w-fit max-w-[92%] rounded-xl border border-gold bg-gold-soft px-5 py-3 text-center text-sm font-bold text-ink shadow-[var(--shadow)] lg:bottom-10">
             5 minutes, c'est toujours mieux que zéro. Ta série est sauvée, à demain !
           </motion.div>
         )}
@@ -550,7 +544,7 @@ export default function FocusPage() {
         </div>
       </div>
 
-      {/* Le temps, dans le ciel */}
+      {/* Le temps */}
       <div className="flex flex-1 flex-col items-center justify-center gap-10 py-10">
         {clock(false)}
         {controls(false)}

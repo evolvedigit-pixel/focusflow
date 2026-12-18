@@ -36,8 +36,8 @@ async function downloadTown(svg: SVGSVGElement, name: string, isMe: boolean) {
   canvas.width = W; canvas.height = H + BAND
   const ctx = canvas.getContext("2d")!
   ctx.drawImage(img, 0, 0, W, H)
-  ctx.fillStyle = "#1d1328"; ctx.fillRect(0, H, W, BAND)
-  ctx.fillStyle = "#f7b6c8"; ctx.font = "600 44px Georgia, serif"; ctx.textBaseline = "middle"
+  ctx.fillStyle = "#121512"; ctx.fillRect(0, H, W, BAND)
+  ctx.fillStyle = "#8fd1a8"; ctx.font = "700 44px system-ui, sans-serif"; ctx.textBaseline = "middle"
   ctx.fillText(isMe ? "Mon jardin Kanzen" : `Le jardin de ${name}`, 50, H + BAND / 2)
   const a = document.createElement("a")
   a.download = "mon-jardin-kanzen.png"

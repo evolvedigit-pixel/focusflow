@@ -1,21 +1,21 @@
 import type { Metadata, Viewport } from "next"
-import { Geist_Mono, Shippori_Mincho, Zen_Kaku_Gothic_New } from "next/font/google"
+import { Geist_Mono, Bricolage_Grotesque, Figtree } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { themeInitScript } from "@/lib/theme"
 import { MotionProvider } from "@/components/motion-provider"
 import "./globals.css"
 
-// Titres : Shippori Mincho (style estampe) · Texte : Zen Kaku Gothic New
-const mincho = Shippori_Mincho({
+// Titres : Bricolage Grotesque · Texte : Figtree
+const title = Bricolage_Grotesque({
   subsets: ["latin"],
-  variable: "--font-mincho",
-  weight: ["500", "700", "800"],
+  variable: "--font-title",
+  weight: ["500", "600", "700", "800"],
 })
 
-const zen = Zen_Kaku_Gothic_New({
+const body = Figtree({
   subsets: ["latin"],
-  variable: "--font-zen",
-  weight: ["400", "500", "700"],
+  variable: "--font-body",
+  weight: ["400", "500", "600", "700"],
 })
 
 const geistMono = Geist_Mono({
@@ -25,12 +25,12 @@ const geistMono = Geist_Mono({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://focusflow-omega-roan.vercel.app"
 const description =
-  "Kanzen transforme tes révisions en jeu de progression : timer Pomodoro, un jardin japonais à construire avec tes sessions, XP, séries de jours, planning et classement. Gratuit, pensé pour les étudiants."
+  "Kanzen, l'app de révision des étudiants : un minuteur de focus, un planning d'examens et un jardin qui pousse à chaque session terminée. Sur ordinateur et téléphone."
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Kanzen — App de révision Pomodoro avec un jardin japonais",
+    default: "Kanzen — L'app de révision qui fait pousser un jardin",
     template: "%s · Kanzen",
   },
   description,
@@ -43,20 +43,20 @@ export const metadata: Metadata = {
     locale: "fr_FR",
     url: "/",
     siteName: "Kanzen",
-    title: "Kanzen — Révise mieux, pas plus",
+    title: "Kanzen — L'app de révision qui fait pousser un jardin",
     description,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kanzen — Révise mieux, pas plus",
+    title: "Kanzen — L'app de révision qui fait pousser un jardin",
     description,
   },
 }
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fff6f0" },
-    { media: "(prefers-color-scheme: dark)", color: "#150f1d" },
+    { media: "(prefers-color-scheme: light)", color: "#f3f0e7" },
+    { media: "(prefers-color-scheme: dark)", color: "#121512" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -73,7 +73,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body
-        className={`${mincho.variable} ${zen.variable} ${geistMono.variable} font-sans antialiased min-h-screen`}
+        className={`${title.variable} ${body.variable} ${geistMono.variable} font-sans antialiased min-h-screen`}
       >
         <MotionProvider>{children}</MotionProvider>
         {process.env.NODE_ENV === "production" && <Analytics />}

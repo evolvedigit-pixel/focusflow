@@ -77,7 +77,7 @@ export const TownMap = forwardRef<SVGSVGElement, Props>(function TownMap(
     tiles.push(<GroundTile key={`${x},${y}`} x={x} y={y} kind={(isGroundGhost && ghost!.x === x && ghost!.y === y) ? ghost!.item : (groundMap.get(`${x},${y}`) ?? "herbe")} />)
   }
 
-  const earth = night ? "#5b4a52" : "#a77b58"
+  const earth = night ? "#4a4238" : "#a77b58"
   return (
     <svg ref={ref} viewBox={VIEWBOX} className={className} role="img" aria-label="Carte du jardin"
       onPointerMove={e => { const t = tileAt(e); if (t && onHover) onHover(t.x, t.y) }}
@@ -90,8 +90,8 @@ export const TownMap = forwardRef<SVGSVGElement, Props>(function TownMap(
       }}>
       <defs>
         <linearGradient id="kz-town-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={night ? "#1f1837" : "#eef6e4"} />
-          <stop offset="1" stopColor={night ? "#2d2446" : "#f8f1e3"} />
+          <stop offset="0" stopColor={night ? "#141a15" : "#eef1e6"} />
+          <stop offset="1" stopColor={night ? "#1c241e" : "#f6f3ea"} />
         </linearGradient>
         <filter id="kz-glow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="6" /></filter>
       </defs>
@@ -130,7 +130,7 @@ export const TownMap = forwardRef<SVGSVGElement, Props>(function TownMap(
 
       {night && (
         <>
-          <rect x="-350" y="-165" width="700" height="510" fill="#1a1440" opacity="0.38" style={{ pointerEvents: "none" }} />
+          <rect x="-350" y="-165" width="700" height="510" fill="#08130d" opacity="0.34" style={{ pointerEvents: "none" }} />
           <g style={{ pointerEvents: "none" }}>
             {placed.filter(o => GLOWS[o.item]).map(o => {
               const it = ITEM[o.item], [tx, ty] = p(o.x! + it.w / 2, o.y! + it.d / 2)

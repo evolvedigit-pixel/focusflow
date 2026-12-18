@@ -125,7 +125,7 @@ export function DailyRoutine() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <p className="text-sm text-white/50">Ce que tu refais chaque jour : coche-les pour gagner de l'XP.</p>
         <button onClick={() => setAdding(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-on-brand bg-brand hover:bg-brand-hover shadow-lg shadow-violet-900/40">
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-on-brand bg-brand hover:bg-brand-hover shadow-lg">
           <Plus className="h-4 w-4"/> Ajouter
         </button>
       </div>
@@ -137,9 +137,9 @@ export function DailyRoutine() {
         {/* Barre navigation */}
         <div className="flex items-center justify-between px-4 py-2.5 border-b"
           style={{ borderColor:"color-mix(in srgb, var(--color-white) 6%, transparent)", background:"color-mix(in srgb, var(--color-white) 2%, transparent)" }}>
-          <button onClick={() => setWeekOffset(o => o-1)}
+          <button aria-label="Précédent" onClick={() => setWeekOffset(o => o-1)}
             className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-white hover:bg-white/[0.06] transition-all">
-            <ChevronLeft size={14}/>
+            <ChevronLeft size={14} aria-hidden="true"/>
           </button>
           <div className="flex items-center gap-3">
             <span className="text-sm font-medium text-white/70">{weekTitle}</span>
@@ -156,9 +156,9 @@ export function DailyRoutine() {
               </button>
             )}
           </div>
-          <button onClick={() => setWeekOffset(o => o+1)}
+          <button aria-label="Suivant" onClick={() => setWeekOffset(o => o+1)}
             className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-white hover:bg-white/[0.06] transition-all">
-            <ChevronRight size={14}/>
+            <ChevronRight size={14} aria-hidden="true"/>
           </button>
         </div>
 
@@ -221,9 +221,9 @@ export function DailyRoutine() {
                       <div className="flex items-center gap-2.5">
                         <div className="w-1 h-5 rounded-full flex-shrink-0" style={{ backgroundColor:task.color }}/>
                         <span className="text-sm text-white/75 truncate max-w-[160px]">{task.title}</span>
-                        <button onClick={() => deleteTask(task.id)}
+                        <button aria-label="Supprimer" onClick={() => deleteTask(task.id)}
                           className="opacity-0 group-hover:opacity-100 ml-auto w-5 h-5 flex items-center justify-center rounded text-white/55 hover:text-red-400 transition-all flex-shrink-0">
-                          <Trash2 size={11}/>
+                          <Trash2 size={11} aria-hidden="true"/>
                         </button>
                       </div>
                     </td>
@@ -288,9 +288,9 @@ export function DailyRoutine() {
                         style={{ background:"color-mix(in srgb, var(--brand) 40%, transparent)", border:"1px solid color-mix(in srgb, var(--brand) 40%, transparent)" }}>
                         {saving ? "…" : "Ajouter"}
                       </button>
-                      <button onClick={() => { setAdding(false); setNewTitle("") }}
+                      <button aria-label="Fermer" onClick={() => { setAdding(false); setNewTitle("") }}
                         className="text-white/55 hover:text-white/50 transition-colors">
-                        <X size={13}/>
+                        <X size={13} aria-hidden="true"/>
                       </button>
                     </div>
                   ) : (

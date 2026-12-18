@@ -96,13 +96,13 @@ function MountainScene({ climbers, tab, day }: { climbers: Climber[]; tab: Tab; 
   return (
     <div ref={ref} className="relative isolate aspect-[3/4] w-full overflow-hidden rounded-3xl border border-line shadow-[0_24px_60px_rgba(40,10,40,0.18)] sm:aspect-[16/10]"
       style={{ background: day
-        ? "linear-gradient(180deg, #ffd3e1 0%, #ffe3da 40%, #fff0e6 70%, #fff8f2 100%)"
-        : "linear-gradient(180deg, #160b26 0%, #2a1240 36%, #48204f 64%, #1d1328 100%)" }}>
+        ? "linear-gradient(180deg, #e7eee4 0%, #f3f0e7 100%)"
+        : "linear-gradient(180deg, #0f1410 0%, #172019 60%, #121512 100%)" }}>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full" aria-hidden="true">
         <defs>
           <radialGradient id="lbGlow">
-            <stop offset="0" stopColor={day ? "#fff1c9" : "#f7c8d8"} stopOpacity={day ? 0.95 : 0.5} />
-            <stop offset="1" stopColor={day ? "#ffd59e" : "#f7c8d8"} stopOpacity="0" />
+            <stop offset="0" stopColor={day ? "#fff6dc" : "#e6e8df"} stopOpacity={day ? 0.95 : 0.5} />
+            <stop offset="1" stopColor={day ? "#f3dcb4" : "#e6e8df"} stopOpacity="0" />
           </radialGradient>
           <mask id="lbCrescent"><circle cx="790" cy="92" r="30" fill="#fff" /><circle cx="803" cy="83" r="27" fill="#000" /></mask>
         </defs>
@@ -115,7 +115,7 @@ function MountainScene({ climbers, tab, day }: { climbers: Climber[]; tab: Tab; 
           <>
             {stars.map((s, i) => <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#f3e9f0" opacity={0.3 + (i % 5) * 0.12} />)}
             <circle cx="790" cy="92" r="120" fill="url(#lbGlow)" />
-            <circle cx="790" cy="92" r="30" fill="#f6e7ef" mask="url(#lbCrescent)" />
+            <circle cx="790" cy="92" r="30" fill="#ecebe2" mask="url(#lbCrescent)" />
           </>
         )}
         {/* Le Fuji, agrandi pour que le sommet touche le ciel */}

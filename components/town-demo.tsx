@@ -60,7 +60,7 @@ export function TownDemo() {
 
   return (
     <div className="relative mx-auto w-full min-w-0 max-w-xl">
-      <div className="overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl">
+      <div className="overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-[var(--shadow)]">
         <div className="relative">
           <TownMap objects={objects} ground={START_GROUND} night={theme === "night"} ghost={ghost} showGrid={!!buying}
             onTile={place} onHover={buying ? (x, y) => { if (window.matchMedia("(hover: hover)").matches) setHover({ x, y }) } : undefined}
