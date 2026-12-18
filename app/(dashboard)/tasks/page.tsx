@@ -335,7 +335,7 @@ function OneOffTasks() {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/55"/>
             <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Rechercher une tâche…"
-              className="pl-9 bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl"/>
+              className="pl-9 bg-white/[0.04] border-white/[0.08] focus:border-brand/50 rounded-xl"/>
           </div>
           <div className="flex flex-wrap gap-2">
             <div className="flex rounded-lg border border-white/[0.08] bg-white/[0.03] p-0.5">
@@ -531,21 +531,21 @@ function TodoForm({ values, onChange, onSubmit, onCancel, label }: {
         <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Titre de la tâche</label>
         <Input value={values.title} onChange={e => onChange({...values,title:e.target.value})}
           placeholder="Qu'est-ce qui doit être fait ?"
-          className="bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl"
+          className="bg-white/[0.04] border-white/[0.08] focus:border-brand/50 rounded-xl"
           autoFocus onKeyDown={e => e.key==="Enter" && onSubmit()}/>
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Catégorie</label>
           <select value={values.category} onChange={e => onChange({...values,category:e.target.value})}
-            className="w-full rounded-xl bg-white/[0.04] border border-white/[0.08] px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500/50 appearance-none cursor-pointer">
+            className="w-full rounded-xl bg-white/[0.04] border border-white/[0.08] px-3 py-2.5 text-sm text-white focus:outline-none focus:border-brand/50 appearance-none cursor-pointer">
             {taskCategories.map(c => <option key={c.id} value={c.id} className="bg-zinc-900">{c.name}</option>)}
           </select>
         </div>
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Priorité</label>
           <select value={values.priority} onChange={e => onChange({...values,priority:e.target.value})}
-            className="w-full rounded-xl bg-white/[0.04] border border-white/[0.08] px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500/50 appearance-none cursor-pointer">
+            className="w-full rounded-xl bg-white/[0.04] border border-white/[0.08] px-3 py-2.5 text-sm text-white focus:outline-none focus:border-brand/50 appearance-none cursor-pointer">
             {priorities.map(p => <option key={p.id} value={p.id} className="bg-zinc-900">{p.name}</option>)}
           </select>
         </div>
@@ -553,7 +553,7 @@ function TodoForm({ values, onChange, onSubmit, onCancel, label }: {
       <div className="space-y-1.5">
         <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Date d'échéance</label>
         <Input type="date" value={values.due_date} onChange={e => onChange({...values,due_date:e.target.value})}
-          className="bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl"/>
+          className="bg-white/[0.04] border-white/[0.08] focus:border-brand/50 rounded-xl"/>
       </div>
       <div className="flex gap-3 pt-2">
         <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }} onClick={onSubmit}

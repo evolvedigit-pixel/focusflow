@@ -122,8 +122,8 @@ export default function SettingsPage() {
     if (/[^A-Za-z0-9]/.test(pwd)) score++
     if (score <= 1) return { label:"Faible", color:"#ef4444", width:"25%" }
     if (score === 2) return { label:"Moyen",  color:"#f59e0b", width:"50%" }
-    if (score === 3) return { label:"Bon",    color:"#06b6d4", width:"75%" }
-    return              { label:"Fort",    color:"#22c55e", width:"100%" }
+    if (score === 3) return { label:"Bon",    color:"#4f6d7a", width:"75%" }
+    return              { label:"Fort",    color:"var(--brand)", width:"100%" }
   }
   const pwdStrength = passwordStrength(newPwd)
 
@@ -166,7 +166,7 @@ export default function SettingsPage() {
           <div className="flex items-center gap-3 mb-5">
             <div className="w-10 h-10 rounded-xl flex items-center justify-center"
               style={{ background:"color-mix(in srgb, var(--brand) 15%, transparent)", border:"1px solid color-mix(in srgb, var(--brand) 25%, transparent)" }}>
-              <Mail className="h-5 w-5 text-violet-400"/>
+              <Mail className="h-5 w-5 text-brand"/>
             </div>
             <div>
               <h2 className="font-semibold text-white">Adresse email</h2>
@@ -178,7 +178,7 @@ export default function SettingsPage() {
               <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Nouvel email</label>
               <Input value={newEmail} onChange={e => setNewEmail(e.target.value)}
                 placeholder="nouveau@email.com" type="email"
-                className="bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl"
+                className="bg-white/[0.04] border-white/[0.08] focus:border-brand/50 rounded-xl"
                 onKeyDown={e => e.key==="Enter" && handleChangeEmail()}/>
             </div>
             <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}

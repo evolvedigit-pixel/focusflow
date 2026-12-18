@@ -19,8 +19,8 @@ const CATEGORIES = [
 ]
 
 const MOODS = [
-  { id:"excellent", label:"Excellent", emoji:"🤩", color:"#22c55e" },
-  { id:"bien",      label:"Bien",      emoji:"😊", color:"#06b6d4" },
+  { id:"excellent", label:"Excellent", emoji:"🤩", color:"var(--brand)" },
+  { id:"bien",      label:"Bien",      emoji:"😊", color:"#4f6d7a" },
   { id:"moyen",     label:"Moyen",     emoji:"😐", color:"#f59e0b" },
   { id:"difficile", label:"Difficile", emoji:"😔", color:"#ef4444" },
   { id:"épuisé",    label:"Épuisé",    emoji:"😴", color:"var(--brand)" },
@@ -203,7 +203,7 @@ export default function JournalPage() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/55"/>
             <Input value={search} onChange={e => setSearch(e.target.value)}
               placeholder="Rechercher dans le journal…"
-              className="pl-9 bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl"/>
+              className="pl-9 bg-white/[0.04] border-white/[0.08] focus:border-brand/50 rounded-xl"/>
           </div>
           <div className="flex flex-wrap gap-2">
             <button onClick={() => setFilterCat("tout")}
@@ -226,7 +226,7 @@ export default function JournalPage() {
       {/* ── GRILLE POST-ITS ── */}
       {loading ? (
         <div className="flex h-48 items-center justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-violet-400"/>
+          <Loader2 className="h-6 w-6 animate-spin text-brand"/>
         </div>
       ) : filtered.length===0 && entries.length>0 ? (
         <div className="flex flex-col items-center justify-center h-48 gap-3 text-white/55">
@@ -297,7 +297,7 @@ export default function JournalPage() {
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Titre (optionnel)</label>
                   <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="Titre de ta note…"
-                    className="bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl" autoFocus/>
+                    className="bg-white/[0.04] border-white/[0.08] focus:border-brand/50 rounded-xl" autoFocus/>
                 </div>
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Catégorie</label>
@@ -330,7 +330,7 @@ export default function JournalPage() {
                   <textarea value={content} onChange={e => setContent(e.target.value)}
                     placeholder="Écris ce que tu as sur le cœur..."
                     rows={5} autoFocus={!!title}
-                    className="w-full rounded-xl bg-white/[0.04] border border-white/[0.08] px-4 py-3 text-sm text-white placeholder:text-white/55 focus:outline-none focus:border-violet-500/50 resize-none transition-colors"/>
+                    className="w-full rounded-xl bg-white/[0.04] border border-white/[0.08] px-4 py-3 text-sm text-white placeholder:text-white/55 focus:outline-none focus:border-brand/50 resize-none transition-colors"/>
                 </div>
                 <div className="flex gap-3 pt-2">
                   <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}

@@ -337,7 +337,7 @@ export default function FocusPage() {
             <span className="font-display font-extrabold text-white" style={{ fontSize: big ? 120 : 84, lineHeight: 1 }}>{finishedText}</span>
             <span className="mt-3 text-2xl font-bold text-gold">{finishedSub}</span>
             {justFinished === "focus" && gardenGain !== null && (
-              <Link href="/jardin" className="mt-2 text-sm font-semibold text-white/75 hover:text-white">+{gardenGain} pièces pour ton jardin</Link>
+              <Link href="/jardin" className="kz-btn mt-4 inline-flex min-h-11 items-center rounded-xl bg-brand px-4 text-sm font-bold text-on-brand hover:bg-brand-hover">+{gardenGain} pièces : ouvrir mon jardin</Link>
             )}
           </motion.div>
         ) : (
@@ -352,6 +352,11 @@ export default function FocusPage() {
               {state.subject && !isBreak && <> · <b className="text-brand">{state.subject}</b></>}
               {state.cycle > 0 && <> · session {(state.cycle % 4) + 1} sur 4</>}
             </span>
+            {!isBreak && (
+              <span className="mt-2 text-sm font-bold text-gold">
+                +{coinsFor(Math.round((state.total || activeDuration * 60) / 60))} pièces pour ton jardin à la fin
+              </span>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

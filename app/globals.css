@@ -611,7 +611,10 @@ html[data-calm="1"] .animate-pulse { animation: none; }
 }
 
 /* Entrée du héros, une seule fois au chargement */
-@keyframes kz-enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes kz-float { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-18px); } }
+.kz-float-up { animation: kz-float 1.4s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) { .kz-float-up { animation-duration: .01s; } }
+@keyframes kz-enter { from { opacity: .01; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: no-preference) {
   [data-enter] > * { animation: kz-enter .7s cubic-bezier(.2,.7,.2,1) both; }
   [data-enter] > *:nth-child(2) { animation-delay: .08s; }

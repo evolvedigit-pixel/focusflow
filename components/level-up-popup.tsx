@@ -71,7 +71,7 @@ export function LevelUpPopup({ newLevel, onClose }: LevelUpPopupProps) {
               animate={{ rotate: 360 }}
               transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
               className="absolute -inset-8 opacity-15"
-              style={{ background: "conic-gradient(from 0deg,transparent 0%,#a855f7 25%,transparent 50%,#06b6d4 75%,transparent 100%)" }}/>
+              style={{ background: "conic-gradient(from 0deg,transparent 0%,var(--brand) 25%,transparent 50%,var(--gold) 75%,transparent 100%)" }}/>
           </div>
 
           {/* Étoiles décoratives */}

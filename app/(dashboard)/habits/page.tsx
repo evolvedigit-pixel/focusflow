@@ -13,16 +13,16 @@ import { awardXP, localDay } from "@/lib/xp"
 
 const DAYS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"]
 const COLORS = [
-  "#2d6a4c", "#06b6d4", "#22c55e", "#f59e0b", "#c0662a", "#ef4444", "#f97316",
+  "#2d6a4c", "#4f6d7a", "var(--brand)", "#93460f", "#c0662a", "#b3261e", "#b4541a",
 ]
 
 const HABIT_SUGGESTIONS = [
   { name:"Méditation",           emoji:"🧘", color:"var(--brand)" },
-  { name:"Sport 30 min",         emoji:"🏃", color:"#22c55e" },
-  { name:"Lecture",              emoji:"📚", color:"#06b6d4" },
+  { name:"Sport 30 min",         emoji:"🏃", color:"var(--brand)" },
+  { name:"Lecture",              emoji:"📚", color:"#4f6d7a" },
   { name:"Boire 2L d'eau",       emoji:"💧", color:"#3b82f6" },
   { name:"Réviser les cours",    emoji:"✏️", color:"var(--gold)" },
-  { name:"Pas de réseaux sociaux", emoji:"📵", color:"#ef4444" },
+  { name:"Pas de réseaux sociaux", emoji:"📵", color:"#b3261e" },
 ]
 
 type Habit      = { id:string; user_id:string; name:string; color:string; created_at:string }
@@ -259,7 +259,7 @@ export default function HabitsPage() {
 
   const getScoreMessage = () => {
     if (successRate === 0) return { msg:"Lance-toi ! Chaque habitude compte", color:"color-mix(in srgb, var(--color-white) 60%, transparent)" }
-    if (successRate < 30)  return { msg:"Bon début, continue sur ta lancée", color:"#22c55e" }
+    if (successRate < 30)  return { msg:"Bon début, continue sur ta lancée", color:"var(--brand)" }
     if (successRate < 60)  return { msg:"Tu es sur la bonne voie, ne lâche pas !", color:"var(--gold)" }
     if (successRate < 80)  return { msg:"Excellente semaine, tu es en feu !", color:"var(--brand)" }
     return                        { msg:"Semaine parfaite ! Tu es inarrêtable", color:"var(--brand)" }
@@ -285,7 +285,7 @@ export default function HabitsPage() {
               onClick={() => setShowStats(!showStats)}
               className={cn("flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all border",
                 showStats
-                  ? "text-on-brand bg-brand/20 border-violet-500/40"
+                  ? "text-on-brand bg-brand/20 border-brand/40"
                   : "text-white/50 bg-white/[0.03] border-white/[0.08] hover:text-on-brand hover:bg-white/[0.06]")}>
               <BarChart2 className="h-4 w-4"/>
               {showStats ? "Masquer stats" : "Stats 30 jours"}
@@ -340,7 +340,7 @@ export default function HabitsPage() {
             className="overflow-hidden">
             <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] backdrop-blur-md p-5">
               <div className="flex items-center gap-2 mb-5">
-                <BarChart2 className="h-4 w-4 text-violet-400"/>
+                <BarChart2 className="h-4 w-4 text-brand"/>
                 <h2 className="font-semibold text-white">Progression sur 30 jours</h2>
                 <span className="text-xs text-white/55 ml-1">— chaque barre = 1 jour</span>
               </div>
@@ -348,7 +348,7 @@ export default function HabitsPage() {
               {/* Légende */}
               <div className="flex items-center gap-4 mb-5 text-xs text-white/55">
                 <div className="flex items-center gap-1.5">
-                  <div className="w-3 h-3 rounded-sm bg-violet-500"/>
+                  <div className="w-3 h-3 rounded-sm bg-brand"/>
                   <span>Complété</span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -356,7 +356,7 @@ export default function HabitsPage() {
                   <span>Manqué</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <div className="w-3 h-3 rounded-sm border border-violet-400" style={{ background:"transparent" }}/>
+                  <div className="w-3 h-3 rounded-sm border border-brand" style={{ background:"transparent" }}/>
                   <span>Aujourd'hui</span>
                 </div>
               </div>
@@ -431,7 +431,7 @@ export default function HabitsPage() {
               {weekOffset !== 0 && (
                 <motion.button initial={{ opacity:0 }} animate={{ opacity:1 }}
                   onClick={() => setWeekOffset(0)}
-                  className="text-xs px-2.5 py-1 rounded-lg text-violet-400 border border-violet-500/30 hover:bg-violet-500/10 transition-all">
+                  className="text-xs px-2.5 py-1 rounded-lg text-brand border border-brand/30 hover:bg-brand/10 transition-all">
                   Aujourd'hui
                 </motion.button>
               )}
@@ -449,8 +449,8 @@ export default function HabitsPage() {
               const date = weekDates[i]
               const today = isToday(date)
               return (
-                <div key={day} className={cn("flex flex-col items-center py-3 border-l border-white/[0.04]", today && "bg-violet-500/[0.06]")}>
-                  <span className={cn("text-xs font-medium uppercase tracking-wider", today ? "text-violet-400" : "text-white/65")}>{day}</span>
+                <div key={day} className={cn("flex flex-col items-center py-3 border-l border-white/[0.04]", today && "bg-brand/[0.06]")}>
+                  <span className={cn("text-xs font-medium uppercase tracking-wider", today ? "text-brand" : "text-white/65")}>{day}</span>
                   <span className={cn("text-sm font-bold mt-0.5 w-7 h-7 flex items-center justify-center rounded-full",
                     today ? "bg-brand text-on-brand" : "text-white/70")}>
                     {date.getDate()}
@@ -462,7 +462,7 @@ export default function HabitsPage() {
 
           {loading ? (
             <div className="flex h-32 items-center justify-center">
-              <Loader2 className="h-5 w-5 animate-spin text-violet-400"/>
+              <Loader2 className="h-5 w-5 animate-spin text-brand"/>
             </div>
           ) : (
             <AnimatePresence initial={false}>
@@ -484,7 +484,7 @@ export default function HabitsPage() {
                     const completed = isCompleted(habit.id, date)
                     const future    = date > new Date() && !isToday(date)
                     return (
-                      <div key={di} className={cn("flex items-center justify-center border-l border-white/[0.04] py-4", isToday(date) && "bg-violet-500/[0.03]")}>
+                      <div key={di} className={cn("flex items-center justify-center border-l border-white/[0.04] py-4", isToday(date) && "bg-brand/[0.03]")}>
                         <motion.button
                           whileHover={!future ? { scale:1.15 } : {}}
                           whileTap={!future ? { scale:0.9 } : {}}
@@ -556,7 +556,7 @@ export default function HabitsPage() {
                   <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Nom de l'habitude</label>
                   <Input value={newHabitName} onChange={e => setNewHabitName(e.target.value)}
                     placeholder="Ex: Méditation, Sport, Lecture..."
-                    className="bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl"
+                    className="bg-white/[0.04] border-white/[0.08] focus:border-brand/50 rounded-xl"
                     autoFocus onKeyDown={e => e.key==="Enter" && addHabit()}/>
                 </div>
                 <div className="space-y-1.5">

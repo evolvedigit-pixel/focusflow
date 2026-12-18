@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { LegalPage } from "@/components/legal-page"
 import { EDITOR, LEGAL_UPDATED } from "@/lib/legal"
 
-export const metadata: Metadata = { title: "Conditions d'utilisation" }
+export const metadata: Metadata = { title: "Conditions d'utilisation", alternates: { canonical: "/conditions" } }
 
 export default function Conditions() {
   return (

@@ -35,7 +35,7 @@ type GoalStep = {
 }
 
 const GOAL_COLORS = [
-  "#2d6a4c","#06b6d4","#22c55e","#f59e0b","#c0662a","#ef4444","#f97316","#5a5e55",
+  "#2d6a4c","#4f6d7a","var(--brand)","#93460f","#c0662a","#b3261e","#b4541a","#5a5e55",
 ]
 
 const GOAL_EMOJIS = [
@@ -114,7 +114,7 @@ function GoalCard({
             <div className="flex items-center gap-3 mt-2 flex-wrap">
               {daysLeft !== null && (
                 <div className="flex items-center gap-1 text-xs font-medium"
-                  style={{ color: daysLeft < 0 ? "#ef4444" : daysLeft < 7 ? "#f59e0b" : "color-mix(in srgb, var(--color-white) 30%, transparent)" }}>
+                  style={{ color: daysLeft < 0 ? "#b3261e" : daysLeft < 7 ? "#f59e0b" : "color-mix(in srgb, var(--color-white) 30%, transparent)" }}>
                   <Calendar size={10}/>
                   {daysLeft < 0 ? `${Math.abs(daysLeft)}j de retard` : daysLeft === 0 ? "Aujourd'hui !" : `${daysLeft}j restants`}
                 </div>
@@ -131,7 +131,7 @@ function GoalCard({
               className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-red-400 hover:bg-red-500/10 transition-all">
               <Trash2 size={13} aria-hidden="true"/>
             </button>
-            <button onClick={() => setExpanded(!expanded)}
+            <button onClick={() => setExpanded(!expanded)} aria-expanded={expanded} aria-label={expanded ? "Masquer les étapes" : "Afficher les étapes"}
               className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-white hover:bg-white/[0.06] transition-all">
               {expanded ? <ChevronUp size={14}/> : <ChevronDown size={14}/>}
             </button>
@@ -142,7 +142,7 @@ function GoalCard({
         <div className="mt-4">
           <div className="flex items-center justify-between mb-1.5">
             <span className="text-xs text-white/55">Progression</span>
-            <span className="text-xs font-bold" style={{ color: progress === 100 ? "#22c55e" : goal.color }}>
+            <span className="text-xs font-bold" style={{ color: progress === 100 ? "var(--brand)" : goal.color }}>
               {progress}%
             </span>
           </div>
@@ -204,7 +204,7 @@ function GoalCard({
                     style={{ borderColor:`${goal.color}30` }}/>
                   <Input value={newStep} onChange={e => setNewStep(e.target.value)}
                     placeholder="Nouvelle étape..."
-                    className="flex-1 h-8 text-sm bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-lg"
+                    className="flex-1 h-8 text-sm bg-white/[0.04] border-white/[0.08] focus:border-brand/50 rounded-lg"
                     autoFocus onKeyDown={e => { if (e.key==="Enter") handleAddStep(); if (e.key==="Escape") setAddingStep(false) }}/>
                   <button aria-label="Valider" onClick={handleAddStep}
                     className="w-7 h-7 flex items-center justify-center rounded-lg text-white flex-shrink-0"
@@ -357,8 +357,8 @@ export default function GoalsPage() {
         <div className="grid grid-cols-3 gap-3">
           {[
             { label:"En cours",          value:activeCount,    color:"var(--brand)" },
-            { label:"Terminés",          value:completedCount, color:"#22c55e" },
-            { label:"Étapes complétées", value:`${doneSteps}/${totalSteps}`, color:"#06b6d4" },
+            { label:"Terminés",          value:completedCount, color:"var(--brand)" },
+            { label:"Étapes complétées", value:`${doneSteps}/${totalSteps}`, color:"#4f6d7a" },
           ].map((s,i) => (
             <motion.div key={i} initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:i*0.05 }}>
               <div className="rounded-2xl px-4 py-3 text-center"
@@ -419,7 +419,7 @@ export default function GoalsPage() {
       {/* Liste des objectifs */}
       {loading ? (
         <div className="flex h-32 items-center justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-violet-400"/>
+          <Loader2 className="h-6 w-6 animate-spin text-brand"/>
         </div>
       ) : (
         <AnimatePresence>
@@ -465,7 +465,7 @@ export default function GoalsPage() {
                     {GOAL_EMOJIS.map(e => (
                       <button key={e} onClick={() => setNewEmoji(e)}
                         className={cn("w-9 h-9 rounded-xl text-lg transition-all hover:scale-110",
-                          newEmoji===e ? "bg-white/[0.15] ring-2 ring-violet-500/50" : "bg-white/[0.04] hover:bg-white/[0.08]")}>
+                          newEmoji===e ? "bg-white/[0.15] ring-2 ring-brand/50" : "bg-white/[0.04] hover:bg-white/[0.08]")}>
                         {e}
                       </button>
                     ))}
@@ -477,7 +477,7 @@ export default function GoalsPage() {
                   <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Titre</label>
                   <Input value={newTitle} onChange={e => setNewTitle(e.target.value)}
                     placeholder="Mon grand objectif..."
-                    className="bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl"
+                    className="bg-white/[0.04] border-white/[0.08] focus:border-brand/50 rounded-xl"
                     autoFocus onKeyDown={e => e.key==="Enter" && handleAddGoal()}/>
                 </div>
 
@@ -486,14 +486,14 @@ export default function GoalsPage() {
                   <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Description (optionnel)</label>
                   <Input value={newDesc} onChange={e => setNewDesc(e.target.value)}
                     placeholder="Décris ton objectif..."
-                    className="bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl"/>
+                    className="bg-white/[0.04] border-white/[0.08] focus:border-brand/50 rounded-xl"/>
                 </div>
 
                 {/* Date cible */}
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Date cible (optionnel)</label>
                   <Input type="date" value={newDate} onChange={e => setNewDate(e.target.value)}
-                    className="bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl"/>
+                    className="bg-white/[0.04] border-white/[0.08] focus:border-brand/50 rounded-xl"/>
                 </div>
 
                 {/* Couleur */}

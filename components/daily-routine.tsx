@@ -151,7 +151,7 @@ export function DailyRoutine() {
             )}
             {weekOffset!==0 && (
               <button onClick={() => setWeekOffset(0)}
-                className="text-xs text-violet-400 hover:text-violet-300 transition-colors">
+                className="text-xs text-brand hover:text-brand transition-colors">
                 Aujourd'hui
               </button>
             )}
@@ -176,13 +176,13 @@ export function DailyRoutine() {
                   <th key={i} className="py-3 text-center" style={{ width:72 }}>
                     <div className="flex flex-col items-center gap-1">
                       <span className="text-xs font-medium uppercase tracking-wider"
-                        style={{ color: today ? "#a855f7" : "color-mix(in srgb, var(--color-white) 25%, transparent)" }}>
+                        style={{ color: today ? "var(--brand)" : "color-mix(in srgb, var(--color-white) 25%, transparent)" }}>
                         {DAYS_SHORT[i]}
                       </span>
                       <span className="text-sm font-bold flex items-center justify-center w-7 h-7 rounded-lg"
                         style={{
                           background: today ? "color-mix(in srgb, var(--brand) 20%, transparent)" : "transparent",
-                          color: today ? "#a855f7" : "color-mix(in srgb, var(--color-white) 50%, transparent)",
+                          color: today ? "var(--brand)" : "color-mix(in srgb, var(--color-white) 50%, transparent)",
                           border: today ? "1px solid color-mix(in srgb, var(--brand) 30%, transparent)" : "none",
                         }}>
                         {date.getDate()}
@@ -201,7 +201,7 @@ export function DailyRoutine() {
           <tbody>
             {loading ? (
               <tr><td colSpan={10} className="py-12 text-center">
-                <Loader2 className="h-5 w-5 animate-spin text-violet-400 mx-auto"/>
+                <Loader2 className="h-5 w-5 animate-spin text-brand mx-auto"/>
               </td></tr>
             ) : tasks.length===0 ? (
               <tr><td colSpan={10} className="py-12 text-center text-white/55 text-sm">
@@ -258,8 +258,8 @@ export function DailyRoutine() {
                     <td className="py-3 text-center px-3">
                       <span className="text-xs font-semibold tabular-nums"
                         style={{
-                          color: taskScore===100 ? "#22c55e"
-                               : taskScore>=50  ? "#a855f7"
+                          color: taskScore===100 ? "var(--brand)"
+                               : taskScore>=50  ? "var(--brand)"
                                : taskScore>0    ? "color-mix(in srgb, var(--color-white) 30%, transparent)"
                                : "color-mix(in srgb, var(--color-white) 12%, transparent)"
                         }}>
@@ -277,10 +277,10 @@ export function DailyRoutine() {
                 <td colSpan={10} className="px-4 py-2">
                   {adding ? (
                     <div className="flex items-center gap-2">
-                      <div className="w-1 h-5 rounded-full bg-violet-500/30 flex-shrink-0"/>
+                      <div className="w-1 h-5 rounded-full bg-brand/30 flex-shrink-0"/>
                       <Input value={newTitle} onChange={e => setNewTitle(e.target.value)}
                         placeholder="Nom de la tâche…"
-                        className="flex-1 h-7 text-sm bg-transparent border-0 border-b border-violet-500/40 rounded-none px-0 focus:ring-0 focus:border-violet-500 text-white/80 placeholder:text-white/55"
+                        className="flex-1 h-7 text-sm bg-transparent border-0 border-b border-brand/40 rounded-none px-0 focus:ring-0 focus:border-brand text-white/80 placeholder:text-white/55"
                         autoFocus
                         onKeyDown={e => { if (e.key==="Enter") addTask(); if (e.key==="Escape") { setAdding(false); setNewTitle("") } }}/>
                       <button onClick={addTask} disabled={saving || !newTitle.trim()}
@@ -321,8 +321,8 @@ export function DailyRoutine() {
                       style={{ background: today ? "color-mix(in srgb, var(--brand) 3%, transparent)" : "transparent" }}>
                       <span className="text-xs font-bold tabular-nums"
                         style={{
-                          color: dayPct===100 ? "#22c55e"
-                               : dayPct>=50  ? "#a855f7"
+                          color: dayPct===100 ? "var(--brand)"
+                               : dayPct>=50  ? "var(--brand)"
                                : dayPct>0    ? "color-mix(in srgb, var(--color-white) 35%, transparent)"
                                : "color-mix(in srgb, var(--color-white) 10%, transparent)"
                         }}>
@@ -333,7 +333,7 @@ export function DailyRoutine() {
                 })}
                 <td className="py-2.5 text-center px-3">
                   <span className="text-xs font-bold tabular-nums"
-                    style={{ color: weekScore===100?"#22c55e":weekScore>=50?"#a855f7":"color-mix(in srgb, var(--color-white) 30%, transparent)" }}>
+                    style={{ color: weekScore===100?"var(--brand)":weekScore>=50?"var(--brand)":"color-mix(in srgb, var(--color-white) 30%, transparent)" }}>
                     {weekScore}%
                   </span>
                 </td>
@@ -395,12 +395,12 @@ function Stats30Days({ tasks }: { tasks: DailyTask[] }) {
       <div className="flex items-center justify-between px-4 py-3 border-b"
         style={{ borderColor:"color-mix(in srgb, var(--color-white) 6%, transparent)", background:"color-mix(in srgb, var(--color-white) 2%, transparent)" }}>
         <div className="flex items-center gap-2">
-          <TrendingUp size={14} className="text-violet-400"/>
+          <TrendingUp size={14} className="text-brand"/>
           <span className="text-sm font-medium text-white/70">Productivité — 30 derniers jours</span>
         </div>
         <div className="flex items-center gap-4 text-xs">
           <span style={{ color:"color-mix(in srgb, var(--color-white) 60%, transparent)" }}>
-            Moyenne <span className="font-bold text-violet-400">{avg}%</span>
+            Moyenne <span className="font-bold text-brand">{avg}%</span>
           </span>
           <span style={{ color:"color-mix(in srgb, var(--color-white) 60%, transparent)" }}>
             7 jours <span className="font-bold text-cyan-400">{best7}%</span>
@@ -445,9 +445,9 @@ function Stats30Days({ tasks }: { tasks: DailyTask[] }) {
                     background: isToday2 ? "color-mix(in srgb, var(--brand) 4%, transparent)" : i%2===0 ? "transparent" : "color-mix(in srgb, var(--color-white) 0.5%, transparent)" }}>
                   <td className="px-4 py-2">
                     <div className="flex items-center gap-1.5">
-                      {isToday2 && <span className="text-[8px] text-violet-400">●</span>}
+                      {isToday2 && <span className="text-[10px] text-brand">●</span>}
                       <span className="text-xs tabular-nums whitespace-nowrap"
-                        style={{ color: isToday2 ? "#a855f7" : "color-mix(in srgb, var(--color-white) 40%, transparent)" }}>
+                        style={{ color: isToday2 ? "var(--brand)" : "color-mix(in srgb, var(--color-white) 40%, transparent)" }}>
                         <span className="text-white/55 mr-1">{dayName}</span>
                         {dt.getDate()} {["Jan","Fév","Mar","Avr","Mai","Jun","Jul","Aoû","Sep","Oct","Nov","Déc"][dt.getMonth()]}
                       </span>
@@ -470,9 +470,9 @@ function Stats30Days({ tasks }: { tasks: DailyTask[] }) {
                   <td className="py-2 px-4 text-center">
                     <span className="text-xs font-semibold tabular-nums"
                       style={{
-                        color: row.pct===100 ? "#22c55e"
+                        color: row.pct===100 ? "var(--brand)"
                              : row.pct>=75   ? "#4ade80"
-                             : row.pct>=50   ? "#a855f7"
+                             : row.pct>=50   ? "var(--brand)"
                              : row.pct>0     ? "color-mix(in srgb, var(--color-white) 25%, transparent)"
                              : "color-mix(in srgb, var(--color-white) 10%, transparent)"
                       }}>

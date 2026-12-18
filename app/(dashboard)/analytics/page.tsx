@@ -86,7 +86,7 @@ function Section({ icon: Icon, title, subtitle, children, delay = 0, right }: an
         <div className="mb-5 flex flex-wrap items-start justify-between gap-2">
           <div>
             <div className="flex items-center gap-2">
-              <Icon className="h-5 w-5 text-violet-300" />
+              <Icon className="h-5 w-5 text-brand" />
               <h2 className="font-semibold">{title}</h2>
             </div>
             {subtitle && <p className="mt-1 text-xs text-white/50">{subtitle}</p>}
@@ -303,7 +303,7 @@ export default function AnalyticsPage() {
   }, [sessions, longestStreak, xpDays])
 
   if (loading) return (
-    <div className="flex min-h-[60vh] items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-violet-400" /></div>
+    <div className="flex min-h-[60vh] items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-brand" /></div>
   )
 
   const goalPct = Math.min(100, Math.round((a.tw.min / 60 / weeklyGoal) * 100))
@@ -327,7 +327,7 @@ export default function AnalyticsPage() {
               <Delta now={a.tw.min} before={a.lw.min} />
               <div className="mt-4">
                 <div className="mb-1.5 flex items-center justify-between text-xs text-white/50">
-                  <span>Objectif : <input type="number" value={weeklyGoal} min={1} max={80}
+                  <span>Objectif : <input type="number" aria-label="Objectif en heures par semaine" value={weeklyGoal} min={1} max={80}
                     onChange={e => changeGoal(Number(e.target.value))}
                     className="w-10 rounded bg-white/[0.06] px-1 text-center text-white focus:outline-none" /> h / semaine</span>
                   <span className="font-semibold text-white/80">{goalPct} %</span>
@@ -481,7 +481,7 @@ export default function AnalyticsPage() {
       <Section icon={Award} title="Succès" subtitle={`${a.badges.filter(b => b.ok).length} / ${a.badges.length} débloqués`} delay={0.45}>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {a.badges.map(b => (
-            <div key={b.name} className={`rounded-2xl border p-4 text-center transition-all ${b.ok ? "border-violet-400/30 bg-violet-400/[0.07]" : "border-white/[0.06] bg-white/[0.02] opacity-50 grayscale"}`}>
+            <div key={b.name} className={`rounded-2xl border p-4 text-center transition-all ${b.ok ? "border-brand/30 bg-brand/[0.07]" : "border-white/[0.06] bg-white/[0.02] opacity-50 grayscale"}`}>
               <b.icon className={`mx-auto h-8 w-8 ${b.ok ? "text-brand" : "text-white/50"}`} />
               <div className="mt-2 text-sm font-semibold">{b.name}</div>
               <div className="text-xs text-white/50">{b.desc}</div>

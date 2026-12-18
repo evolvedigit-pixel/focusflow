@@ -8,6 +8,7 @@ import { Loader2, Play, Check, ArrowRight, CalendarDays, Flame, Zap, Flower2, Ti
 import { GlassCard } from "@/components/ui/glass-card"
 import { Button } from "@/components/ui/button"
 import { SmartQuote } from "@/components/smart-quote"
+import { GardenCard } from "@/components/garden-card"
 import { DailyQuests } from "@/components/daily-quests"
 import { getTodos, updateTodo, type Todo } from "@/lib/db"
 import { streakMultiplier, localDay, studyDay, XP_EVENT } from "@/lib/xp"
@@ -209,7 +210,7 @@ export default function DashboardPage() {
     try { await updateTodo(id, { completed: true }) } catch { load() }
   }
 
-  if (loading) return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-violet-400" /></div>
+  if (loading) return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-brand" /></div>
   if (error || !profile) return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
       <p className="text-white/60">{error ?? "Profil introuvable."}</p>
@@ -298,7 +299,7 @@ export default function DashboardPage() {
         </motion.div>
       )}
 
-      {/* ── Plan du jour + citation ── */}
+      {/* ── Plan du jour + jardin ── */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.35fr_1fr]">
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="min-w-0">
           <DayPlan steps={steps} />
@@ -307,10 +308,11 @@ export default function DashboardPage() {
           </div>
         </motion.div>
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="flex min-w-0 flex-col gap-5">
-          <GlassCard className="p-5" hover={false}>
-            <SmartQuote showContext={!streakInDanger} context={{ streak, practicedToday: todaySessions.length > 0, sessionsToday: todaySessions.length }} />
-          </GlassCard>
+          <GardenCard coins={coins} />
           <div className="flex-1"><DailyQuests /></div>
+          <div className="border-l-2 border-line pl-4 text-ink-2">
+            <SmartQuote showContext={!streakInDanger} context={{ streak, practicedToday: todaySessions.length > 0, sessionsToday: todaySessions.length }} />
+          </div>
         </motion.div>
       </div>
 

@@ -190,7 +190,7 @@ export default function ProfilePage() {
       {/* CARTE PROFIL */}
       <motion.div initial={{ opacity:0, y:-10 }} animate={{ opacity:1, y:0 }}>
         <GlassCard className="p-6 sm:p-8 relative overflow-hidden" glow="purple">
-          <div className="absolute -right-16 -top-16 h-52 w-52 rounded-full bg-violet-500/10 blur-3xl pointer-events-none"/>
+          <div className="absolute -right-16 -top-16 h-52 w-52 rounded-full bg-brand/10 blur-3xl pointer-events-none"/>
           <div className="absolute -left-12 bottom-0 h-40 w-40 rounded-full bg-cyan-400/8 blur-3xl pointer-events-none"/>
 
           <div className="relative flex flex-col gap-6 sm:flex-row sm:items-start">
@@ -259,7 +259,7 @@ export default function ProfilePage() {
                   <motion.div
                     initial={{ scale:0.8, opacity:0 }} animate={{ scale:1, opacity:1 }}
                     className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
-                    style={{ background:`${league.color}20`, border:`1px solid ${league.color}50`, color:league.color }}>
+                    style={{ background:`color-mix(in srgb, ${league.color} 14%, transparent)`, border:`1px solid color-mix(in srgb, ${league.color} 45%, transparent)`, color:"var(--ink)" }}>
                     {league.emoji} {league.name}
                   </motion.div>
                   <span className="text-xs text-white/55">{totalXP.toLocaleString()} XP total</span>
@@ -292,13 +292,13 @@ export default function ProfilePage() {
                     </button>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-2 group cursor-pointer"
-                    onClick={() => { setTempBio(bio); setEditingBio(true) }}>
-                    <p className="text-sm" style={{ color:"color-mix(in srgb, var(--color-white) 60%, transparent)" }}>
+                  <button type="button" className="flex items-center gap-2 group text-left"
+                    onClick={() => { setTempBio(bio); setEditingBio(true) }} aria-label={bio ? "Modifier ma bio" : "Ajouter une bio"}>
+                    <span className="text-sm text-ink-2">
                       {bio || "Clique pour ajouter une bio..."}
-                    </p>
-                    <Edit3 size={12} className="opacity-0 group-hover:opacity-100 transition-opacity" style={{ color:"color-mix(in srgb, var(--color-white) 60%, transparent)" }}/>
-                  </div>
+                    </span>
+                    <Edit3 size={12} aria-hidden className="text-ink-2 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"/>
+                  </button>
                 )}
               </div>
             </div>
@@ -310,14 +310,15 @@ export default function ProfilePage() {
               <div className="w-full rounded-xl px-4 py-3"
                 style={{ background:`${league.color}10`, border:`1px solid ${league.color}25` }}>
                 <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-1.5 text-xs font-bold" style={{ color:league.color }}>
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-ink">
                     {league.emoji} {league.name}
                   </div>
                   <span className="text-xs text-white/55">
                     {league.name === "Ultime" ? "MAX" : `${(league.maxXP - totalXP).toLocaleString()} XP restants`}
                   </span>
                 </div>
-                <div className="h-1.5 rounded-full overflow-hidden" style={{ background:"color-mix(in srgb, var(--color-white) 6%, transparent)" }}>
+                <div className="h-1.5 rounded-full overflow-hidden" style={{ background:"color-mix(in srgb, var(--color-white) 6%, transparent)" }}
+                  role="progressbar" aria-label={`Progression vers la ligue suivante`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(leaguePct)}>
                   <motion.div className="h-full rounded-full"
                     style={{ background: "var(--gold)" }}
                     initial={{ width:0 }} animate={{ width:`${leaguePct}%` }} transition={{ duration:1 }}/>
@@ -333,7 +334,7 @@ export default function ProfilePage() {
                   <span className="text-xs text-muted-foreground">Niveau {p?.level??1} → {(p?.level??1)+1}</span>
                   <span className="text-xs font-medium">{p?.xp?.toLocaleString()} / {p?.xp_to_next_level?.toLocaleString()} XP</span>
                 </div>
-                <Progress value={xpProgress} className="h-2"/>
+                <Progress value={xpProgress} className="h-2" aria-label="Progression vers le niveau suivant"/>
                 <p className="mt-1 text-xs text-muted-foreground text-right">{Math.round(xpProgress)}% vers le niveau {(p?.level??1)+1}</p>
               </div>
             </div>

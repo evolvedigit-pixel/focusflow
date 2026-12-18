@@ -234,7 +234,7 @@ export default function PlannerPage() {
           {weekOffset !== 0 && (
             <motion.button initial={{ opacity:0, scale:0.8 }} animate={{ opacity:1, scale:1 }}
               onClick={() => setWeekOffset(0)}
-              className="text-xs px-2.5 py-1 rounded-lg text-violet-400 border border-violet-500/30 hover:bg-violet-500/10 transition-all">
+              className="text-xs px-2.5 py-1 rounded-lg text-brand border border-brand/30 hover:bg-brand/10 transition-all">
               Aujourd'hui
             </motion.button>
           )}
@@ -255,8 +255,8 @@ export default function PlannerPage() {
             const date = weekDates[i]
             const today = isToday(date)
             return (
-              <div key={day} className={cn("flex flex-col items-center py-3 border-r border-white/[0.04] last:border-r-0", today && "bg-violet-500/[0.08]")}>
-                <span className={cn("text-xs font-medium uppercase tracking-wider", today?"text-violet-400":"text-white/65")}>{day}</span>
+              <div key={day} className={cn("flex flex-col items-center py-3 border-r border-white/[0.04] last:border-r-0", today && "bg-brand/[0.08]")}>
+                <span className={cn("text-xs font-medium uppercase tracking-wider", today?"text-brand":"text-white/65")}>{day}</span>
                 <span className={cn("text-sm font-bold mt-0.5 w-7 h-7 flex items-center justify-center rounded-full",
                   today?"bg-brand text-on-brand":"text-white/70")}>
                   {date?.getDate()}
@@ -265,10 +265,10 @@ export default function PlannerPage() {
             )
           })}
         </div>
-        <div ref={gridRef} className="overflow-y-auto" style={{ maxHeight:"420px" }}>
+        <div ref={gridRef} className="overflow-y-auto" style={{ maxHeight:"420px" }} tabIndex={0} role="region" aria-label="Grille horaire de la journée">
           {loadingTasks ? (
             <div className="flex h-48 items-center justify-center">
-              <Loader2 className="h-6 w-6 animate-spin text-violet-400"/>
+              <Loader2 className="h-6 w-6 animate-spin text-brand"/>
             </div>
           ) : (
             <div className="relative">
@@ -288,7 +288,7 @@ export default function PlannerPage() {
                           setShowAddTask(true)
                         }}
                         className={cn("relative border-r border-white/[0.04] last:border-r-0 cursor-pointer group transition-colors",
-                          today?"bg-violet-500/[0.04]":"hover:bg-white/[0.02]")}>
+                          today?"bg-brand/[0.04]":"hover:bg-white/[0.02]")}>
                         <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
                           <Plus className="h-3 w-3 text-white/55"/>
                         </div>
@@ -312,12 +312,12 @@ export default function PlannerPage() {
       {/* Modals */}
       <AnimatePresence>
         {showAddTask && (
-          <Modal title="Nouvel événement" icon={<Calendar className="h-4 w-4 text-violet-400"/>} onClose={() => { setShowAddTask(false); setNewTask(DEFAULT_TASK) }}>
+          <Modal title="Nouvel événement" icon={<Calendar className="h-4 w-4 text-brand"/>} onClose={() => { setShowAddTask(false); setNewTask(DEFAULT_TASK) }}>
             <TaskForm values={newTask} onChange={setNewTask} onSubmit={handleAddTask} onCancel={() => { setShowAddTask(false); setNewTask(DEFAULT_TASK) }} label="Créer l'événement"/>
           </Modal>
         )}
         {editingTask && (
-          <Modal title="Modifier l'événement" icon={<Edit3 className="h-4 w-4 text-violet-400"/>} onClose={() => setEditingTask(null)}>
+          <Modal title="Modifier l'événement" icon={<Edit3 className="h-4 w-4 text-brand"/>} onClose={() => setEditingTask(null)}>
             <TaskForm values={{ ...editingTask, startHour:editingTask.start_hour, repeat:false, repeatDays:[] }}
               onChange={(v) => setEditingTask({ ...editingTask, title:v.title, category:v.category, day:v.day, start_hour:v.startHour, duration:v.duration })}
               onSubmit={handleUpdateTask} onCancel={() => setEditingTask(null)} label="Enregistrer"/>
@@ -465,21 +465,21 @@ function TaskForm({ values, onChange, onSubmit, onCancel, label }: {
         <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Titre de l'événement</label>
         <Input value={values.title} onChange={e => onChange({ ...values, title:e.target.value })}
           placeholder="Que se passe-t-il ?" autoFocus onKeyDown={e => e.key==="Enter" && onSubmit()}
-          className="bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl"/>
+          className="bg-white/[0.04] border-white/[0.08] focus:border-brand/50 rounded-xl"/>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Jour principal</label>
           <select value={String(values.day)} onChange={e => onChange({ ...values, day:+e.target.value })}
-            className="w-full rounded-xl bg-white/[0.04] border border-white/[0.08] px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500/50 appearance-none">
+            className="w-full rounded-xl bg-white/[0.04] border border-white/[0.08] px-3 py-2.5 text-sm text-white focus:outline-none focus:border-brand/50 appearance-none">
             {DAYS.map((d,i) => <option key={i} value={i} className="bg-zinc-900">{d}</option>)}
           </select>
         </div>
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Catégorie</label>
           <select value={values.category} onChange={e => onChange({ ...values, category:e.target.value })}
-            className="w-full rounded-xl bg-white/[0.04] border border-white/[0.08] px-3 py-2.5 text-sm text-white focus:outline-none focus:border-violet-500/50 appearance-none">
+            className="w-full rounded-xl bg-white/[0.04] border border-white/[0.08] px-3 py-2.5 text-sm text-white focus:outline-none focus:border-brand/50 appearance-none">
             {taskCategories.map(c => <option key={c.id} value={c.id} className="bg-zinc-900">{c.name}</option>)}
           </select>
         </div>
@@ -490,13 +490,13 @@ function TaskForm({ values, onChange, onSubmit, onCancel, label }: {
           <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Heure de début</label>
           <Input type="number" min={7} max={21} value={values.startHour}
             onChange={e => onChange({ ...values, startHour:+e.target.value })}
-            className="bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl"/>
+            className="bg-white/[0.04] border-white/[0.08] focus:border-brand/50 rounded-xl"/>
         </div>
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-white/65 uppercase tracking-wider">Durée (heures)</label>
           <Input type="number" min={0.5} max={8} step={0.5} value={values.duration}
             onChange={e => onChange({ ...values, duration:+e.target.value })}
-            className="bg-white/[0.04] border-white/[0.08] focus:border-violet-500/50 rounded-xl"/>
+            className="bg-white/[0.04] border-white/[0.08] focus:border-brand/50 rounded-xl"/>
         </div>
       </div>
 
@@ -506,12 +506,12 @@ function TaskForm({ values, onChange, onSubmit, onCancel, label }: {
         <button onClick={() => onChange({ ...values, repeat:!values.repeat, repeatDays:[] })}
           className="flex items-center justify-between w-full">
           <div className="flex items-center gap-2">
-            <Repeat size={14} className="text-violet-400"/>
+            <Repeat size={14} className="text-brand"/>
             <span className="text-sm font-semibold text-white">Répéter sur d'autres jours</span>
           </div>
           {/* Toggle switch */}
           <div className={cn("w-10 h-5 rounded-full transition-all relative flex-shrink-0",
-            values.repeat ? "bg-violet-500" : "bg-white/[0.12]")}>
+            values.repeat ? "bg-brand" : "bg-white/[0.12]")}>
             <motion.div className="absolute top-0.5 w-4 h-4 rounded-full bg-white shadow"
               animate={{ left: values.repeat ? "22px" : "2px" }} transition={{ type:"spring", stiffness:500, damping:30 }}/>
           </div>
