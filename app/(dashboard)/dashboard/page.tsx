@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { motion } from "framer-motion"
-import { Loader2, Play, Check, ArrowRight, CalendarDays, Flame, Zap, Flower2, Timer, ListChecks, AlertTriangle, Moon } from "lucide-react"
+import { Loader2, Play, Check, ArrowRight, CalendarDays, Flame, Zap, Flower2, Timer, ListChecks, AlertTriangle, Moon, Route } from "lucide-react"
 import { GlassCard } from "@/components/ui/glass-card"
 import { Button } from "@/components/ui/button"
 import { SmartQuote } from "@/components/smart-quote"
@@ -17,6 +17,8 @@ import { JustFive } from "@/components/just-five"
 import { createClient } from "@/lib/supabase/client"
 import { getStudyProfile, daysUntil } from "@/lib/study"
 import { coinsFor } from "@/lib/town"
+import { getProgramme } from "@/lib/programme"
+import { planToday } from "@/lib/memoire"
 
 // Couleurs avec un sens fixe dans toute l'app
 //   violet = action · orange = série · ambre = XP · vert = réussi
@@ -81,7 +83,7 @@ function DayPlan({ steps }: { steps: Step[] }) {
               </div>
               {!s.done && (
                 <Link href={s.href}
-                  className={`flex flex-shrink-0 items-center gap-1 rounded-xl px-2.5 py-2 text-sm font-semibold sm:gap-1.5 sm:px-3.5 ${isNext ? "bg-brand text-on-brand hover:bg-brand-hover" : "text-white/75 hover:bg-white/[0.06]"}`}>
+                  className={`flex flex-shrink-0 items-center gap-1 rounded-xl px-2.5 py-2 text-sm font-semibold sm:gap-1.5 sm:px-3.5 ${isNext ? "bg-cta text-on-cta hover:bg-cta-hover" : "text-white/75 hover:bg-white/[0.06]"}`}>
                   {s.cta} <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               )}
@@ -136,7 +138,7 @@ function WeekGlance({ week, goalH, profile }: { week: number[]; goalH: number; p
           <div>
             <div className="flex items-baseline justify-between text-sm">
               <span className="text-white/70">Niveau {profile.level}</span>
-              <span className="text-xs text-amber-300/90">{profile.xp.toLocaleString("fr-FR")} / {profile.xp_to_next_level.toLocaleString("fr-FR")} XP</span>
+              <span className="text-xs font-bold text-gold">{profile.xp.toLocaleString("fr-FR")} / {profile.xp_to_next_level.toLocaleString("fr-FR")} XP</span>
             </div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/[0.06]">
               <motion.div className="h-full rounded-full bg-amber-400" initial={{ width: 0 }} animate={{ width: `${xpPct}%` }} transition={{ duration: 0.8 }} />
@@ -161,6 +163,7 @@ export default function DashboardPage() {
   const [error, setError] = useState<string | null>(null)
   const { prefs } = usePrefs()
   const [subjects, setSubjects] = useState<string[]>([])
+  const [plan, setPlan] = useState<{ total: number; today: string[] } | null>(null)
 
   async function load() {
     const supabase = createClient()
@@ -188,6 +191,12 @@ export default function DashboardPage() {
     setCoins((g as number | null) ?? 0); setTasksToday(tasksDone ?? 0)
     setLoading(false)
   }
+
+  useEffect(() => {
+    getProgramme().then(p => {
+      if (p) setPlan({ total: p.chapters.length, today: planToday(p.chapters, p.dailyMinutes, p.examDate).map(c => c.name) })
+    }).catch(() => {})
+  }, [])
 
   useEffect(() => {
     getStudyProfile().then(p => {
@@ -236,6 +245,12 @@ export default function DashboardPage() {
   const doneTodayTasks = tasksToday > 0
 
   const steps: Step[] = [
+    {
+      key: "plan", icon: Route, href: "/programme", cta: plan?.total ? "Ouvrir" : "Créer",
+      title: !plan?.total ? "Construis ton plan de révision" : plan.today.length ? `À revoir : ${plan.today.slice(0, 2).join(", ")}` : "Ton programme est solide",
+      detail: !plan?.total ? "Coche ton programme, Kanzen te dit quoi revoir chaque soir" : plan.today.length ? `${plan.today.length} chapitre${plan.today.length > 1 ? "s" : ""} prévu${plan.today.length > 1 ? "s" : ""} aujourd'hui` : "Rien d'urgent aujourd'hui",
+      done: !!plan?.total && plan.today.length === 0,
+    },
     {
       key: "focus", icon: Timer, href: "/focus", cta: "Lancer",
       title: todayMinutes >= dailyGoal ? `${fmtMin(todayMinutes)} de focus` : `${fmtMin(dailyGoal)} de focus`,

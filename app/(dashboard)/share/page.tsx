@@ -110,16 +110,16 @@ export default function ShareProgressPage() {
     const W = 1080, H = 1080
     canvas.width = W; canvas.height = H
 
-    const PINK = "#8fd1a8", GOLD = "#f0a46b", INK = "#ecebe2"
+    const PINK = "#7ddba3", GOLD = "#ffc46b", INK = "#fbefe0"
     const SERIF = "'Helvetica Neue', Arial, sans-serif", SANS = "'Helvetica Neue', Arial, sans-serif"
 
     // ── Ciel du soir (comme le décor de Kanzen) ──
     const bg = ctx.createLinearGradient(0, 0, 0, H)
-    bg.addColorStop(0, "#121512"); bg.addColorStop(0.6, "#172019"); bg.addColorStop(1, "#1f3326")
+    bg.addColorStop(0, "#1c1611"); bg.addColorStop(0.6, "#241c15"); bg.addColorStop(1, "#2e2318")
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H)
 
     // Papier quadrillé du carnet
-    ctx.strokeStyle = "rgba(236,235,226,0.05)"; ctx.lineWidth = 1
+    ctx.strokeStyle = "rgba(251,239,224,0.05)"; ctx.lineWidth = 1
     for (let x = 0; x <= W; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke() }
     for (let y = 0; y <= H; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke() }
 
@@ -127,7 +127,7 @@ export default function ShareProgressPage() {
     ctx.textAlign = "center"
     ctx.fillStyle = INK; ctx.font = `bold 46px ${SERIF}`
     ctx.fillText("Kanzen", W / 2, 130)
-    ctx.fillStyle = "rgba(236,235,226,0.6)"; ctx.font = `22px ${SANS}`
+    ctx.fillStyle = "rgba(251,239,224,0.6)"; ctx.font = `22px ${SANS}`
     ctx.fillText("Ma semaine de révisions", W / 2, 172)
 
     // ── Nom ──
@@ -138,7 +138,7 @@ export default function ShareProgressPage() {
     // ── Heures de focus ──
     ctx.fillStyle = PINK; ctx.font = `bold 150px ${SERIF}`
     ctx.fillText(`${weekStats.focusHours}h`, W / 2, 445)
-    ctx.fillStyle = "rgba(236,235,226,0.7)"; ctx.font = `26px ${SANS}`
+    ctx.fillStyle = "rgba(251,239,224,0.7)"; ctx.font = `26px ${SANS}`
     ctx.fillText("de concentration cette semaine", W / 2, 492)
 
     // ── 4 chiffres ──
@@ -155,7 +155,7 @@ export default function ShareProgressPage() {
       ctx.fillStyle = "rgba(255,255,255,0.07)"; roundRect(ctx, x, y, statW, statH, 20); ctx.fill()
       ctx.strokeStyle = "rgba(143,209,168,0.25)"; ctx.lineWidth = 1.5; roundRect(ctx, x, y, statW, statH, 20); ctx.stroke()
       ctx.fillStyle = INK; ctx.font = `bold 46px ${SERIF}`; ctx.fillText(st.value, x + statW / 2, y + 62)
-      ctx.fillStyle = "rgba(236,235,226,0.6)"; ctx.font = `18px ${SANS}`; ctx.fillText(st.label, x + statW / 2, y + 96)
+      ctx.fillStyle = "rgba(251,239,224,0.6)"; ctx.font = `18px ${SANS}`; ctx.fillText(st.label, x + statW / 2, y + 96)
     })
 
     // ── Niveau ──
@@ -166,7 +166,7 @@ export default function ShareProgressPage() {
     if (xpPct > 0) { ctx.fillStyle = GOLD; roundRect(ctx, W / 2 - 180, 748, Math.max(10, 360 * xpPct), 10, 5); ctx.fill() }
 
     // ── Pied ──
-    ctx.fillStyle = "rgba(236,235,226,0.85)"; ctx.font = `22px ${SANS}`
+    ctx.fillStyle = "rgba(251,239,224,0.85)"; ctx.font = `22px ${SANS}`
     ctx.fillText(`Révise avec moi sur ${window.location.host}`, W / 2, 1010)
 
     setGenerated(true)

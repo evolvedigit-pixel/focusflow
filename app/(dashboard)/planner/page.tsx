@@ -27,7 +27,7 @@ const HOURS = Array.from({ length: 15 }, (_, i) => i + 7)
 const CELL_HEIGHT = 56
 
 function getCategoryColor(id: string) {
-  return taskCategories.find((c) => c.id === id)?.color ?? "#2d6a4c"
+  return taskCategories.find((c) => c.id === id)?.color ?? "#1f7a52"
 }
 function getPriorityColor(id: string) {
   return priorities.find((p) => p.id === id)?.color ?? "#f59e0b"

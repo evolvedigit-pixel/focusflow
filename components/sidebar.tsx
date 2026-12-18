@@ -4,7 +4,7 @@ import { loadPrefs } from "@/lib/prefs"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
-import {
+import { Route,
   Sun, Timer, Trophy, User, MoreHorizontal,
   X, CalendarDays, BookOpen, LogOut, CheckSquare, Activity, Settings, BarChart2, Star, Flame, Users,
   Flower2,
@@ -19,6 +19,7 @@ import type { Profile } from "@/lib/db"
 const navGroups = [
   { title:"Travailler", items:[
     { href:"/dashboard",   icon:Sun,             label:"Aujourd'hui"     },
+    { href:"/programme",   icon:Route,           label:"Mon programme"   },
     { href:"/focus",       icon:Timer,           label:"Focus"           },
     { href:"/salle",       icon:Users,           label:"Salle d'étude"   },
     { href:"/tasks",       icon:CheckSquare,     label:"Tâches"          },
@@ -38,6 +39,7 @@ const navGroups = [
 
 // Tout le reste, dans la feuille « Plus »
 const moreItems = [
+  { href:"/planner",     icon:CalendarDays, label:"Planning"   },
   { href:"/salle",       icon:Users,       label:"Salle d'étude" },
   { href:"/tasks",       icon:CheckSquare, label:"Tâches"      },
   { href:"/habits",      icon:Activity,    label:"Habitudes"   },
@@ -53,8 +55,8 @@ const moreItems = [
 const tabs = [
   { href:"/dashboard", icon:Sun,          label:"Aujourd'hui" },
   { href:"/focus",     icon:Timer,        label:"Focus"       },
+  { href:"/programme", icon:Route,        label:"Programme"   },
   { href:"/jardin",    icon:Flower2,      label:"Jardin"      },
-  { href:"/planner",   icon:CalendarDays, label:"Planning"    },
 ]
 
 function isActivePath(pathname: string, href: string) {

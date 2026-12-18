@@ -3,8 +3,8 @@
 // Version brute en SVG pour les images générées (icônes, image de partage).
 
 export const LOGO = {
-  bg: "#2d6a4c",
-  leaf: "#a8ddbb",
+  bg: "#1f7a52",
+  leaf: "#ffb3c7",
   ink: "#ffffff",
   stem: "M34 22 V78",
   leafPath: "M40 55 C45 35 57 25 76 22 C74 41 61 53 40 55 Z",

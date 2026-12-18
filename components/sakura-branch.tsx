@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "framer-motion"
 import { Trash2 } from "lucide-react"
 
 // Couleurs d'onglet : vert mousse, kaki, ardoise, ocre, sauge, brique
-export const SAKURA_SHADES = ["#2d6a4c", "#a8521b", "#3f6f9e", "#b08a1c", "#6f9a7e", "#9a4b3c"]
+export const SAKURA_SHADES = ["#1f7a52", "#a8521b", "#3f6f9e", "#b08a1c", "#6f9a7e", "#9a4b3c"]
 
 export function shadeFor(id: string) {
   let h = 0

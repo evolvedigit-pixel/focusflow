@@ -373,7 +373,7 @@ export default function FocusPage() {
       <div className="relative">
         <motion.button onClick={handlePlayClick} whileHover={{ scale:1.05 }} whileTap={{ scale:0.95 }}
           aria-label={isRunning ? "Pause" : "Démarrer"}
-          className={cn("flex items-center justify-center rounded-full bg-brand text-on-brand shadow-[var(--shadow)] hover:bg-brand-hover", big ? "h-24 w-24" : "h-20 w-20")}>
+          className={cn("flex items-center justify-center rounded-full bg-cta text-on-cta shadow-[0_5px_0_color-mix(in_srgb,var(--cta)_62%,#5a1a08)] hover:bg-cta-hover", big ? "h-24 w-24" : "h-20 w-20")}>
           {isRunning ? <Pause className="h-8 w-8 fill-current"/> : <Play className="ml-1 h-8 w-8 fill-current"/>}
         </motion.button>
         <AnimatePresence>

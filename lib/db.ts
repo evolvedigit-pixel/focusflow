@@ -101,7 +101,7 @@ export const LEAGUES: League[] = [
   { name:"Expert",      emoji:"⚔️",  color:"#f97316", minXP:5500,  maxXP:8000  },
   { name:"Champion",    emoji:"🏆", color:"#eab308", minXP:8000,  maxXP:12000 },
   { name:"Élite",       emoji:"🎯", color:"#ef4444", minXP:12000, maxXP:17000 },
-  { name:"Maître",      emoji:"🧠", color:"#2d6a4c", minXP:17000, maxXP:23000 },
+  { name:"Maître",      emoji:"🧠", color:"#1f7a52", minXP:17000, maxXP:23000 },
   { name:"Grand Maître",emoji:"👑", color:"#f59e0b", minXP:23000, maxXP:30000 },
   { name:"Légendaire",  emoji:"🌟", color:"#22d3ee", minXP:30000, maxXP:50000 },
   { name:"Ultime",      emoji:"⚡", color:"#ffffff", minXP:50000, maxXP:999999},

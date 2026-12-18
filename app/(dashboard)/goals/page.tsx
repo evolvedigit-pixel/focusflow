@@ -35,7 +35,7 @@ type GoalStep = {
 }
 
 const GOAL_COLORS = [
-  "#2d6a4c","#4f6d7a","var(--brand)","#93460f","#c0662a","#b3261e","#b4541a","#5a5e55",
+  "#1f7a52","#4f6d7a","var(--brand)","#93460f","#c0662a","#b3261e","#b4541a","#5a5e55",
 ]
 
 const GOAL_EMOJIS = [

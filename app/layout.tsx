@@ -1,21 +1,21 @@
 import type { Metadata, Viewport } from "next"
-import { Geist_Mono, Bricolage_Grotesque, Figtree } from "next/font/google"
+import { Geist_Mono, Fredoka, Nunito } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { themeInitScript } from "@/lib/theme"
 import { MotionProvider } from "@/components/motion-provider"
 import "./globals.css"
 
-// Titres : Bricolage Grotesque · Texte : Figtree
-const title = Bricolage_Grotesque({
+// Titres : Fredoka (ronde, chaleureuse) · Texte : Nunito (douce et très lisible)
+const title = Fredoka({
   subsets: ["latin"],
   variable: "--font-title",
-  weight: ["500", "600", "700", "800"],
+  weight: ["500", "600", "700"],
 })
 
-const body = Figtree({
+const body = Nunito({
   subsets: ["latin"],
   variable: "--font-body",
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
 })
 
 const geistMono = Geist_Mono({
@@ -25,12 +25,12 @@ const geistMono = Geist_Mono({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://focusflow-omega-roan.vercel.app"
 const description =
-  "Kanzen, l'app de révision des lycéens et étudiants : minuteur pomodoro, planning d'examens et un jardin qui pousse à chaque session. Sur ordinateur et téléphone."
+  "Kanzen calcule chaque jour les chapitres que tu es en train d'oublier et te dit quoi revoir. Le planning de révision pour le bac et les partiels, sans IA. 7 jours gratuits."
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Kanzen — L'app de révision qui fait pousser un jardin",
+    default: "Kanzen — Revois ce que tu oublies",
     template: "%s · Kanzen",
   },
   description,
@@ -42,20 +42,20 @@ export const metadata: Metadata = {
     locale: "fr_FR",
     url: "/",
     siteName: "Kanzen",
-    title: "Kanzen — L'app de révision qui fait pousser un jardin",
+    title: "Kanzen — Revois ce que tu oublies",
     description,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kanzen — L'app de révision qui fait pousser un jardin",
+    title: "Kanzen — Revois ce que tu oublies",
     description,
   },
 }
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f3f0e7" },
-    { media: "(prefers-color-scheme: dark)", color: "#121512" },
+    { media: "(prefers-color-scheme: light)", color: "#fff8ee" },
+    { media: "(prefers-color-scheme: dark)", color: "#1c1611" },
   ],
   width: "device-width",
   initialScale: 1,

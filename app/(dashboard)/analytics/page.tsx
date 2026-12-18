@@ -17,15 +17,15 @@ import {
 // Les graphiques sont dessinés en SVG, qui ne lit pas les variables CSS : on choisit donc en JS.
 const PALETTES = {
   night: {
-    primary: "#8fd1a8", context: "#4a5249", goal: "rgba(236,235,226,0.5)",
-    grid: "rgba(236,235,226,0.07)", axis: "rgba(236,235,226,0.55)",
-    series: ["#8fd1a8", "#f0a46b", "#8fb8e0", "#e6cf75"], other: "#4a5249",
-    ramp: ["#2c5a40", "#3f7d58", "#62a77e", "#8fd1a8"], empty: "rgba(236,235,226,0.06)",
+    primary: "#7ddba3", context: "#5a4a3d", goal: "rgba(251,239,224,0.5)",
+    grid: "rgba(251,239,224,0.07)", axis: "rgba(251,239,224,0.55)",
+    series: ["#7ddba3", "#ffc46b", "#8fb8e0", "#e6cf75"], other: "#5a4a3d",
+    ramp: ["#2c5a40", "#3f7d58", "#62a77e", "#7ddba3"], empty: "rgba(251,239,224,0.06)",
   },
   day: {
-    primary: "#2d6a4c", context: "#c9cbbf", goal: "rgba(28,30,26,0.45)",
+    primary: "#1f7a52", context: "#c9cbbf", goal: "rgba(28,30,26,0.45)",
     grid: "rgba(28,30,26,0.08)", axis: "rgba(28,30,26,0.6)",
-    series: ["#2d6a4c", "#c0662a", "#3f6f9e", "#b08a1c"], other: "#b9bcb0",
+    series: ["#1f7a52", "#c0662a", "#3f6f9e", "#b08a1c"], other: "#b9bcb0",
     ramp: ["#a9d2b6", "#6fae86", "#3f8460", "#1f4f37"], empty: "rgba(28,30,26,0.07)",
   },
 }

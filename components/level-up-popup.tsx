@@ -18,7 +18,7 @@ export function LevelUpPopup({ newLevel, onClose }: LevelUpPopupProps) {
       id: i,
       x: (Math.random() - 0.5) * 500,
       y: -(Math.random() * 400 + 100),
-      color: ["#2d6a4c","#8fd1a8","#f0a46b","#a8521b","#e6cf75","#ffffff","#5a5e55"][Math.floor(Math.random()*7)],
+      color: ["#1f7a52","#7ddba3","#ffc46b","#a8521b","#e6cf75","#ffffff","#5a5e55"][Math.floor(Math.random()*7)],
       size: Math.random() * 8 + 4,
       delay: Math.random() * 0.4,
     }))
