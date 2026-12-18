@@ -121,7 +121,7 @@ export function MemoryMap() {
   )
 }
 
-/** Noter un chapitre : on voit quand Kanzen le remontra */
+/** Noter un chapitre : on voit quand StudySeal le remontra */
 export function RatingDemo() {
   const base = { stability: 4, last_reviewed: ago(6) }
   const [r, setR] = useState<Rating>("moyen")
@@ -138,7 +138,7 @@ export function RatingDemo() {
         ))}
       </div>
       <p className="rounded-xl bg-surface-2 px-3 py-2.5 text-sm text-ink-2" aria-live="polite">
-        Kanzen te le remontre dans <b className="text-ink">{days} jour{days > 1 ? "s" : ""}</b>, juste avant que tu l'oublies.
+        StudySeal te le remontre dans <b className="text-ink">{days} jour{days > 1 ? "s" : ""}</b>, juste avant que tu l'oublies.
       </p>
     </div>
   )

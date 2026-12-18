@@ -85,7 +85,7 @@ export default function Bienvenue() {
     },
     {
       title: "Ton prochain examen, c'est quand ?",
-      sub: "Kanzen t'affichera le compte à rebours. Tu peux passer cette étape.",
+      sub: "StudySeal t'affichera le compte à rebours. Tu peux passer cette étape.",
       body: (
         <div className="space-y-3">
           <input value={examName} onChange={e => setExamName(e.target.value)} placeholder="ex. Partiels de janvier, Bac blanc…"

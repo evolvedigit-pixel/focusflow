@@ -8,7 +8,7 @@ export function LegalPage({ title, updated, children }: { title: string; updated
       <a href="#texte" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:font-bold">Aller au texte</a>
       <div className="mx-auto max-w-3xl">
         <header className="flex items-center justify-between gap-4">
-          <Link href="/" aria-label="Kanzen, accueil" className="kz-btn"><Logo size={30} /></Link>
+          <Link href="/" aria-label="StudySeal, accueil" className="kz-btn"><Logo size={30} /></Link>
           <Link href="/" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-ink-2 hover:text-ink">
             <ArrowLeft className="h-4 w-4" /> Accueil
           </Link>

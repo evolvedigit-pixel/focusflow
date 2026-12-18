@@ -41,7 +41,7 @@ function Paywall() {
       <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gold-soft text-gold"><Lock className="h-6 w-6" /></span>
       <h1 className="mt-5 font-display text-3xl font-bold text-ink sm:text-4xl">Tes 7 jours d'essai sont terminés</h1>
       <p className="mt-3 text-lg leading-relaxed text-ink-2">
-        Ton programme, ta mémoire chapitre par chapitre et ton historique sont toujours là. Débloque Kanzen une fois pour retrouver ton plan du soir, jusqu'au bac et après.
+        Ton programme, ta mémoire chapitre par chapitre et ton historique sont toujours là. Débloque StudySeal une fois pour retrouver ton plan du soir, jusqu'au bac et après.
       </p>
       <Link href="/payer" className="kz-cta mt-8 inline-flex min-h-14 items-center gap-2 rounded-2xl px-7 text-[17px] font-extrabold">
         Débloquer pour 5 €, une fois <ArrowRight className="h-5 w-5" />

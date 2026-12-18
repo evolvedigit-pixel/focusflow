@@ -1,4 +1,4 @@
-// Rappel quotidien de Kanzen.
+// Rappel quotidien de StudySeal.
 // Appelée chaque heure par pg_cron (voir supabase/migrations/20261207_rappels.sql).
 // Envoie une notification aux élèves dont c'est l'heure de rappel et qui n'ont pas encore révisé.
 import webpush from "npm:web-push@3.6.7"

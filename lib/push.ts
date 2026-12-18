@@ -43,10 +43,10 @@ async function registration() {
 /** Demande la permission et abonne ce navigateur. Renvoie un message d'erreur, ou null si tout va bien. */
 export async function enablePush(): Promise<string | null> {
   const support = pushSupport()
-  if (support === "ios-install") return "Sur iPhone, ajoute d'abord Kanzen à l'écran d'accueil (bouton Partager, puis « Sur l'écran d'accueil »), puis active le rappel depuis l'app."
+  if (support === "ios-install") return "Sur iPhone, ajoute d'abord StudySeal à l'écran d'accueil (bouton Partager, puis « Sur l'écran d'accueil »), puis active le rappel depuis l'app."
   if (support === "unsupported") return "Ce navigateur ne peut pas recevoir de notifications."
   const permission = await Notification.requestPermission()
-  if (permission !== "granted") return "Les notifications sont bloquées. Autorise-les pour Kanzen dans les réglages de ton navigateur."
+  if (permission !== "granted") return "Les notifications sont bloquées. Autorise-les pour StudySeal dans les réglages de ton navigateur."
   try {
     const reg = await registration()
     let sub = await reg.pushManager.getSubscription()
@@ -87,7 +87,7 @@ export async function hasPush(): Promise<boolean> {
 /** Notification d'essai, affichée tout de suite par ce navigateur */
 export async function testNotification() {
   const reg = await registration()
-  await reg.showNotification("Kanzen", {
+  await reg.showNotification("StudySeal", {
     body: "C'est comme ça que ton rappel s'affichera.",
     icon: "/icons/192", tag: "kanzen-test",
   } as NotificationOptions)

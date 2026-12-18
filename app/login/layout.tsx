@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 
 export const metadata: Metadata = {
   title: "Connexion",
-  description: "Connecte-toi à Kanzen pour reprendre tes révisions, ton planning et ton jardin.",
+  description: "Connecte-toi à StudySeal pour reprendre tes révisions, ton planning et ton jardin.",
   alternates: { canonical: "/login" },
 }
 

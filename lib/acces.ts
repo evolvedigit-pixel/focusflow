@@ -1,6 +1,6 @@
 "use client"
 
-// Accès à Kanzen : essai de 7 jours, puis 5 € une fois.
+// Accès à StudySeal : essai de 7 jours, puis 5 € une fois.
 
 import { createClient } from "@/lib/supabase/client"
 

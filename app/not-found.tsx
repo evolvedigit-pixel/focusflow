@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react"
 export default function NotFound() {
   return (
     <div className="flex min-h-screen flex-col px-4 py-6 sm:px-8">
-      <Link href="/" aria-label="Kanzen, accueil" className="kz-btn self-start"><Logo size={30} /></Link>
+      <Link href="/" aria-label="StudySeal, accueil" className="kz-btn self-start"><Logo size={30} /></Link>
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center" data-enter>
         <p className="font-mono text-sm font-bold text-brand">Erreur 404</p>
         <h1 className="mt-3 font-display text-[clamp(2.5rem,7vw,4.5rem)] font-extrabold leading-[0.98] tracking-[-0.035em] text-ink">

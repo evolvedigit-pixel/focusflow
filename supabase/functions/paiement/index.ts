@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
       "line_items[0][quantity]": "1",
       "line_items[0][price_data][currency]": "eur",
       "line_items[0][price_data][unit_amount]": String(PRICE_CENTS),
-      "line_items[0][price_data][product_data][name]": "Kanzen · accès à vie",
+      "line_items[0][price_data][product_data][name]": "StudySeal · accès à vie",
       "line_items[0][price_data][product_data][description]": "Paiement unique, sans abonnement.",
       "metadata[user_id]": user.id,
       "metadata[renonciation_retractation]": new Date().toISOString(),

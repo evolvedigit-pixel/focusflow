@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og"
-import { kanzenLogoDataUri } from "@/lib/brand-svg"
+import { brandLogoDataUri } from "@/lib/brand-svg"
 
 export const size = { width: 180, height: 180 }
 export const contentType = "image/png"
@@ -8,7 +8,7 @@ export const contentType = "image/png"
 export default function AppleIcon() {
   return new ImageResponse(
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={kanzenLogoDataUri(false)} width={180} height={180} alt="" />,
+    <img src={brandLogoDataUri(false)} width={180} height={180} alt="" />,
     size,
   )
 }

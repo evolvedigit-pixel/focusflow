@@ -145,7 +145,7 @@ export default function SettingsPage() {
         <GlassCard className="p-6">
           <h2 className="font-semibold text-white">Ambiance</h2>
           <p className="mb-4 mt-1 text-sm text-white/60">
-            En automatique, Kanzen passe en clair à 6 h et en sombre à 18 h.
+            En automatique, StudySeal passe en clair à 6 h et en sombre à 18 h.
           </p>
           <ThemeToggle />
           <CalmToggle />

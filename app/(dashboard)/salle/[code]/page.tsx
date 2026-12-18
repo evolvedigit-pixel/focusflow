@@ -227,8 +227,8 @@ export default function SallePage() {
   useEffect(() => {
     if (!room) return
     const label = room.status === "idle" ? room.name : `${fmt(left)} · ${room.phase === "break" ? "Pause" : room.name}`
-    document.title = `${label} · Kanzen`
-    return () => { document.title = "Kanzen" }
+    document.title = `${label} · StudySeal`
+    return () => { document.title = "StudySeal" }
   }, [room, left])
 
   // ─── Actions ───────────────────────────────────────────────────────────────
@@ -260,9 +260,9 @@ export default function SallePage() {
 
   async function invite() {
     const url = inviteUrl(code)
-    const text = `Viens réviser avec moi sur Kanzen : « ${room?.name ?? "Salle d'étude"} »`
+    const text = `Viens réviser avec moi sur StudySeal : « ${room?.name ?? "Salle d'étude"} »`
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {
-      try { await navigator.share({ title: "Kanzen", text, url }); return } catch { /* annulé */ }
+      try { await navigator.share({ title: "StudySeal", text, url }); return } catch { /* annulé */ }
     }
     try { await navigator.clipboard.writeText(url) } catch { window.prompt("Copie ce lien :", url); return }
     setCopied(true); setTimeout(() => setCopied(false), 2200)

@@ -31,7 +31,7 @@ function Merci() {
         <h1 className="mt-5 font-display text-3xl font-bold text-ink">On confirme ton paiement…</h1>
       </>)}
       {state === "ok" && (<>
-        <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">Merci ! Kanzen est à toi, pour toujours.</h1>
+        <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">Merci ! StudySeal est à toi, pour toujours.</h1>
         <p className="mt-3 text-lg text-ink-2">Un reçu t'a été envoyé par e-mail par Stripe.</p>
         <Link href="/programme" className="kz-cta mt-8 inline-flex min-h-14 items-center rounded-2xl px-7 text-[17px] font-extrabold">Voir mon plan du jour</Link>
       </>)}

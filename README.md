@@ -1,4 +1,4 @@
-# Kanzen — l'app de révision gamifiée pour étudiants
+# StudySeal — l'app de révision gamifiée pour étudiants
 
 A gamified productivity app with Supabase auth, real-time todos, and a weekly planner.
 

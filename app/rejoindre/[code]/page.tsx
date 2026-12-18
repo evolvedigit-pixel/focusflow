@@ -5,7 +5,7 @@ import { Users, Timer, Sparkles } from "lucide-react"
 import { SkyBackdrop } from "@/components/sky-backdrop"
 import { LogoMark } from "@/components/logo"
 
-// Page publique d'un lien d'invitation : « Léa t'invite à réviser sur Kanzen ».
+// Page publique d'un lien d'invitation : « Léa t'invite à réviser sur StudySeal ».
 // On n'affiche que le nom de la salle, le prénom de l'hôte et le nombre de membres.
 
 type Preview = { name: string; host: string; members: number } | null
@@ -23,7 +23,7 @@ function clean(code: string) { return code.toUpperCase().replace(/[^A-Z0-9]/g, "
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
   const { code } = await params
   const p = await preview(clean(code))
-  const title = p ? `${p.host} t'invite à réviser sur Kanzen` : "Salle d'étude Kanzen"
+  const title = p ? `${p.host} t'invite à réviser sur StudySeal` : "Salle d'étude StudySeal"
   const description = p
     ? `Rejoins « ${p.name} » : un timer partagé pour réviser ensemble, chacun de son côté.`
     : "Un timer partagé pour réviser avec tes amis."
@@ -64,7 +64,7 @@ export default async function RejoindrePage({ params }: { params: Promise<{ code
           <>
             <h1 className="mt-5 text-2xl font-black">Cette salle n'existe plus</h1>
             <p className="mt-3 text-white/70">Le lien est peut-être incomplet, ou la salle a été fermée. Demande un nouveau lien à ton ami.</p>
-            <Link href="/" className="mt-7 flex h-12 w-full items-center justify-center rounded-2xl bg-brand font-bold text-on-brand">Découvrir Kanzen</Link>
+            <Link href="/" className="mt-7 flex h-12 w-full items-center justify-center rounded-2xl bg-brand font-bold text-on-brand">Découvrir StudySeal</Link>
           </>
         )}
       </div>

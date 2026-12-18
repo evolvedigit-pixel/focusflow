@@ -21,7 +21,7 @@ const iso = (t: number) => new Date(t).toISOString()
 const ago = (d: number) => iso(T0 - d * DAY)
 const EASE = [0.22, 1, 0.36, 1] as const
 
-/** Mouvement réduit : préférence du système ou mode calme de Kanzen */
+/** Mouvement réduit : préférence du système ou mode calme de StudySeal */
 function useReducedMotion() {
   const [r, setR] = useState(false)
   useEffect(() => {
@@ -208,7 +208,7 @@ export function HeroDemo() {
           </div>
         </div>
       </div>
-      <p className="mt-3 text-center text-[13px] text-[var(--cream-3)]">Démo en accéléré, calculée par le vrai moteur de Kanzen.</p>
+      <p className="mt-3 text-center text-[13px] text-[var(--cream-3)]">Démo en accéléré, calculée par le vrai moteur de StudySeal.</p>
     </div>
   )
 }
@@ -323,7 +323,7 @@ export function CurveDraw() {
       ))}
       {/* Annotations « stylo rouge » */}
       <motion.g {...fadeIn(2.2)}>
-        <text x={x(2) + 14} y={y(1) - 18} className="lh" fontSize="24" fontWeight="700" fill="var(--seal)">les rappels de Kanzen</text>
+        <text x={x(2) + 14} y={y(1) - 18} className="lh" fontSize="24" fontWeight="700" fill="var(--seal)">les rappels de StudySeal</text>
       </motion.g>
       <motion.g {...fadeIn(1.4)}>
         <text x={x(8)} y={y(0.06) - 12} className="lh" fontSize="24" fontWeight="700" fill="var(--ink-2)">révisé une seule fois…</text>

@@ -1,6 +1,6 @@
 "use client"
 
-// Page d'accueil Kanzen : « Révise ce que tu oublies. »
+// Page d'accueil StudySeal : « Révise ce que tu oublies. »
 // Identité : la nuit d'encre, le papier crème, un seul rouge (le vermillon du sceau).
 // Les démos tournent sur le vrai moteur (lib/memoire.ts). Aucune IA, aucun avis ni chiffre inventé.
 
@@ -9,6 +9,7 @@ import { useEffect, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { ArrowRight, Check, Menu, Minus, Plus, X } from "lucide-react"
 import { LogoMark } from "@/components/logo"
+import { LOGO } from "@/lib/brand-svg"
 import { ProgramCard, RatingDemo, TonightCard } from "@/components/memory-demo"
 import {
   CurveDraw, DayJPanel, GardenTile, HeroDemo, InkManifesto, NightTile, ReinkWord, Rise, RoomTile, SealTile, SealWall, StackedSteps, StickyCta,
@@ -17,12 +18,12 @@ import {
 
 // ── Contenu ──────────────────────────────────────────────────────────────────
 const faqs = [
-  { q: "Comment Kanzen sait ce que j'oublie ?", a: "Par le calcul, sans IA. Chaque chapitre suit la courbe de l'oubli : sa mémoire baisse jour après jour. Quand tu le révises et que tu dis si c'était dur, moyen ou facile, Kanzen recalcule à quelle vitesse tu l'oublies et choisit le bon jour pour te le remontrer." },
+  { q: "Comment StudySeal sait ce que j'oublie ?", a: "Par le calcul, sans IA. Chaque chapitre suit la courbe de l'oubli : sa mémoire baisse jour après jour. Quand tu le révises et que tu dis si c'était dur, moyen ou facile, StudySeal recalcule à quelle vitesse tu l'oublies et choisit le bon jour pour te le remontrer." },
   { q: "Mon programme n'est pas dans la liste.", a: "Les programmes de Terminale sont prêts à cocher. Pour les partiels, un BTS, une prépa ou un concours, tu ajoutes tes chapitres toi-même : un nom suffit." },
-  { q: "Que se passe-t-il après les 7 jours d'essai ?", a: "Ton programme et ton historique restent là, rien n'est effacé. Pour continuer à recevoir ton plan du soir, tu débloques Kanzen pour 5 €, une seule fois. Pas d'abonnement." },
-  { q: "Kanzen fait des fiches ou des résumés à ma place ?", a: "Non. Kanzen ne remplace ni ton cours ni tes fiches. Il te dit quoi revoir et quand ; la révision, c'est toi qui la fais, avec tes supports." },
+  { q: "Que se passe-t-il après les 7 jours d'essai ?", a: "Ton programme et ton historique restent là, rien n'est effacé. Pour continuer à recevoir ton plan du soir, tu débloques StudySeal pour 5 €, une seule fois. Pas d'abonnement." },
+  { q: "StudySeal fait des fiches ou des résumés à ma place ?", a: "Non. StudySeal ne remplace ni ton cours ni tes fiches. Il te dit quoi revoir et quand ; la révision, c'est toi qui la fais, avec tes supports." },
   { q: "Et si je rate un soir ?", a: "Le plan du lendemain se recalcule tout seul. Rien ne se bloque, rien ne se perd : les chapitres les plus urgents remontent en tête." },
-  { q: "Ça marche sur téléphone ?", a: "Oui. Kanzen tourne dans le navigateur de ton téléphone et de ton ordinateur, et s'installe sur l'écran d'accueil comme une appli." },
+  { q: "Ça marche sur téléphone ?", a: "Oui. StudySeal tourne dans le navigateur de ton téléphone et de ton ordinateur, et s'installe sur l'écran d'accueil comme une appli." },
 ]
 
 const included = [
@@ -44,13 +45,13 @@ const steps: Step[] = [
   },
   {
     n: "2", tone: "white", title: "Chaque soir, ton plan.",
-    text: "Kanzen choisit les chapitres qui s'effacent le plus vite, dans le temps que tu as. Pas de liste interminable : juste ce qui compte ce soir.",
+    text: "StudySeal choisit les chapitres qui s'effacent le plus vite, dans le temps que tu as. Pas de liste interminable : juste ce qui compte ce soir.",
     points: ["Blocs de 25 minutes", "Recalculé chaque jour, même si tu rates un soir", "Un clic lance le minuteur"],
     note: "ce soir, pas demain", demo: <TonightCard />,
   },
   {
     n: "3", tone: "night", title: "Dis comment c'était.",
-    text: "Dur, moyen ou facile. Kanzen ajuste la date du prochain rappel : plus c'est facile, plus il s'espace. Au bout de quelques passages, le chapitre est scellé.",
+    text: "Dur, moyen ou facile. StudySeal ajuste la date du prochain rappel : plus c'est facile, plus il s'espace. Au bout de quelques passages, le chapitre est scellé.",
     points: ["Le prochain rappel tombe juste avant l'oubli", "Un sceau quand le chapitre tient plus d'une semaine", "Ta mémoire du programme monte, en direct"],
     note: "essaie, c'est en vrai", demo: <RatingDemo />,
   },
@@ -83,8 +84,8 @@ function Nav() {
     <header className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${solid ? "border-line bg-[rgba(246,245,242,.86)] text-ink backdrop-blur-xl" : "border-transparent bg-transparent text-[#fff]"}`}>
       <a href="#contenu" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-[var(--cream)] focus:px-4 focus:py-2 focus:font-semibold focus:text-[var(--night)]">Aller au contenu</a>
       <div className={`${wrap} flex h-16 items-center justify-between gap-4`}>
-        <Link href="/" aria-label="Kanzen, accueil" className="inline-flex min-h-11 items-center gap-2.5">
-          <span className={`inline-flex rounded-full transition-shadow ${solid ? "" : "shadow-[0_0_0_2px_#fff]"}`}><LogoMark size={30} /></span><span className="ld text-xl font-semibold tracking-tight">kanzen</span>
+        <Link href="/" aria-label="StudySeal, accueil" className="inline-flex min-h-11 items-center gap-2.5">
+          <span className={`inline-flex rounded-full transition-shadow ${solid ? "" : "shadow-[0_0_0_2px_#fff]"}`}><LogoMark size={30} /></span><span className="ld text-xl font-semibold tracking-tight">StudySeal</span>
         </Link>
         <nav aria-label="Principal" className="hidden items-center gap-8 text-[15px] md:flex">
           {links.map(([h, l]) => <a key={h} href={h} className={`kz-link py-2 ${linkCls}`}>{l}</a>)}
@@ -137,7 +138,7 @@ export function Landing({ fontClass = "" }: { fontClass?: string }) {
               Révise ce que<br />tu <ReinkWord>oublies.</ReinkWord>
             </h1>
             <p className="mx-auto mt-7 max-w-2xl text-[clamp(1.05rem,1.6vw,1.25rem)] leading-relaxed text-[var(--cream-2)]">
-              Kanzen suit chacun de tes chapitres et calcule ceux qui s&apos;effacent de ta mémoire. Chaque soir, il te dit quoi revoir, pour arriver au jour J en ayant tout gardé.
+              StudySeal suit chacun de tes chapitres et calcule ceux qui s&apos;effacent de ta mémoire. Chaque soir, il te dit quoi revoir, pour arriver au jour J en ayant tout gardé.
             </p>
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link href="/signup" className="land-btn land-btn-seal w-full sm:w-auto">Construire mon plan <ArrowRight className="land-arrow h-5 w-5" /></Link>
@@ -158,7 +159,7 @@ export function Landing({ fontClass = "" }: { fontClass?: string }) {
             <h2 id="oubli-titre" className={`${kicker} text-[var(--seal)]`}>Le problème</h2>
             <div className="mt-8 max-w-5xl">
               <InkManifesto
-                text="Tu as révisé la guerre froide en novembre. En juin, il t'en reste quoi ? Sans rappel, un cours s'efface en quelques jours. Kanzen calcule, chapitre par chapitre, le bon moment pour le revoir."
+                text="Tu as révisé la guerre froide en novembre. En juin, il t'en reste quoi ? Sans rappel, un cours s'efface en quelques jours. StudySeal calcule, chapitre par chapitre, le bon moment pour le revoir."
                 hot={["bon", "moment"]} />
             </div>
           </div>
@@ -173,7 +174,7 @@ export function Landing({ fontClass = "" }: { fontClass?: string }) {
               <p className="mt-6 max-w-md text-lg leading-relaxed text-ink-2">
                 Hermann Ebbinghaus a mesuré la courbe de l&apos;oubli il y a 140 ans. Le remède est connu : revoir juste avant d&apos;oublier. Le difficile, c&apos;est de savoir quand, pour trente chapitres à la fois.
               </p>
-              <p className="mt-4 max-w-md text-lg font-semibold text-ink">Kanzen fait ce calcul pour toi, chaque jour.</p>
+              <p className="mt-4 max-w-md text-lg font-semibold text-ink">StudySeal fait ce calcul pour toi, chaque jour.</p>
             </Rise>
             <div className="rounded-[32px] border border-line bg-surface p-5 sm:p-8">
               <CurveDraw />
@@ -186,7 +187,7 @@ export function Landing({ fontClass = "" }: { fontClass?: string }) {
           <div className={wrap}>
             <Rise className="mx-auto max-w-3xl text-center">
               <p className={`${kicker} text-[var(--seal)]`}>Comment ça marche</p>
-              <h2 id="methode-titre" className={`${h2} mt-5`}>Trois gestes. Le reste, c&apos;est Kanzen.</h2>
+              <h2 id="methode-titre" className={`${h2} mt-5`}>Trois gestes. Le reste, c&apos;est StudySeal.</h2>
             </Rise>
             <div className="mt-16">
               <StackedSteps steps={steps} />
@@ -201,7 +202,7 @@ export function Landing({ fontClass = "" }: { fontClass?: string }) {
               <p className={`${kicker} text-[#fff]`}>Le jour J</p>
               <h2 id="jourj-titre" className="ld mt-5 text-[clamp(2.4rem,5.6vw,4.6rem)] font-semibold leading-[0.98] text-[var(--cream)]">Sache dès aujourd&apos;hui si tu seras prêt.</h2>
               <p className="mt-6 max-w-md text-lg leading-relaxed text-[var(--cream-2)]">
-                Kanzen projette ton rythme jusqu&apos;à l&apos;examen. Si le compte n&apos;y est pas, tu le vois maintenant, pas la veille. Bouge le curseur.
+                StudySeal projette ton rythme jusqu&apos;à l&apos;examen. Si le compte n&apos;y est pas, tu le vois maintenant, pas la veille. Bouge le curseur.
               </p>
             </Rise>
             <div className="land-night-box"><DayJPanel /></div>
@@ -215,7 +216,7 @@ export function Landing({ fontClass = "" }: { fontClass?: string }) {
               <p className={`${kicker} text-[var(--seal)]`}>Le sceau</p>
               <h2 id="sceau-titre" className={`${h2} mt-5`}>La preuve que c&apos;est acquis.</h2>
               <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-ink-2">
-                Quand un chapitre tient plus d&apos;une semaine sans rappel, Kanzen y pose un sceau vermillon. Ton objectif : sceller tout le programme avant le jour J.
+                Quand un chapitre tient plus d&apos;une semaine sans rappel, StudySeal y pose un sceau vermillon. Ton objectif : sceller tout le programme avant le jour J.
               </p>
             </Rise>
             <div className="mx-auto mt-16 max-w-4xl rounded-[32px] border border-line bg-surface p-6 sm:p-10">
@@ -269,7 +270,7 @@ export function Landing({ fontClass = "" }: { fontClass?: string }) {
                 <h3 className="ld text-2xl font-semibold text-ink">L&apos;essai</h3>
                 <p className="mt-4 flex items-end gap-2"><span className="ld text-6xl font-semibold leading-none text-ink">0 €</span><span className="pb-1.5 text-ink-2">pendant 7 jours</span></p>
                 <ul className="mt-7 space-y-3 text-[15px] text-ink">
-                  {["Tout Kanzen, sans limite", "Sans carte bancaire", "Ton programme reste à toi, même sans payer"].map(t => (
+                  {["Tout StudySeal, sans limite", "Sans carte bancaire", "Ton programme reste à toi, même sans payer"].map(t => (
                     <li key={t} className="flex items-start gap-3"><Check className="mt-0.5 h-5 w-5 flex-shrink-0 text-brand" aria-hidden />{t}</li>
                   ))}
                 </ul>
@@ -278,7 +279,7 @@ export function Landing({ fontClass = "" }: { fontClass?: string }) {
                 <span aria-hidden className="ld absolute right-6 top-6 flex h-16 w-16 rotate-[-10deg] items-center justify-center rounded-[22%] land-stamp-grad text-[13px] font-semibold uppercase leading-tight tracking-[0.06em] text-[#fff8ee]">
                   <span className="absolute inset-[9%] rounded-[16%] border-[1.5px] border-[#fff8ee]/70" />À vie
                 </span>
-                <h3 className="ld text-2xl font-semibold text-[var(--cream)]">Kanzen</h3>
+                <h3 className="ld text-2xl font-semibold text-[var(--cream)]">StudySeal</h3>
                 <p className="mt-4 flex items-end gap-2"><span className="ld text-6xl font-semibold leading-none text-[var(--cream)]">5 €</span><span className="pb-1.5 text-[var(--cream-2)]">une seule fois</span></p>
                 <ul className="mt-7 grid gap-3 text-[15px] text-[var(--cream)]">
                   {included.map(t => (
@@ -329,13 +330,13 @@ export function Landing({ fontClass = "" }: { fontClass?: string }) {
 
         {/* ── APPEL FINAL ── */}
         <section id="fin" aria-labelledby="final-titre" className="land-night land-final relative isolate overflow-hidden py-28 sm:py-40">
-          <p aria-hidden lang="ja" className="pointer-events-none absolute -right-6 top-1/2 -z-10 -translate-y-1/2 select-none text-[clamp(11rem,30vw,26rem)] font-bold leading-none text-[rgba(212,47,11,.2)]">完全</p>
+          <svg aria-hidden="true" viewBox="0 0 100 100" className="pointer-events-none absolute -right-16 top-1/2 -z-10 h-[clamp(14rem,34vw,30rem)] w-[clamp(14rem,34vw,30rem)] -translate-y-1/2 select-none"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(212,47,11,.22)" strokeWidth="3" /><circle cx="50" cy="50" r="39" fill="none" stroke="rgba(212,47,11,.16)" strokeWidth="1.6" /><path d={LOGO.s} fill="none" stroke="rgba(212,47,11,.22)" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
           <div className={`${wrap} relative`}>
             <Rise>
               <h2 id="final-titre" className="ld max-w-4xl text-[clamp(2.8rem,8vw,6.8rem)] font-semibold leading-[0.94] tracking-[-0.045em] text-[var(--cream)]">
                 Ce soir, tu sauras <span className="land-grad-text">quoi réviser.</span>
               </h2>
-              <p className="mt-6 max-w-lg text-lg text-[var(--cream-2)]">Ton plan est prêt deux minutes après l&apos;inscription. Kanzen veut dire « complet » en japonais.</p>
+              <p className="mt-6 max-w-lg text-lg text-[var(--cream-2)]">Ton plan est prêt deux minutes après l&apos;inscription. Chaque chapitre revu au bon moment finit scellé.</p>
               <div className="mt-10 flex flex-col gap-3 sm:flex-row">
                 <Link href="/signup" className="land-btn land-btn-seal">Construire mon plan <ArrowRight className="land-arrow h-5 w-5" /></Link>
                 <Link href="/login" className="land-btn land-btn-ghost-dark">J&apos;ai déjà un compte</Link>
@@ -347,9 +348,9 @@ export function Landing({ fontClass = "" }: { fontClass?: string }) {
 
       {/* Données structurées pour Google : l'application + la FAQ */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([
-        { "@context": "https://schema.org", "@type": "WebApplication", name: "Kanzen", applicationCategory: "EducationalApplication",
+        { "@context": "https://schema.org", "@type": "WebApplication", name: "StudySeal", applicationCategory: "EducationalApplication",
           operatingSystem: "Web", inLanguage: "fr",
-          description: "Planning de révision pour le bac et les partiels : Kanzen calcule chaque jour les chapitres que tu es en train d'oublier et te dit quoi revoir.",
+          description: "Planning de révision pour le bac et les partiels : StudySeal calcule chaque jour les chapitres que tu es en train d'oublier et te dit quoi revoir.",
           offers: { "@type": "Offer", price: "5", priceCurrency: "EUR" } },
         { "@context": "https://schema.org", "@type": "FAQPage",
           mainEntity: faqs.map(f => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
@@ -358,7 +359,7 @@ export function Landing({ fontClass = "" }: { fontClass?: string }) {
       <footer className="land-night border-t border-[var(--hair)] pb-28 pt-14 sm:pb-16">
         <div className={`${wrap} grid gap-10 sm:grid-cols-[1.4fr_1fr_1fr]`}>
           <div>
-            <span className="inline-flex items-center gap-2.5"><LogoMark size={30} /><span className="ld text-xl font-semibold">kanzen</span></span>
+            <span className="inline-flex items-center gap-2.5"><LogoMark size={30} /><span className="ld text-xl font-semibold">StudySeal</span></span>
             <p className="mt-3 max-w-xs text-sm text-[var(--cream-2)]">Le planning de révision qui sait ce que tu oublies.</p>
           </div>
           <nav aria-label="Produit" className="flex flex-col text-sm text-[var(--cream-2)]">
@@ -373,7 +374,7 @@ export function Landing({ fontClass = "" }: { fontClass?: string }) {
             <Link href="/conditions" className="inline-flex min-h-11 items-center hover:text-[var(--cream)]">Conditions d&apos;utilisation</Link>
           </nav>
         </div>
-        <p className={`${wrap} mt-10 text-sm text-[var(--cream-3)]`}>© {new Date().getFullYear()} Kanzen</p>
+        <p className={`${wrap} mt-10 text-sm text-[var(--cream-3)]`}>© {new Date().getFullYear()} StudySeal</p>
       </footer>
 
       <StickyCta />

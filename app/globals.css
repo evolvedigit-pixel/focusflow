@@ -143,7 +143,7 @@ html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 /* ════════════════════════════════════════════════════════════════════════════
-   Kanzen : « Cosy »
+   StudySeal : « Cosy »
    Crème chaud, encre brune, vermillon du sceau pour la marque et l'action, vert = mémoire solide, or = à revoir.
    Thème posé sur <html data-theme="day|night"> par lib/theme.ts.
    ════════════════════════════════════════════════════════════════════════════ */

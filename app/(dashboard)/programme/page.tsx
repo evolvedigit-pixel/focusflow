@@ -68,7 +68,7 @@ function Setup({ initial, onDone, onCancel }: { initial: Programme; onDone: (p: 
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6">
       <header>
         <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">{onCancel ? "Modifier mon programme" : "Construis ton plan"}</h1>
-        <p className="mt-2 text-ink-2">Deux minutes. Kanzen s'occupe ensuite de te dire quoi revoir chaque soir.</p>
+        <p className="mt-2 text-ink-2">Deux minutes. StudySeal s'occupe ensuite de te dire quoi revoir chaque soir.</p>
       </header>
 
       <section className={`${card} space-y-5 p-5 sm:p-6`} aria-labelledby="s1">

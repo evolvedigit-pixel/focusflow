@@ -124,7 +124,7 @@ export function RevisionSettings() {
         )}
         {(pushMsg || (ios && !reminderOn)) && (
           <p className="mt-3 flex gap-2 text-sm text-white/70"><Info className="mt-0.5 h-4 w-4 flex-shrink-0 text-gold" />
-            {pushMsg ?? "Sur iPhone, ajoute d'abord Kanzen à l'écran d'accueil (bouton Partager, puis « Sur l'écran d'accueil »), puis active le rappel depuis l'app."}</p>
+            {pushMsg ?? "Sur iPhone, ajoute d'abord StudySeal à l'écran d'accueil (bouton Partager, puis « Sur l'écran d'accueil »), puis active le rappel depuis l'app."}</p>
         )}
         {prefs.reminder.on && pushOn === false && !pushMsg && (
           <p className="mt-3 text-sm text-white/60">Ton rappel est activé sur un autre appareil. Active-le ici pour le recevoir aussi.</p>

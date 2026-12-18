@@ -62,7 +62,7 @@ export function ChapterBar({ ready, prog, chapter, plan, choose, locked }:
     return (
       <Link href="/programme" className="kz-lift flex w-full max-w-md items-center gap-3 rounded-2xl border border-dashed border-line-strong bg-surface/60 p-3.5 text-left">
         <Route className="h-5 w-5 flex-shrink-0 text-brand" />
-        <span className="min-w-0 flex-1 text-sm"><b className="block text-ink">Révise un chapitre précis</b><span className="text-ink-2">Crée ton programme : Kanzen choisira quoi revoir ce soir.</span></span>
+        <span className="min-w-0 flex-1 text-sm"><b className="block text-ink">Révise un chapitre précis</b><span className="text-ink-2">Crée ton programme : StudySeal choisira quoi revoir ce soir.</span></span>
         <ArrowRight className="h-4 w-4 text-ink-2" />
       </Link>
     )
@@ -89,7 +89,7 @@ export function ChapterBar({ ready, prog, chapter, plan, choose, locked }:
   const options = plan.length ? plan : prog.chapters.slice().sort((a, b) => retention(a) - retention(b)).slice(0, 3)
   return (
     <div className="w-full max-w-xl text-center">
-      <p className="mb-2 text-sm font-bold text-ink-2">{plan.length ? "Ce soir, Kanzen te propose" : "Rien d'urgent ce soir. Si tu veux prendre de l'avance"}</p>
+      <p className="mb-2 text-sm font-bold text-ink-2">{plan.length ? "Ce soir, StudySeal te propose" : "Rien d'urgent ce soir. Si tu veux prendre de l'avance"}</p>
       <div className="flex flex-wrap justify-center gap-2">
         {options.map(c => (
           <button key={c.id} onClick={() => choose(c.id)}
