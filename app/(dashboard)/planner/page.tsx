@@ -530,7 +530,7 @@ function TaskForm({ values, onChange, onSubmit, onCancel, label }: {
                       className={cn("w-9 h-9 rounded-xl text-xs font-bold transition-all",
                         isMain ? "cursor-not-allowed opacity-60" : "hover:scale-105")}
                       style={isMain ? {
-                        background:"var(--brand)", color:"#fff"
+                        background:"var(--brand)", color:"var(--on-brand)"
                       } : isSelected ? {
                         background:"color-mix(in srgb, var(--brand) 30%, transparent)", color:"var(--brand)", border:"1px solid color-mix(in srgb, var(--brand) 50%, transparent)"
                       } : {

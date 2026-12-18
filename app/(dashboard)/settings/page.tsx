@@ -184,7 +184,7 @@ export default function SettingsPage() {
             </div>
             <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}
               onClick={handleChangeEmail} disabled={savingEmail || !newEmail}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-40 transition-all"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-on-brand disabled:opacity-40 transition-all"
               style={{ background:"var(--brand)", boxShadow:"0 4px 16px color-mix(in srgb, var(--brand) 30%, transparent)" }}>
               {savingEmail ? <Loader2 size={14} className="animate-spin"/> : <Check size={14}/>}
               {savingEmail ? "Envoi..." : "Mettre à jour l'email"}

@@ -203,7 +203,7 @@ export default function ProfilePage() {
                   {avatarUrl ? (
                     <img src={avatarUrl} alt="avatar" className="w-full h-full object-cover"/>
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-3xl font-bold text-white">{initials}</div>
+                    <div className="w-full h-full flex items-center justify-center text-3xl font-bold text-on-brand">{initials}</div>
                   )}
                 </div>
                 {uploadingPhoto && (

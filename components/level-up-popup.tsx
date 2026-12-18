@@ -128,7 +128,7 @@ export function LevelUpPopup({ newLevel, onClose }: LevelUpPopupProps) {
             <motion.button
               whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
               onClick={onClose}
-              className="px-8 py-3 rounded-xl text-sm font-bold text-white"
+              className="px-8 py-3 rounded-xl text-sm font-bold text-on-brand"
               style={{ background: "var(--brand)",
                 boxShadow: "0 4px 20px color-mix(in srgb, var(--brand) 50%, transparent)" }}>
               Continuer 🚀

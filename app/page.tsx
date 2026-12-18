@@ -5,11 +5,12 @@ import { useEffect, useState } from "react"
 import { motion } from "framer-motion"
 import {
   ArrowRight, Timer, Trophy, BarChart3, Zap, Target, Flame, BookOpen,
-  CheckSquare, Calendar, ChevronDown, Check, GraduationCap, Lightbulb, Flower2,
+  CheckSquare, Calendar, ChevronDown, Check, GraduationCap, Lightbulb, Flower2, Coins,
 } from "lucide-react"
 import { Logo } from "@/components/logo"
 import { SkyBackdrop } from "@/components/sky-backdrop"
 import { TownDemo } from "@/components/town-demo"
+import { HeroGarden } from "@/components/hero-garden"
 
 // ── Contenu ──────────────────────────────────────────────────────────────────
 const highlights = [
@@ -189,21 +190,21 @@ export default function LandingPage() {
           </motion.div>
 
           <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.7 }}
-            className="relative mx-auto mt-16 max-w-5xl">
-            <BrowserFrame src="/landing/dashboard.jpg" alt="La page Aujourd'hui de Kanzen : plan du jour, quêtes et semaine" priority />
+            className="relative mx-auto mt-14 max-w-4xl">
+            <HeroGarden />
             <div className="absolute -bottom-6 -left-2 rounded-2xl border border-white/[0.1] bg-surface/95 p-4 shadow-2xl backdrop-blur-xl sm:-left-8">
               <LiveTimer />
             </div>
-            <div className="absolute -right-2 -top-5 hidden rounded-2xl border border-amber-300/25 bg-surface/95 px-4 py-3 text-sm font-bold text-amber-300 shadow-2xl sm:-right-6 sm:block">
-              +40 XP · Quête accomplie
+            <div className="absolute -right-2 -top-5 flex items-center gap-2 rounded-2xl border border-amber-300/25 bg-surface/95 px-4 py-3 text-sm font-bold text-gold shadow-2xl sm:-right-6">
+              <Coins className="h-4 w-4" /> +75 pièces · 50 min de focus
             </div>
           </motion.div>
         </div>
       </section>
 
       {/* ── FONCTIONNALITÉS (alternées, parcours en Z) ── */}
-      <section id="fonctionnalites" className="relative scroll-mt-20 px-5 py-24">
-        <div className="mx-auto max-w-6xl space-y-28">
+      <section id="fonctionnalites" className="relative scroll-mt-20 px-5 py-20 sm:py-24">
+        <div className="mx-auto max-w-6xl space-y-24">
           {highlights.map((f, i) => (
             <div key={f.title} className="reveal grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
               <div className={i % 2 === 1 ? "min-w-0 lg:order-2" : "min-w-0"}>
@@ -241,9 +242,9 @@ export default function LandingPage() {
       </section>
 
       {/* ── POUR LES ÉTUDIANTS ── */}
-      <section className="relative px-5 py-24">
+      <section className="relative px-5 py-14 sm:py-16">
         <div className="mx-auto max-w-6xl">
-          <div className="reveal mb-14 text-center">
+          <div className="reveal mb-10 text-center">
             <h2 className={h2} style={sora}>Pensé pour tes <span className="text-orange-300">révisions</span></h2>
             <p className="mx-auto mt-4 max-w-xl text-white/60">Que tu prépares tes partiels, le bac ou un concours, Kanzen t'aide à travailler régulièrement.</p>
           </div>
@@ -260,9 +261,9 @@ export default function LandingPage() {
       </section>
 
       {/* ── FAQ ── */}
-      <section id="faq" className="relative scroll-mt-20 px-5 py-24">
+      <section id="faq" className="relative scroll-mt-20 px-5 py-14 sm:py-16">
         <div className="mx-auto max-w-3xl">
-          <h2 className={`reveal mb-12 text-center ${h2}`} style={sora}>Questions fréquentes</h2>
+          <h2 className={`reveal mb-10 text-center ${h2}`} style={sora}>Questions fréquentes</h2>
           <div className="space-y-3">
             {faqs.map(f => (
               <details key={f.q} className="reveal group rounded-2xl border border-white/[0.08] bg-white/[0.03] px-6 py-4 open:bg-white/[0.05]">
@@ -278,12 +279,12 @@ export default function LandingPage() {
       </section>
 
       {/* ── APPEL FINAL ── */}
-      <section className="relative px-5 py-24">
-        <div className="reveal mx-auto max-w-3xl rounded-3xl border border-violet-400/20 p-10 text-center sm:p-14"
+      <section className="relative px-5 pb-20 pt-14 sm:pb-24 sm:pt-16">
+        <div className="reveal mx-auto max-w-3xl rounded-3xl border border-violet-400/20 px-6 py-10 text-center sm:p-14"
           style={{ background: "radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--brand) 25%, transparent), color-mix(in srgb, var(--color-white) 2%, transparent) 70%)" }}>
           <h2 className={h2} style={sora}>Ta prochaine session commence maintenant.</h2>
           <p className="mx-auto mt-4 max-w-lg text-white/60">Crée ton compte en 30 secondes, choisis tes matières et lance 10 minutes de focus.</p>
-          <Link href="/signup" className="mt-8 inline-flex h-14 items-center gap-2 rounded-2xl bg-brand px-8 font-bold text-on-brand shadow-[0_10px_40px_color-mix(in srgb, var(--brand) 45%, transparent)] hover:bg-brand-hover">
+          <Link href="/signup" className="mt-8 inline-flex h-14 items-center gap-2 whitespace-nowrap rounded-2xl bg-brand px-7 font-bold text-on-brand shadow-[0_10px_40px_color-mix(in srgb, var(--brand) 45%, transparent)] hover:bg-brand-hover">
             Commencer gratuitement <ArrowRight className="h-5 w-5" />
           </Link>
           <p className="mt-4 text-xs text-white/65">Aucune carte bancaire · Aucun engagement</p>
@@ -292,16 +293,24 @@ export default function LandingPage() {
 
       <StickyMobileCta />
 
+      {/* Données structurées pour Google : l'application + la FAQ (peut donner des résultats enrichis) */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([
+        { "@context": "https://schema.org", "@type": "WebApplication", name: "Kanzen", applicationCategory: "EducationalApplication",
+          operatingSystem: "Web", inLanguage: "fr", description: "Timer Pomodoro, jardin japonais à construire avec tes sessions de focus, XP, séries, planning et classement pour réviser régulièrement." },
+        { "@context": "https://schema.org", "@type": "FAQPage",
+          mainEntity: faqs.map(f => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+      ]) }} />
+
       {/* ── PIED DE PAGE ── */}
       <footer className="border-t border-white/[0.06] px-5 py-10 pb-24 sm:pb-10">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <Logo size={30} textClassName="text-base" />
-          <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/50">
-            <a href="#fonctionnalites" className="transition-colors hover:text-white">Fonctionnalités</a>
-            <a href="#faq" className="transition-colors hover:text-white">FAQ</a>
-            <Link href="/mentions-legales" className="transition-colors hover:text-white">Mentions légales</Link>
-            <Link href="/confidentialite" className="transition-colors hover:text-white">Confidentialité</Link>
-            <Link href="/conditions" className="transition-colors hover:text-white">Conditions</Link>
+          <nav className="flex flex-wrap gap-x-6 text-sm text-white/50" aria-label="Pied de page">
+            <a href="#fonctionnalites" className="inline-flex min-h-11 items-center transition-colors hover:text-white">Fonctionnalités</a>
+            <a href="#faq" className="inline-flex min-h-11 items-center transition-colors hover:text-white">FAQ</a>
+            <Link href="/mentions-legales" className="inline-flex min-h-11 items-center transition-colors hover:text-white">Mentions légales</Link>
+            <Link href="/confidentialite" className="inline-flex min-h-11 items-center transition-colors hover:text-white">Confidentialité</Link>
+            <Link href="/conditions" className="inline-flex min-h-11 items-center transition-colors hover:text-white">Conditions</Link>
           </nav>
           <p className="text-sm text-white/65">© {new Date().getFullYear()} Kanzen</p>
         </div>

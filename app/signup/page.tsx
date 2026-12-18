@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { GlassCard } from "@/components/ui/glass-card"
 import { currentNext } from "@/lib/next-path"
+import { GoogleButton, fieldLabel } from "@/components/google-button"
 
 export default function SignupPage() {
   const [name, setName] = useState("")
@@ -89,6 +90,7 @@ export default function SignupPage() {
         </div>
 
         <GlassCard className="p-8" glow="purple">
+          <GoogleButton />
           <form onSubmit={handleSignup} className="space-y-4">
             {error && (
               <div className="rounded-xl bg-red-500/10 border border-red-500/20 px-4 py-3 text-sm text-red-400">
@@ -97,11 +99,11 @@ export default function SignupPage() {
             )}
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-muted-foreground">Prénom</label>
+              <label htmlFor="signup-name" className={fieldLabel}>Prénom</label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  type="text"
+                  id="signup-name" type="text" autoComplete="given-name"
                   placeholder="Ton prénom"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -112,11 +114,11 @@ export default function SignupPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-muted-foreground">Email</label>
+              <label htmlFor="signup-email" className={fieldLabel}>Email</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  type="email"
+                  id="signup-email" type="email" autoComplete="email"
                   placeholder="toi@exemple.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -127,11 +129,11 @@ export default function SignupPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-muted-foreground">Mot de passe</label>
+              <label htmlFor="signup-password" className={fieldLabel}>Mot de passe</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  type={showPassword ? "text" : "password"}
+                  id="signup-password" type={showPassword ? "text" : "password"} autoComplete="new-password"
                   placeholder="8 caractères minimum"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -142,6 +144,7 @@ export default function SignupPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white transition-colors"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

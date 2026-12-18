@@ -67,7 +67,7 @@ export default function NotFound() {
           className="flex items-center justify-center gap-3 flex-wrap">
           <Link href="/dashboard">
             <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
-              className="flex items-center gap-2 h-11 px-6 rounded-xl text-sm font-bold text-white"
+              className="flex items-center gap-2 h-11 px-6 rounded-xl text-sm font-bold text-on-brand"
               style={{ background:"var(--brand)", boxShadow:"0 8px 24px color-mix(in srgb, var(--brand) 35%, transparent)" }}>
               <Home className="h-4 w-4"/> Retour au dashboard
             </motion.button>

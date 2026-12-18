@@ -30,11 +30,12 @@ const description =
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Kanzen — Révise mieux, pas plus",
+    default: "Kanzen — App de révision Pomodoro avec un jardin japonais",
     template: "%s · Kanzen",
   },
   description,
   applicationName: "Kanzen",
+  alternates: { canonical: "/" },
   appleWebApp: { capable: true, title: "Kanzen", statusBarStyle: "default" },
   keywords: ["pomodoro", "révisions", "jardin zen", "motivation", "étudiant", "concentration", "productivité", "habitudes", "planning"],
   openGraph: {
