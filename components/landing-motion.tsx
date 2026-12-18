@@ -38,7 +38,7 @@ export function ReinkWord({ children }: { children: ReactNode }) {
   const reduce = useReducedMotion()
   return (
     <span className="relative inline-block">
-      <motion.span className="relative z-10 inline-block text-[var(--seal-hi)]"
+      <motion.span className="relative z-10 inline-block text-[var(--pop)]"
         initial={reduce ? false : { opacity: 0.18, filter: "blur(6px)" }}
         animate={{ opacity: 1, filter: "blur(0px)" }}
         transition={{ duration: 1.3, delay: 0.55, ease: EASE }}>
@@ -46,7 +46,7 @@ export function ReinkWord({ children }: { children: ReactNode }) {
       </motion.span>
       {/* Coup de pinceau sous le mot */}
       <svg aria-hidden viewBox="0 0 400 40" preserveAspectRatio="none" className="absolute -bottom-[0.12em] left-[-2%] h-[0.28em] w-[104%]">
-        <motion.path d="M6 26 C 90 10, 170 30, 250 18 S 360 12, 394 20" fill="none" stroke="var(--seal-hi)" strokeWidth="9" strokeLinecap="round"
+        <motion.path d="M6 26 C 90 10, 170 30, 250 18 S 360 12, 394 20" fill="none" stroke="var(--pop)" strokeWidth="9" strokeLinecap="round"
           initial={reduce ? false : { pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 0.9 }}
           transition={{ duration: 0.9, delay: 1.25, ease: EASE }} />
       </svg>
@@ -122,7 +122,7 @@ export function HeroDemo() {
   return (
     <div ref={ref} className="relative mx-auto w-full max-w-5xl">
       {/* Halo vermillon derrière la fenêtre */}
-      <div aria-hidden className="absolute -inset-x-10 -top-10 bottom-10 -z-10 rounded-[48px] bg-[radial-gradient(60%_60%_at_50%_40%,rgba(200,64,31,.35),transparent_70%)] blur-2xl" />
+      <div aria-hidden className="absolute -inset-x-10 -top-10 bottom-10 -z-10 rounded-[48px] bg-[radial-gradient(60%_60%_at_50%_40%,rgba(0,0,0,.35),transparent_70%)] blur-2xl" />
       <div className="overflow-hidden rounded-[22px] border border-[var(--hair)] bg-[var(--night-2)] shadow-[0_40px_120px_-40px_rgba(0,0,0,.8)] sm:rounded-[28px]">
         {/* Barre de l'appli */}
         <div className="flex items-center justify-between gap-3 border-b border-[var(--hair)] px-4 py-3 sm:px-6">
@@ -241,13 +241,13 @@ export function SubjectMarquee() {
         <div className="land-marquee flex w-max gap-8 pr-8" data-paused={paused ? "1" : "0"}>
           {[...items, ...items].map((t, i) => (
             <span key={i} className="flex items-center gap-8 whitespace-nowrap text-[15px] font-medium text-[var(--cream-2)]">
-              {t}<span className="h-1.5 w-1.5 rotate-45 bg-[var(--seal-hi)]" />
+              {t}<span className="h-1.5 w-1.5 rotate-45 bg-[var(--pop)]" />
             </span>
           ))}
         </div>
       </div>
       <button type="button" onClick={() => setPaused(p => !p)} aria-label={paused ? "Relancer le défilement" : "Arrêter le défilement"}
-        className="absolute right-2 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--night)] text-[var(--cream-2)] hover:text-[var(--cream)]">
+        className="absolute right-2 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--red-deep)] text-[#fff]">
         {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
       </button>
     </div>
@@ -258,7 +258,7 @@ export function SubjectMarquee() {
 function Word({ w, i, n, p, hot }: { w: string; i: number; n: number; p: MotionValue<number>; hot: boolean }) {
   const a = (i / n) * 0.78
   const opacity = useTransform(p, [a, a + 0.08], [0.16, 1])
-  return <motion.span style={{ opacity }} className={hot ? "text-[var(--seal)]" : undefined}>{w} </motion.span>
+  return <motion.span style={{ opacity }}><span className={hot ? "land-mark" : undefined}>{w}</span> </motion.span>
 }
 
 export function InkManifesto({ text, hot }: { text: string; hot: string[] }) {
@@ -271,7 +271,7 @@ export function InkManifesto({ text, hot }: { text: string; hot: string[] }) {
     <div ref={ref} className="relative">
       <p className="ld text-[clamp(1.9rem,4.6vw,4rem)] font-semibold leading-[1.08] text-ink">
         {reduce
-          ? words.map((w, i) => <span key={i} className={hotSet.has(w) ? "text-[var(--seal)]" : undefined}>{w} </span>)
+          ? words.map((w, i) => <span key={i}><span className={hotSet.has(w) ? "land-mark" : undefined}>{w}</span> </span>)
           : words.map((w, i) => <Word key={i} w={w} i={i} n={words.length} p={scrollYProgress} hot={hotSet.has(w)} />)}
       </p>
     </div>
@@ -499,7 +499,7 @@ export function NightTile() {
     <div aria-hidden className={`flex h-20 items-center justify-between rounded-2xl px-5 transition-colors duration-700 ${night ? "bg-[#1c1611] text-[#fbefe0]" : "bg-[#fff8ee] text-[#2b2118]"}`}>
       <span className="ld text-lg font-semibold">{night ? "Mode soir" : "Mode jour"}</span>
       <span className={`relative flex h-8 w-14 items-center rounded-full px-1 transition-colors duration-700 ${night ? "bg-[#ef6a4b]" : "bg-[#e9dcc8]"}`}>
-        <motion.span layout transition={{ type: "spring", stiffness: 500, damping: 30 }} className={`flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#2b2118] ${night ? "ml-auto" : ""}`}>
+        <motion.span layout transition={{ type: "spring", stiffness: 500, damping: 30 }} className={`flex h-6 w-6 items-center justify-center rounded-full bg-[#fff] text-[#2b2118] ${night ? "ml-auto" : ""}`}>
           {night ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
         </motion.span>
       </span>

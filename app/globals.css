@@ -666,19 +666,53 @@ html[data-calm="1"] .animate-pulse { animation: none; }
    Nuit d'encre, crème, un seul rouge : le vermillon du sceau.
    Titres : Bricolage Grotesque · texte : Geist · annotations « stylo rouge » : Caveat. */
 .kz-land {
-  --night: #15100c;
-  --night-2: #201812;
-  --night-3: #2b2119;
-  --cream: #f7efe3;
-  --cream-2: rgba(247, 239, 227, 0.76);
-  --cream-3: rgba(247, 239, 227, 0.52);
-  --hair: rgba(247, 239, 227, 0.13);
-  --seal-hi: #f0704f; /* vermillon lisible sur la nuit : 6,3:1 */
-  --moss: #8fdcae;    /* « solide » sur la nuit */
+  /* Toujours clair et neutre, quel que soit le thème de l'appli */
+  --night: #0f0f10;
+  --night-2: #18181b;
+  --night-3: #232327;
+  --cream: #ffffff;
+  --cream-2: rgba(255, 255, 255, 0.8);
+  --cream-3: rgba(255, 255, 255, 0.62);
+  --hair: rgba(255, 255, 255, 0.14);
+  --seal-hi: #ff6a3d;   /* vermillon lisible sur le noir : 6,5:1 */
+  --moss: #8fdcae;
+  --red: #d42f0b;       /* le grand aplat : blanc dessus 5:1 */
+  --red-deep: #a92406;
+  --pop: #ffd400;       /* jaune « surligneur », jamais en texte sur fond clair */
+  --paper: #f6f5f2;
+  --surface: #ffffff;
+  --surface-2: #efeee9;
+  --muted: #e9e7e1;
+  --ink: #121110;
+  --ink-2: #56514b;
+  --ink-3: #8a847c;
+  --ink-fade: rgba(18, 17, 16, 0.28);
+  --line: rgba(18, 17, 16, 0.1);
+  --line-strong: rgba(18, 17, 16, 0.22);
+  --brand: #121110;
+  --brand-soft: #e9e7e1;
+  --on-brand: #ffffff;
+  --seal: #d42f0b;
+  --seal-stamp: #d42f0b;
+  --gold: #9a5b00;
+  --gold-soft: #fff0c2;
+  --cta: #d42f0b;
+  --cta-hover: #a92406;
+  --on-cta: #ffffff;
+  --cta-soft: #fde3da;
+  --leaf: #2f9e6b;
+  --card: #ffffff;
+  --border: rgba(18, 17, 16, 0.1);
+  --shadow: 0 1px 0 rgba(0,0,0,.03), 0 10px 30px -14px rgba(0,0,0,.25);
   font-family: var(--font-land-sans), system-ui, sans-serif;
   background: var(--paper);
   color: var(--ink);
 }
+.kz-land .land-red { background: radial-gradient(120% 80% at 50% 0%, var(--red) 0%, var(--red) 55%, var(--red-deep) 100%); color: #fff; --cream-2: rgba(255,255,255,.92); --cream-3: rgba(255,255,255,.9); --hair: rgba(255,255,255,.28); }
+.kz-land .land-red .land-btn-seal { background: var(--night); color: #fff; box-shadow: 0 14px 30px -14px rgba(0,0,0,.7); }
+.kz-land .land-red .land-btn-seal:hover { background: #000; }
+.kz-land .land-red .land-night-box { --cream-2: rgba(255,255,255,.8); --cream-3: rgba(255,255,255,.62); --hair: rgba(255,255,255,.14); }
+.kz-land .land-mark { background: linear-gradient(transparent 58%, var(--pop) 58%, var(--pop) 92%, transparent 92%); padding: 0 .06em; }
 .kz-land .ld { font-family: var(--font-land-display), system-ui, sans-serif; letter-spacing: -0.035em; font-optical-sizing: auto; }
 .kz-land .lh { font-family: var(--font-land-hand), cursive; letter-spacing: 0; }
 .kz-land .land-night { background: var(--night); color: var(--cream); }
@@ -693,8 +727,8 @@ html[data-calm="1"] .animate-pulse { animation: none; }
 .land-btn:active { transform: translateY(1px) scale(.98); }
 .land-btn .land-arrow { transition: transform .2s ease; }
 .land-btn:hover .land-arrow { transform: translateX(3px); }
-.land-btn-seal { background: var(--seal-stamp); color: #fff8ee; box-shadow: 0 10px 30px -12px rgba(200, 64, 31, .8), inset 0 1px 0 rgba(255,255,255,.18); }
-.land-btn-seal:hover { background: #b3371a; }
+.land-btn-seal { background: var(--seal-stamp); color: #fff; box-shadow: 0 10px 30px -12px rgba(212, 47, 11, .8), inset 0 1px 0 rgba(255,255,255,.18); }
+.land-btn-seal:hover { background: var(--red-deep); }
 .land-btn-cream { background: var(--cream); color: var(--night); }
 .land-btn-cream:hover { background: #fff; }
 .land-btn-ghost-dark { color: var(--cream); box-shadow: inset 0 0 0 1.5px var(--hair); }

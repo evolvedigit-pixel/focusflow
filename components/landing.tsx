@@ -71,28 +71,35 @@ function Nav() {
     document.body.style.overflow = "hidden"
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = prev }
   }, [open])
+  const [solid, setSolid] = useState(false)
+  useEffect(() => {
+    const f = () => setSolid(window.scrollY > window.innerHeight * 0.55)
+    f(); window.addEventListener("scroll", f, { passive: true })
+    return () => window.removeEventListener("scroll", f)
+  }, [])
   const links = [["#oubli", "Pourquoi"], ["#methode", "Comment ça marche"], ["#jour-j", "Le jour J"], ["#prix", "Prix"]]
+  const linkCls = solid ? "text-ink-2 hover:text-ink" : "text-[rgba(255,255,255,.92)] hover:text-[#fff]"
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-[var(--hair)] bg-[rgba(21,16,12,.78)] text-[var(--cream)] backdrop-blur-xl">
+    <header className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${solid ? "border-line bg-[rgba(246,245,242,.86)] text-ink backdrop-blur-xl" : "border-transparent bg-transparent text-[#fff]"}`}>
       <a href="#contenu" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-[var(--cream)] focus:px-4 focus:py-2 focus:font-semibold focus:text-[var(--night)]">Aller au contenu</a>
       <div className={`${wrap} flex h-16 items-center justify-between gap-4`}>
         <Link href="/" aria-label="Kanzen, accueil" className="inline-flex min-h-11 items-center gap-2.5">
-          <LogoMark size={30} /><span className="ld text-xl font-semibold tracking-tight">kanzen</span>
+          <span className={`inline-flex rounded-full transition-shadow ${solid ? "" : "shadow-[0_0_0_2px_#fff]"}`}><LogoMark size={30} /></span><span className="ld text-xl font-semibold tracking-tight">kanzen</span>
         </Link>
-        <nav aria-label="Principal" className="hidden items-center gap-8 text-[15px] text-[var(--cream-2)] md:flex">
-          {links.map(([h, l]) => <a key={h} href={h} className="kz-link py-2 hover:text-[var(--cream)]">{l}</a>)}
+        <nav aria-label="Principal" className="hidden items-center gap-8 text-[15px] md:flex">
+          {links.map(([h, l]) => <a key={h} href={h} className={`kz-link py-2 ${linkCls}`}>{l}</a>)}
         </nav>
         <div className="flex items-center gap-2">
-          <Link href="/login" className="kz-link hidden px-2 py-2 text-[15px] text-[var(--cream-2)] hover:text-[var(--cream)] sm:block">Connexion</Link>
-          <Link href="/signup" className="land-btn land-btn-cream !min-h-11 !px-5 !text-[15px]">Essai gratuit</Link>
+          <Link href="/login" className={`kz-link hidden px-2 py-2 text-[15px] sm:block ${linkCls}`}>Connexion</Link>
+          <Link href="/signup" className={`land-btn !min-h-11 !px-5 !text-[15px] ${solid ? "land-btn-seal" : "land-btn-cream"}`}>Essai gratuit</Link>
           <button onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls="menu-mobile" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hair)] md:hidden">
+            className={`inline-flex h-11 w-11 items-center justify-center rounded-full border md:hidden ${solid ? "border-line-strong" : "border-[rgba(255,255,255,.4)]"}`}>
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
       {open && (
-        <div id="menu-mobile" className="fixed inset-x-0 bottom-0 top-16 z-40 flex flex-col overflow-y-auto bg-[var(--night)] px-4 py-6 md:hidden">
+        <div id="menu-mobile" className="fixed inset-x-0 bottom-0 top-16 z-40 flex flex-col overflow-y-auto bg-[var(--night)] px-4 py-6 text-[#fff] md:hidden">
           {links.map(([h, l]) => (
             <a key={h} href={h} onClick={() => setOpen(false)} className="ld flex min-h-16 items-center border-b border-[var(--hair)] text-3xl font-semibold">{l}</a>
           ))}
@@ -115,16 +122,16 @@ export function Landing({ fontClass = "" }: { fontClass?: string }) {
 
       <main id="contenu" tabIndex={-1} className="outline-none">
         {/* ── HÉROS ── */}
-        <section className="land-night relative isolate overflow-hidden pt-28 sm:pt-36">
+        <section className="land-red relative isolate overflow-hidden pt-28 sm:pt-36">
           <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-            <div className="land-blob-a absolute -left-[10%] top-[8%] h-[34rem] w-[34rem] rounded-full bg-[radial-gradient(circle,rgba(200,64,31,.42),transparent_65%)] blur-3xl" />
-            <div className="land-blob-b absolute -right-[12%] top-[30%] h-[30rem] w-[38rem] rounded-full bg-[radial-gradient(circle,rgba(201,140,52,.24),transparent_65%)] blur-3xl" />
+            <div className="land-blob-a absolute -left-[12%] bottom-[-8%] h-[36rem] w-[36rem] rounded-full bg-[radial-gradient(circle,rgba(255,140,60,.55),transparent_65%)] blur-3xl" />
+            <div className="land-blob-b absolute -right-[12%] bottom-[10%] h-[30rem] w-[38rem] rounded-full bg-[radial-gradient(circle,rgba(120,10,0,.55),transparent_65%)] blur-3xl" />
             <div className="land-grain absolute inset-0" />
           </div>
 
           <div className={`${wrap} text-center`} data-enter>
-            <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-[var(--hair)] bg-[rgba(247,239,227,.04)] px-4 py-2 text-[14px] text-[var(--cream-2)]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--seal-hi)]" />Bac, partiels, concours · sans IA
+            <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-[var(--hair)] bg-[rgba(255,255,255,.1)] px-4 py-2 text-[14px] text-[var(--cream-2)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--pop)]" />Bac, partiels, concours · sans IA
             </p>
             <h1 className="ld mx-auto mt-7 max-w-5xl text-[clamp(3rem,9vw,7.6rem)] font-semibold leading-[0.92] tracking-[-0.045em]">
               Révise ce que<br />tu <ReinkWord>oublies.</ReinkWord>
@@ -140,7 +147,7 @@ export function Landing({ fontClass = "" }: { fontClass?: string }) {
           </div>
 
           <div className={`${wrap} mt-16 sm:mt-20`}>
-            <HeroDemo />
+            <div className="land-night-box"><HeroDemo /></div>
           </div>
           <div className="mt-16"><SubjectMarquee /></div>
         </section>
@@ -188,17 +195,16 @@ export function Landing({ fontClass = "" }: { fontClass?: string }) {
         </section>
 
         {/* ── LE JOUR J ── */}
-        <section id="jour-j" aria-labelledby="jourj-titre" className="land-night scroll-mt-16 relative isolate overflow-hidden py-24 sm:py-32">
-          <div aria-hidden className="land-blob-b pointer-events-none absolute -left-1/4 bottom-0 -z-10 h-[30rem] w-[40rem] rounded-full bg-[radial-gradient(circle,rgba(200,64,31,.28),transparent_65%)] blur-3xl" />
+        <section id="jour-j" aria-labelledby="jourj-titre" className="land-red scroll-mt-16 relative isolate overflow-hidden py-24 sm:py-32">
           <div className={`${wrap} grid items-center gap-14 lg:grid-cols-[0.9fr_1.1fr]`}>
             <Rise>
-              <p className={`${kicker} text-[var(--seal-hi)]`}>Le jour J</p>
+              <p className={`${kicker} text-[#fff]`}>Le jour J</p>
               <h2 id="jourj-titre" className="ld mt-5 text-[clamp(2.4rem,5.6vw,4.6rem)] font-semibold leading-[0.98] text-[var(--cream)]">Sache dès aujourd&apos;hui si tu seras prêt.</h2>
               <p className="mt-6 max-w-md text-lg leading-relaxed text-[var(--cream-2)]">
                 Kanzen projette ton rythme jusqu&apos;à l&apos;examen. Si le compte n&apos;y est pas, tu le vois maintenant, pas la veille. Bouge le curseur.
               </p>
             </Rise>
-            <DayJPanel />
+            <div className="land-night-box"><DayJPanel /></div>
           </div>
         </section>
 
@@ -323,7 +329,7 @@ export function Landing({ fontClass = "" }: { fontClass?: string }) {
 
         {/* ── APPEL FINAL ── */}
         <section id="fin" aria-labelledby="final-titre" className="land-night relative isolate overflow-hidden py-28 sm:py-40">
-          <p aria-hidden lang="ja" className="pointer-events-none absolute -right-6 top-1/2 -z-10 -translate-y-1/2 select-none text-[clamp(11rem,30vw,26rem)] font-bold leading-none text-[rgba(240,112,79,.09)]">完全</p>
+          <p aria-hidden lang="ja" className="pointer-events-none absolute -right-6 top-1/2 -z-10 -translate-y-1/2 select-none text-[clamp(11rem,30vw,26rem)] font-bold leading-none text-[rgba(212,47,11,.2)]">完全</p>
           <div className={`${wrap} relative`}>
             <Rise>
               <h2 id="final-titre" className="ld max-w-4xl text-[clamp(2.8rem,8vw,6.8rem)] font-semibold leading-[0.94] tracking-[-0.045em] text-[var(--cream)]">
