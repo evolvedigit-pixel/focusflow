@@ -32,7 +32,7 @@ export async function middleware(request: NextRequest) {
  
   // Pas connecté + essaie d'accéder à une page protégée → landing
   const protectedPaths = [
-    '/dashboard', '/programme', '/planner', '/habits', '/tasks',
+    '/dashboard', '/programme', '/payer', '/planner', '/habits', '/tasks',
     '/focus', '/journal', '/leaderboard', '/profile', '/share',
     '/analytics', '/daily', '/goals', '/settings', '/bienvenue', '/reviser', '/salle', '/jardin',
   ]

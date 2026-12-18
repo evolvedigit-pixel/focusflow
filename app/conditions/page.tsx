@@ -10,9 +10,9 @@ export default function Conditions() {
       <section>
         <h2>Le service</h2>
         <p>
-          Kanzen est une application gratuite pour organiser et suivre tes révisions : minuteur de focus, tâches,
-          planning, habitudes, journal, classement, salles d&apos;étude et jardin. En créant un compte, tu acceptes
-          ces conditions.
+          Kanzen est une application pour organiser et suivre tes révisions : plan de révision calculé chaque jour,
+          carte de ta mémoire, minuteur de focus, tâches, planning, habitudes, journal, classement, salles d&apos;étude
+          et jardin. En créant un compte, tu acceptes ces conditions.
         </p>
       </section>
       <section>
@@ -32,6 +32,24 @@ export default function Conditions() {
           <li>pas de triche pour gonfler l&apos;XP, la série ou les pièces (scripts, faux comptes…).</li>
         </ul>
         <p>Un compte qui ne respecte pas ces règles peut être modifié, retiré du classement ou supprimé.</p>
+      </section>
+      <section id="prix">
+        <h2>Prix, paiement et rétractation</h2>
+        <ul>
+          <li>Tu peux utiliser Kanzen gratuitement pendant 7 jours après ton inscription, sans donner de carte bancaire.</li>
+          <li>
+            Ensuite, l&apos;accès complet coûte 5 € TTC, payés une seule fois. Ce n&apos;est pas un abonnement : rien ne
+            sera prélevé à nouveau. L&apos;accès dure aussi longtemps que Kanzen est en service, mises à jour comprises.
+          </li>
+          <li>Le paiement est traité par Stripe. Kanzen ne voit ni ne conserve tes données de carte.</li>
+          <li>Sans paiement, ton compte et tes données ne sont pas effacés : tu gardes l&apos;accès à ton profil et à tes paramètres.</li>
+          <li>
+            Kanzen est un contenu numérique fourni tout de suite après le paiement. Avant de payer, tu demandes
+            expressément cet accès immédiat et tu reconnais perdre ton droit de rétractation de 14 jours
+            (article L221-28 du Code de la consommation).
+          </li>
+          <li>Un souci avec ton paiement ? Écris-nous à <a href={`mailto:${EDITOR.email}`}>{EDITOR.email}</a>.</li>
+        </ul>
       </section>
       <section>
         <h2>XP, pièces et jardin</h2>
