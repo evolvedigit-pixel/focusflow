@@ -13,7 +13,7 @@ function Switch({ on, onClick, label }: { on: boolean; onClick: () => void; labe
   return (
     <button onClick={onClick} role="switch" aria-checked={on} aria-label={label}
       className={cn("relative h-6 w-11 flex-shrink-0 rounded-full transition-colors", on ? "bg-brand" : "bg-white/20")}>
-      <span className={cn("absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all", on ? "left-[22px]" : "left-0.5")} />
+      <span className={cn("absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition", on ? "left-[22px]" : "left-0.5")} />
     </button>
   )
 }

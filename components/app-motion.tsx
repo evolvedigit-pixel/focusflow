@@ -1,7 +1,7 @@
 "use client"
 
 // Les pièces animées communes à tous les onglets de l'appli, dans le style de la page d'accueil :
-//   · PageHero : le grand bandeau de titre (dégradé vermillon ou encre noire), entrée en cascade,
+//   · PageHero : le grand bandeau de titre (dégradé vermillon ou encre noire), une seule entrée,
 //   · CountUp : un chiffre qui défile jusqu'à sa valeur,
 //   · Stagger / Rise : faire monter les blocs d'une page l'un après l'autre,
 //   · SectionTitle : petit surtitre + titre de section.
@@ -31,8 +31,11 @@ export function CountUp({ value, decimals = 0, duration = 1.1, className, format
   return <span ref={ref} className={cn("tabular-nums", className)}>{fmt(decimals ? shown : Math.round(shown))}</span>
 }
 
-const container: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.07, delayChildren: 0.04 } } }
-const item: Variants = { hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } } }
+const container: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.05, delayChildren: 0.02 } } }
+const item: Variants = { hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0, transition: { type: "spring", bounce: 0, duration: 0.45 } } }
+
+/** Entrée unique d'un bandeau : le bloc arrive d'un seul geste (ressort sans rebond), son contenu est déjà là */
+const HERO_IN = { type: "spring", bounce: 0, duration: 0.45 } as const
 
 /** Fait monter ses enfants <Rise> l'un après l'autre */
 export function Stagger({ children, className }: { children: ReactNode; className?: string }) {
@@ -63,29 +66,29 @@ export function PageHero({ kicker, title, sub, icon: Icon, stats, actions, tone 
   if (compact) return <CompactHero {...{ kicker, title, sub, Icon, stats, actions, tone, className, reduce: !!reduce }} />
   return (
     <motion.section
-      initial={reduce ? false : { opacity: 0, y: 16, scale: 0.985 }} animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.7, ease: EASE }}
+      initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+      transition={HERO_IN}
       className={cn("relative isolate overflow-hidden rounded-[2rem] p-6 sm:p-9",
         tone === "red" ? "ss-on-red ss-red-bg shadow-[0_30px_70px_-40px_rgba(212,47,11,.8)]" : "ss-dark ss-dark-bg shadow-[0_30px_70px_-42px_rgba(0,0,0,.9)]",
         className)}>
       {/* Lueurs qui dérivent, grain et le S du logo en filigrane */}
       <HeroBackdrop tone={tone} />
 
-      <motion.div variants={container} initial={reduce ? "show" : "hidden"} animate="show"
+      <div
         className={cn("relative grid gap-6", children ? "lg:grid-cols-[1.25fr_1fr] lg:items-center" : "")}>
         <div className="min-w-0">
           {kicker && (
-            <motion.p variants={item} className="ss-pill">
+            <p className="ss-pill">
               {Icon ? <Icon className="h-3.5 w-3.5" aria-hidden /> : <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#ffd400]" />}
               {kicker}
-            </motion.p>
+            </p>
           )}
-          <motion.h1 variants={item} className="mt-4 font-display text-[clamp(2rem,4.4vw,3.25rem)] font-bold leading-[1.02] tracking-[-0.04em] text-[#fff]">
+          <h1 className="mt-4 font-display text-[clamp(2rem,4.4vw,3.25rem)] font-bold leading-[1.02] tracking-[-0.04em] text-[#fff]">
             {title}
-          </motion.h1>
-          {sub && <motion.div variants={item} className="mt-3 max-w-xl text-[15px] leading-relaxed text-[rgba(255,255,255,.84)] sm:text-base">{sub}</motion.div>}
+          </h1>
+          {sub && <div className="mt-3 max-w-xl text-[15px] leading-relaxed text-[rgba(255,255,255,.84)] sm:text-base">{sub}</div>}
           {stats && stats.length > 0 && (
-            <motion.dl variants={item} className={cn("mt-6 gap-x-8 gap-y-4", stats.length === 4 && children ? "grid w-fit grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4" : "flex flex-wrap")}>
+            <dl className={cn("mt-6 gap-x-8 gap-y-4", stats.length === 4 && children ? "grid w-fit grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4" : "flex flex-wrap")}>
               {stats.map(s => (
                 <div key={s.label} className="min-w-0">
                   <dt className="sr-only">{s.label}</dt>
@@ -95,12 +98,12 @@ export function PageHero({ kicker, title, sub, icon: Icon, stats, actions, tone 
                   <p aria-hidden className="mt-1.5 text-[13px] font-medium text-[rgba(255,255,255,.72)]">{s.label}</p>
                 </div>
               ))}
-            </motion.dl>
+            </dl>
           )}
-          {actions && <motion.div variants={item} className="mt-6 flex flex-wrap items-center gap-3">{actions}</motion.div>}
+          {actions && <div className="mt-6 flex flex-wrap items-center gap-3">{actions}</div>}
         </div>
-        {children && <motion.div variants={item} className="min-w-0">{children}</motion.div>}
-      </motion.div>
+        {children && <div className="min-w-0">{children}</div>}
+      </div>
     </motion.section>
   )
 }
@@ -126,28 +129,28 @@ function CompactHero({ kicker, title, sub, Icon, stats, actions, tone, className
 }) {
   return (
     <motion.section
-      initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.55, ease: EASE }}
+      initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+      transition={HERO_IN}
       className={cn("relative isolate overflow-hidden rounded-[1.5rem] px-5 py-5 sm:px-7 sm:py-6",
         tone === "red" ? "ss-on-red ss-red-bg shadow-[0_24px_60px_-40px_rgba(212,47,11,.8)]" : "ss-dark ss-dark-bg shadow-[0_24px_60px_-42px_rgba(0,0,0,.9)]",
         className)}>
       <HeroBackdrop tone={tone} small />
-      <motion.div variants={container} initial={reduce ? "show" : "hidden"} animate="show"
+      <div
         className="relative grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-8">
         <div className="min-w-0">
           {kicker && (
-            <motion.p variants={item} className="ss-pill">
+            <p className="ss-pill">
               {Icon ? <Icon className="h-3.5 w-3.5" aria-hidden /> : <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#ffd400]" />}
               {kicker}
-            </motion.p>
+            </p>
           )}
-          <motion.h1 variants={item} className="mt-3 font-display text-[clamp(1.55rem,2.6vw,2.15rem)] font-bold leading-[1.05] tracking-[-0.035em] text-[#fff]">
+          <h1 className="mt-3 font-display text-[clamp(1.55rem,2.6vw,2.15rem)] font-bold leading-[1.05] tracking-[-0.035em] text-[#fff]">
             {title}
-          </motion.h1>
-          {sub && <motion.div variants={item} className="mt-2 line-clamp-2 max-w-2xl text-sm leading-relaxed text-[rgba(255,255,255,.82)] sm:line-clamp-none">{sub}</motion.div>}
+          </h1>
+          {sub && <div className="mt-2 line-clamp-2 max-w-2xl text-sm leading-relaxed text-[rgba(255,255,255,.82)] sm:line-clamp-none">{sub}</div>}
         </div>
         {(stats?.length || actions) ? (
-          <motion.div variants={item} className="flex flex-col gap-4 lg:items-end">
+          <div className="flex flex-col gap-4 lg:items-end">
             {stats && stats.length > 0 && (
               <dl className="flex flex-wrap gap-x-6 gap-y-3 lg:justify-end">
                 {stats.map(s => (
@@ -162,9 +165,9 @@ function CompactHero({ kicker, title, sub, Icon, stats, actions, tone, className
               </dl>
             )}
             {actions && <div className="flex flex-wrap items-center gap-2.5 lg:justify-end">{actions}</div>}
-          </motion.div>
+          </div>
         ) : null}
-      </motion.div>
+      </div>
     </motion.section>
   )
 }
@@ -225,10 +228,10 @@ export function GapToExam({ today, ready, className }: { today: number; ready: n
         <p className="text-right text-[12px] font-semibold text-[rgba(255,255,255,.7)]">Le jour J<b className="block font-display text-xl leading-tight text-[#ffd400]"><CountUp value={r} />&nbsp;%</b></p>
       </div>
       <div className="relative mt-2 h-2 overflow-hidden rounded-full bg-[rgba(255,255,255,.1)]" aria-hidden>
-        <motion.div className="absolute inset-y-0 left-0 rounded-full bg-[rgba(255,214,0,.28)]"
-          initial={{ width: reduce ? `${r}%` : 0 }} animate={{ width: `${r}%` }} transition={{ duration: 1.2, delay: 0.3, ease: EASE }} />
-        <motion.div className="absolute inset-y-0 left-0 rounded-full bg-[linear-gradient(90deg,#ff4d1f,#ff9f1c)]"
-          initial={{ width: reduce ? `${t}%` : 0 }} animate={{ width: `${t}%` }} transition={{ duration: 1.2, delay: 0.15, ease: EASE }} />
+        <motion.div className="absolute inset-0 origin-left rounded-full bg-[rgba(255,214,0,.28)]"
+          initial={{ scaleX: reduce ? r / 100 : 0 }} animate={{ scaleX: r / 100 }} transition={{ duration: 1, delay: 0.2, ease: EASE }} />
+        <motion.div className="absolute inset-0 origin-left rounded-full bg-[linear-gradient(90deg,#ff4d1f,#ff9f1c)]"
+          initial={{ scaleX: reduce ? t / 100 : 0 }} animate={{ scaleX: t / 100 }} transition={{ duration: 1, delay: 0.2, ease: EASE }} />
       </div>
       <p className="mt-2 text-[12px] leading-snug text-[rgba(255,255,255,.7)]">Le jour J, si tu suis ton plan chaque soir. Le calcul suppose des révisions « moyennes ».</p>
     </div>

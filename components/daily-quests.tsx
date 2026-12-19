@@ -68,8 +68,8 @@ export function DailyQuests() {
                 </div>
                 <div className="mt-1.5 flex items-center gap-2">
                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.06]">
-                    <motion.div className="h-full rounded-full" style={{ background: claimed ? "var(--ink-3)" : "var(--brand)" }}
-                      initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.6 }} />
+                    <motion.div className="h-full w-full origin-left rounded-full" style={{ background: claimed ? "var(--ink-3)" : "var(--brand)" }}
+                      initial={{ scaleX: 0 }} animate={{ scaleX: pct / 100 }} transition={{ type: "spring", bounce: 0, duration: 0.5 }} />
                   </div>
                   <span className="text-xs text-white/65">{value}/{q.target} {q.unit}</span>
                 </div>

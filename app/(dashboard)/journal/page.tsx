@@ -192,10 +192,10 @@ export default function JournalPage() {
             <div className="grid gap-2 sm:grid-cols-2">
               {JOURNAL_PROMPTS.map((p,i) => (
                 <motion.button key={i}
-                  initial={{ opacity:0, x:-8 }} animate={{ opacity:1, x:0 }} transition={{ delay:0.15+i*0.05 }}
+                  initial={{ opacity:0 }} animate={{ opacity:1 }} transition={{ duration:0.2 }}
                   whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}
                   onClick={() => openWithPrompt(p)}
-                  className="flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all"
+                  className="flex items-center gap-3 px-4 py-3 rounded-xl text-left transition"
                   style={{ background:"color-mix(in srgb, var(--brand) 6%, transparent)", border:"1px solid color-mix(in srgb, var(--brand) 12%, transparent)" }}>
                   {(() => { const I = getCat(p.category).icon; return <I className="h-5 w-5 flex-shrink-0 text-brand" /> })()}
                   <span className="text-sm text-white/60">{p.prompt}</span>
@@ -226,13 +226,13 @@ export default function JournalPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             <button onClick={() => setFilterCat("tout")}
-              className={cn("px-3 py-1 rounded-lg text-xs font-medium transition-all",
+              className={cn("px-3 py-1 rounded-lg text-xs font-medium transition",
                 filterCat==="tout" ? "bg-white/[0.12] text-white" : "text-white/65 hover:text-white/70 bg-white/[0.03]")}>
               Tout
             </button>
             {CATEGORIES.map(cat => (
               <button key={cat.id} onClick={() => setFilterCat(filterCat===cat.id?"tout":cat.id)}
-                className={cn("px-3 py-1 rounded-lg text-xs font-medium transition-all flex items-center gap-1",
+                className={cn("px-3 py-1 rounded-lg text-xs font-medium transition flex items-center gap-1",
                   filterCat===cat.id ? "bg-white/[0.12] text-white" : "text-white/65 hover:text-white/70 bg-white/[0.03]")}
                 style={{ color:filterCat===cat.id ? cat.color : undefined }}>
                 <cat.icon className="h-3.5 w-3.5" /> {cat.label}
@@ -323,7 +323,7 @@ export default function JournalPage() {
                   <div className="flex flex-wrap gap-2">
                     {CATEGORIES.map(cat => (
                       <button key={cat.id} onClick={() => setCategory(cat.id)}
-                        className={cn("flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all border",
+                        className={cn("flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium transition border",
                           category===cat.id ? "text-white" : "text-white/65 hover:text-white/70 bg-white/[0.03] border-white/[0.06]")}
                         style={category===cat.id ? { backgroundColor:cat.color+"33", color:cat.color, borderColor:cat.color+"50" } : {}}>
                         <cat.icon className="h-3.5 w-3.5" /> {cat.label}
@@ -336,7 +336,7 @@ export default function JournalPage() {
                   <div className="flex flex-wrap gap-2">
                     {MOODS.map(m => (
                       <button key={m.id} onClick={() => setMood(m.id)}
-                        className={cn("flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all border",
+                        className={cn("flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition border",
                           mood===m.id ? "text-white" : "text-white/65 hover:text-white/70 bg-white/[0.03] border-white/[0.06]")}
                         style={mood===m.id ? { backgroundColor:m.color+"33", color:m.color, borderColor:m.color+"50" } : {}}>
                         {m.emoji} {m.label}
@@ -354,12 +354,12 @@ export default function JournalPage() {
                 <div className="flex gap-3 pt-2">
                   <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}
                     onClick={handleSave} disabled={saving||!content.trim()}
-                    className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-on-brand bg-brand hover:bg-brand-hover shadow-lg transition-all disabled:opacity-50">
+                    className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-on-brand bg-brand hover:bg-brand-hover shadow-lg transition disabled:opacity-50">
                     {saving ? "Enregistrement…" : "Enregistrer la note"}
                   </motion.button>
                   <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}
                     onClick={() => setShowNew(false)}
-                    className="px-5 py-2.5 rounded-xl text-sm font-medium text-white/50 bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] hover:text-white/80 transition-all">
+                    className="px-5 py-2.5 rounded-xl text-sm font-medium text-white/50 bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] hover:text-white/80 transition">
                     Annuler
                   </motion.button>
                 </div>

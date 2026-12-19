@@ -4,19 +4,19 @@ export type QuoteTheme = "discipline" | "examens" | "procrastination" | "regular
 
 export const QUOTES: { text: string; theme: QuoteTheme }[] = [
   { theme: "discipline",      text: "La motivation te fait commencer. La discipline te fait finir." },
-  { theme: "discipline",      text: "Personne ne viendra réviser à ta place." },
+  { theme: "discipline",      text: "Revoir un peu chaque soir tient mieux que tout relire la veille." },
   { theme: "discipline",      text: "Tu ne te sentiras jamais prêt. Lance le timer quand même." },
-  { theme: "discipline",      text: "Fais-le fatigué. Fais-le sans envie. Mais fais-le." },
+  { theme: "discipline",      text: "Fatigué ? Fais 5 minutes. Souvent, ça suffit pour lancer le reste." },
   { theme: "examens",         text: "Le jour de l'exam, tu récoltes ce que tu as semé ce soir." },
   { theme: "examens",         text: "Chaque session d'aujourd'hui, c'est un point de stress en moins le jour J." },
-  { theme: "examens",         text: "Ton futur toi te regarde. Ne le déçois pas." },
+  { theme: "examens",         text: "Ce que tu revois ce soir, tu n'auras pas à le réapprendre la veille de l'exam." },
   { theme: "procrastination", text: "25 minutes. C'est tout ce qu'on te demande." },
   { theme: "procrastination", text: "Le plus dur, c'est les 5 premières minutes. Tu les as déjà presque faites." },
   { theme: "procrastination", text: "Ton téléphone peut attendre. Ton diplôme, non." },
   { theme: "regularite",      text: "Une heure par jour bat une nuit blanche par semaine." },
-  { theme: "regularite",      text: "Ne casse pas la chaîne. Demain, tu seras content de l'avoir tenue." },
+  { theme: "regularite",      text: "Un soir manqué ne casse rien. Tu reprends demain, simplement." },
   { theme: "regularite",      text: "Pas besoin d'être brillant. Il faut juste être là tous les jours." },
-  { theme: "fierte",          text: "Pendant que d'autres scrollent, toi tu montes de niveau." },
+  { theme: "fierte",          text: "Une session courte compte autant qu'une longue qu'on ne fait pas." },
   { theme: "fierte",          text: "Tu ne travailles pas pour une note. Tu travailles pour la personne que tu deviens." },
 ]
 
@@ -33,20 +33,20 @@ export function contextualMessage(c: QuoteContext): { text: string; emoji: strin
   if (c.streak > 0 && !c.practicedToday && c.hour >= 18) {
     return {
       emoji: "🔥", tone: "alert",
-      text: `Il te reste ${hoursLeft} h pour sauver ta série de ${c.streak} jour${c.streak > 1 ? "s" : ""}. Une session de 25 min suffit.`,
+      text: `Ta série de ${c.streak} jour${c.streak > 1 ? "s" : ""} tient encore ${hoursLeft} h. Une session de 25 min suffit pour la garder.`,
     }
   }
   if (c.sessionsToday >= 3) {
-    return { emoji: "🏆", tone: "praise", text: `${c.sessionsToday} sessions aujourd'hui. Tu fais partie de ceux qui tiennent leurs promesses.` }
+    return { emoji: "🏆", tone: "praise", text: `${c.sessionsToday} sessions aujourd'hui. Belle journée de travail.` }
   }
   if (c.sessionsToday >= 1 && c.hour >= 12) {
-    return { emoji: "✅", tone: "praise", text: "Série du jour validée. Une session de plus et tu prends de l'avance sur demain." }
+    return { emoji: "✅", tone: "praise", text: "Série du jour validée. Le reste de la journée est à toi." }
   }
   if (!c.practicedToday && c.hour < 10) {
-    return { emoji: "☀️", tone: "info", text: "Ta première session du matin donne le ton de toute la journée. Lance-la maintenant." }
+    return { emoji: "☀️", tone: "info", text: "Une session ce matin, et ce soir sera plus léger." }
   }
   if (c.streak >= 7 && !c.practicedToday) {
-    return { emoji: "⚡", tone: "info", text: `${c.streak} jours d'affilée : ton bonus d'XP est actif. Ne le laisse pas filer.` }
+    return { emoji: "⚡", tone: "info", text: `${c.streak} jours d'affilée : ton bonus d'XP est actif.` }
   }
   return null
 }

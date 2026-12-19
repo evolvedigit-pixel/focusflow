@@ -15,7 +15,7 @@ export function CalmToggle() {
         <span className="block text-xs text-white/65">Moins d'animations partout. Il s'active déjà tout seul pendant une session de focus.</span>
       </span>
       <span className={cn("relative h-6 w-11 flex-shrink-0 rounded-full transition-colors", pref ? "bg-brand" : "bg-white/20")}>
-        <span className={cn("absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all", pref ? "left-[22px]" : "left-0.5")} />
+        <span className={cn("absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition", pref ? "left-[22px]" : "left-0.5")} />
       </span>
     </button>
   )

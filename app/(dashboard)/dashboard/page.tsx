@@ -67,7 +67,7 @@ function DayPlan({ steps }: { steps: Step[] }) {
       <div className="mb-5 flex gap-1.5">
         {steps.map((s, i) => (
           <div key={s.key} className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
-            <motion.div className="h-full rounded-full bg-[linear-gradient(90deg,#ff8a2a,#e0380d)]" initial={{ width: 0 }} animate={{ width: s.done ? "100%" : "0%" }} transition={{ duration: 0.7, delay: 0.15 * i, ease: [0.22, 1, 0.36, 1] }} />
+            <motion.div className="h-full origin-left rounded-full bg-[linear-gradient(90deg,#ff8a2a,#e0380d)]" initial={{ scaleX: 0 }} animate={{ scaleX: s.done ? 1 : 0 }} transition={{ type: "spring", bounce: 0, duration: 0.5 }} />
           </div>
         ))}
       </div>
@@ -75,7 +75,7 @@ function DayPlan({ steps }: { steps: Step[] }) {
         {steps.map((s, i) => {
           const isNext = s === next
           return (
-            <motion.li key={s.key} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.08 * i + 0.1, duration: 0.45 }}
+            <li key={s.key}
               className={`flex items-center gap-2.5 rounded-2xl border p-3 transition-colors sm:gap-3 sm:p-3.5 ${isNext ? "border-[color-mix(in_srgb,var(--seal)_38%,transparent)] bg-[color-mix(in_srgb,var(--seal)_7%,transparent)]" : "border-line"}`}>
               {s.onDone && !s.done ? (
                 <button onClick={s.onDone} aria-label={`Terminer : ${s.title}`}
@@ -97,7 +97,7 @@ function DayPlan({ steps }: { steps: Step[] }) {
                   {s.cta} <ArrowRight className="ss-arrow h-3.5 w-3.5" />
                 </Link>
               )}
-            </motion.li>
+            </li>
           )
         })}
       </ol>
@@ -131,10 +131,10 @@ function WeekGlance({ week, goalH, profile }: { week: number[]; goalH: number; p
           {week.map((m, i) => (
             <div key={i} className="flex flex-1 flex-col items-center gap-2" title={`${fmtMin(m)}`}>
               <div className="relative flex h-36 w-full items-end">
-                <motion.div className="w-full rounded-t-xl rounded-b-md"
+                <motion.div className="h-full w-full origin-bottom rounded-t-xl rounded-b-md"
                   style={{ background: i === today ? "linear-gradient(180deg,#ffd400,#ff8a2a 45%,#e0380d)" : i < today ? "rgba(255,255,255,.26)" : "rgba(255,255,255,.07)", minHeight: 4,
                     boxShadow: i === today ? "0 0 30px -6px rgba(255,106,61,.8)" : undefined }}
-                  initial={{ height: 0 }} animate={{ height: `${(m / max) * 100}%` }} transition={{ duration: 0.9, delay: 0.1 + i * 0.06, ease: [0.22, 1, 0.36, 1] }} />
+                  initial={{ scaleY: 0 }} animate={{ scaleY: Math.max(0.03, m / max) }} transition={{ type: "spring", bounce: 0, duration: 0.6 }} />
               </div>
               <span className={`text-xs ${i === today ? "font-bold text-ink" : "text-ink-2"}`}>{DAYS[i]}</span>
             </div>
@@ -147,7 +147,7 @@ function WeekGlance({ week, goalH, profile }: { week: number[]; goalH: number; p
               <span className="text-xs text-ink-2">{goalPct} % de {goalH} h</span>
             </div>
             <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-[rgba(255,255,255,.08)]">
-              <motion.div className="h-full rounded-full bg-[linear-gradient(90deg,#ff8a2a,#e0380d)]" initial={{ width: 0 }} animate={{ width: `${goalPct}%` }} transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }} />
+              <motion.div className="h-full origin-left rounded-full bg-[linear-gradient(90deg,#ff8a2a,#e0380d)]" initial={{ scaleX: 0 }} animate={{ scaleX: goalPct / 100 }} transition={{ type: "spring", bounce: 0, duration: 0.6 }} />
             </div>
           </div>
           <div>
@@ -156,7 +156,7 @@ function WeekGlance({ week, goalH, profile }: { week: number[]; goalH: number; p
               <span className="text-xs font-bold text-gold">{profile.xp.toLocaleString("fr-FR")} / {profile.xp_to_next_level.toLocaleString("fr-FR")} XP</span>
             </div>
             <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-[rgba(255,255,255,.08)]">
-              <motion.div className="h-full rounded-full bg-[linear-gradient(90deg,#ffe14d,#ffb000)]" initial={{ width: 0 }} animate={{ width: `${xpPct}%` }} transition={{ duration: 1, delay: 0.15, ease: [0.22, 1, 0.36, 1] }} />
+              <motion.div className="h-full origin-left rounded-full bg-[linear-gradient(90deg,#ffe14d,#ffb000)]" initial={{ scaleX: 0 }} animate={{ scaleX: xpPct / 100 }} transition={{ type: "spring", bounce: 0, duration: 0.6 }} />
             </div>
           </div>
         </div>
@@ -199,14 +199,12 @@ function TodayHero({ t, firstName, dateLabel, streak, multiplier, restToday, exa
   t: Tonight | null; firstName: string; dateLabel: string; streak: number; multiplier: number; restToday: boolean; exam: { name: string; days: number } | null
 }) {
   const reduce = useReducedMotion()
-  const ease = [0.22, 1, 0.36, 1] as const
-  const v = { hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease } } }
   const empty = t && !t.chapters.length
   const first = t?.plan[0]
   const minutes = (t?.plan.length ?? 0) * BLOCK
   return (
     <motion.section aria-labelledby="aujourdhui-titre"
-      initial={reduce ? false : { opacity: 0, y: 16, scale: 0.985 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.7, ease }}
+      initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", bounce: 0, duration: 0.45 }}
       className="ss-on-red ss-red-bg relative isolate overflow-hidden rounded-[2rem] p-6 shadow-[0_34px_80px_-40px_rgba(212,47,11,.85)] sm:p-9">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="land-blob-a absolute -left-24 -top-28 h-80 w-80 rounded-full bg-[#ffb02e]/40 blur-3xl" />
@@ -218,27 +216,27 @@ function TodayHero({ t, firstName, dateLabel, streak, multiplier, restToday, exa
         </svg>
       </div>
 
-      <motion.div initial={reduce ? "show" : "hidden"} animate="show" transition={{ staggerChildren: 0.08 }}
+      <div
         className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-center">
         <div className="min-w-0">
-          <motion.div variants={v} className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2">
             <span className="ss-pill"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#ffd400]" />{dateLabel}</span>
             {exam && <span className="ss-pill"><CalendarDays className="h-3.5 w-3.5" aria-hidden />{exam.name} {exam.days === 0 ? "aujourd'hui" : `J-${exam.days}`}</span>}
             {restToday && <span className="ss-pill"><Moon className="h-3.5 w-3.5" aria-hidden />Jour de repos</span>}
-          </motion.div>
-          <motion.h1 variants={v} id="aujourdhui-titre" className="mt-5 font-display text-[clamp(2.1rem,5vw,3.6rem)] font-bold leading-[1] tracking-[-0.045em] text-[#fff]">
+          </div>
+          <h1 id="aujourdhui-titre" className="mt-5 font-display text-[clamp(2.1rem,5vw,3.6rem)] font-bold leading-[1] tracking-[-0.045em] text-[#fff]">
             {!t ? <>Salut {firstName}.</>
               : empty ? <>Salut {firstName}. <Em>Construis ton plan.</Em></>
               : t.plan.length ? <>Salut {firstName}, ce soir&nbsp;: <Em>{t.plan.length} chapitre{t.plan.length > 1 ? "s" : ""} à raviver.</Em></>
               : <>Salut {firstName}. <Em>Rien ne s&apos;efface ce soir.</Em></>}
-          </motion.h1>
-          <motion.p variants={v} className="mt-4 max-w-xl text-[15px] leading-relaxed text-[rgba(255,255,255,.86)] sm:text-[17px]">
+          </h1>
+          <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-[rgba(255,255,255,.86)] sm:text-[17px]">
             {!t ? "On calcule ce que tu es en train d'oublier…"
               : empty ? "Coche les chapitres de ton programme et la date de ton examen. Dès ce soir, StudySeal te dit quoi revoir, et dans quel ordre."
               : t.plan.length ? <>Ceux que tu es en train d&apos;oublier, les plus urgents d&apos;abord. <b className="text-[#fff]">{minutes} min</b> en tout{t.daysLeft != null && t.daysLeft > 0 ? <>, examen dans <b className="text-[#fff]">{t.daysLeft} jours</b></> : null}.</>
               : "Tout ton programme tient. Avance un chapitre nouveau, ou souffle."}
-          </motion.p>
-          <motion.div variants={v} className="mt-7 flex flex-wrap items-center gap-3">
+          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-3">
             {empty ? (
               <Link href="/programme" className="ss-btn ss-btn-ink min-h-12 px-6 text-[15px]">Construire mon programme <ArrowRight className="ss-arrow h-4 w-4" /></Link>
             ) : first ? (
@@ -249,11 +247,11 @@ function TodayHero({ t, firstName, dateLabel, streak, multiplier, restToday, exa
               <Link href="/focus" className="ss-btn ss-btn-ink min-h-12 px-6 text-[15px]"><Play className="h-4 w-4 fill-current" /> Lancer une session</Link>
             )}
             {!empty && <Link href="/programme" className="ss-btn ss-btn-ghost min-h-12 px-5 text-[15px]"><Route className="h-4 w-4" /> Mon programme</Link>}
-          </motion.div>
+          </div>
         </div>
 
         {/* La boîte d'encre : jauge + chiffres clés */}
-        <motion.div variants={v} className="ss-dark relative rounded-[1.6rem] border border-[rgba(255,255,255,.1)] bg-[rgba(15,15,16,.9)] p-5 shadow-[0_30px_60px_-30px_rgba(0,0,0,.8)] backdrop-blur sm:p-6">
+        <div className="ss-dark relative rounded-[1.6rem] border border-[rgba(255,255,255,.1)] bg-[rgba(15,15,16,.9)] p-5 shadow-[0_30px_60px_-30px_rgba(0,0,0,.8)] backdrop-blur sm:p-6">
           {t ? (
             <>
               <HeroRing pct={t.ready ?? t.avg} label={t.ready != null ? "prêt le jour J, si tu suis le plan" : "mémoire aujourd'hui"} />
@@ -276,8 +274,8 @@ function TodayHero({ t, firstName, dateLabel, streak, multiplier, restToday, exa
               <dt className="mt-0.5 text-[11px] font-semibold text-[rgba(255,255,255,.6)]">bonus XP</dt>
             </div>
           </dl>
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
     </motion.section>
   )
 }
@@ -287,15 +285,15 @@ function TonightList({ t }: { t: Tonight | null }) {
   if (!t || !t.plan.length) return null
   return (
     <section aria-labelledby="ce-soir-titre">
-      <SectionTitle id="ce-soir-titre" kicker="Ce soir" title="Les chapitres qui s'effacent"
+      <SectionTitle id="ce-soir-titre" kicker="Ce soir" title="Les chapitres à revoir"
         action={<span className="text-sm font-semibold text-ink-2"><b className="text-ink">{t.sealed}</b> / {t.chapters.length} scellés · mémoire <b className="text-ink">{t.avg}&nbsp;%</b></span>} />
       <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {t.plan.map((c, i) => {
           const r = retention(c)
           const lead = i === 0
           return (
-            <motion.li key={c.id} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 + i * 0.07, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              whileHover={{ y: -4 }}
+            <motion.li key={c.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}
+              whileHover={{ y: -2 }} whileTap={{ scale: 0.985 }}
               className={`relative flex flex-col rounded-[1.4rem] p-4 sm:p-5 ${lead ? "bg-[linear-gradient(135deg,#ff6a2e,#e0380d_55%,#b8260a)] p-[1.5px] sm:p-[1.5px]" : "ss-card"}`}>
               <div className={lead ? "flex h-full flex-col rounded-[calc(1.4rem-1.5px)] bg-surface p-4 sm:p-5" : "flex h-full flex-col"}>
                 <div className="flex items-start gap-3">
@@ -454,12 +452,12 @@ export default function DashboardPage() {
     <div className="mx-auto max-w-6xl space-y-7 overflow-x-clip">
       <TodayHero t={tonight} firstName={firstName} dateLabel={dateLabel} streak={streak} multiplier={multiplier} restToday={restToday} exam={exam} />
 
-      {/* ── Rappel : série en danger ── */}
+      {/* ── Rappel : série à garder ── */}
       {streakInDanger && (
         <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
           className="flex flex-wrap items-center gap-3 rounded-[1.4rem] border border-[color-mix(in_srgb,var(--gold)_45%,transparent)] bg-[color-mix(in_srgb,var(--pop)_16%,transparent)] p-4">
           <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[#ffd400] text-[#121110]"><AlertTriangle className="h-5 w-5" /></span>
-          <p className="min-w-0 flex-1 text-sm text-ink"><b>Ta série de {streak} jours est en danger.</b> Une session avant {deadline} suffit pour la garder.</p>
+          <p className="min-w-0 flex-1 text-sm text-ink"><b>Pas encore de session aujourd&apos;hui.</b> Une seule avant {deadline} garde ta série de {streak} jours.</p>
           <Link href="/focus" className="ss-btn ss-btn-ink !min-h-10 text-sm"><Play className="h-3.5 w-3.5 fill-current" /> 25 min</Link>
         </motion.div>
       )}
@@ -469,22 +467,20 @@ export default function DashboardPage() {
 
       {/* ── Le reste de la journée + jardin ── */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.35fr_1fr]">
-        <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.55 }} className="min-w-0">
+        <div className="min-w-0">
           <DayPlan steps={steps} />
           <div className="mt-4">
             <JustFive tasks={pending.map(t => t.title)} subjects={subjects} />
           </div>
-        </motion.div>
-        <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.16, duration: 0.55 }} className="flex min-w-0 flex-col gap-5">
+        </div>
+        <div className="flex min-w-0 flex-col gap-5">
           <GardenCard coins={coins} />
           <div className="flex-1"><DailyQuests /></div>
-        </motion.div>
+        </div>
       </div>
 
       {/* ── La semaine ── */}
-      <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.22, duration: 0.6 }}>
-        <WeekGlance week={week} goalH={goalH} profile={profile} />
-      </motion.div>
+      <WeekGlance week={week} goalH={goalH} profile={profile} />
 
       <div className="mx-auto max-w-2xl border-l-2 border-seal pl-4 text-ink-2">
         <SmartQuote showContext={!streakInDanger} context={{ streak, practicedToday: todaySessions.length > 0, sessionsToday: todaySessions.length }} />

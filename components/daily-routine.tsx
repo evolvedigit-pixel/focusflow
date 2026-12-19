@@ -138,7 +138,7 @@ export function DailyRoutine() {
         <div className="flex items-center justify-between px-4 py-2.5 border-b"
           style={{ borderColor:"color-mix(in srgb, var(--color-white) 6%, transparent)", background:"color-mix(in srgb, var(--color-white) 2%, transparent)" }}>
           <button aria-label="Précédent" onClick={() => setWeekOffset(o => o-1)}
-            className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-white hover:bg-white/[0.06] transition-all">
+            className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-white hover:bg-white/[0.06] transition">
             <ChevronLeft size={14} aria-hidden="true"/>
           </button>
           <div className="flex items-center gap-3">
@@ -157,7 +157,7 @@ export function DailyRoutine() {
             )}
           </div>
           <button aria-label="Suivant" onClick={() => setWeekOffset(o => o+1)}
-            className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-white hover:bg-white/[0.06] transition-all">
+            className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-white hover:bg-white/[0.06] transition">
             <ChevronRight size={14} aria-hidden="true"/>
           </button>
         </div>
@@ -222,7 +222,7 @@ export function DailyRoutine() {
                         <div className="w-1 h-5 rounded-full flex-shrink-0" style={{ backgroundColor:task.color }}/>
                         <span className="text-sm text-white/75 truncate max-w-[160px]">{task.title}</span>
                         <button aria-label="Supprimer" onClick={() => deleteTask(task.id)}
-                          className="opacity-0 group-hover:opacity-100 ml-auto w-5 h-5 flex items-center justify-center rounded text-white/55 hover:text-red-400 transition-all flex-shrink-0">
+                          className="opacity-0 group-hover:opacity-100 ml-auto w-5 h-5 flex items-center justify-center rounded text-white/55 hover:text-red-400 transition flex-shrink-0">
                           <Trash2 size={11} aria-hidden="true"/>
                         </button>
                       </div>
@@ -239,7 +239,7 @@ export function DailyRoutine() {
                           <button
                             onClick={() => !future && toggleCell(task.id, date)}
                             disabled={future}
-                            className="w-6 h-6 rounded-sm mx-auto flex items-center justify-center transition-all"
+                            className="w-6 h-6 rounded-sm mx-auto flex items-center justify-center transition"
                             style={{
                               background: done ? `${task.color}18` : "color-mix(in srgb, var(--color-white) 3%, transparent)",
                               border:     done ? `1px solid ${task.color}50` : "1px solid color-mix(in srgb, var(--color-white) 8%, transparent)",
@@ -284,7 +284,7 @@ export function DailyRoutine() {
                         autoFocus
                         onKeyDown={e => { if (e.key==="Enter") addTask(); if (e.key==="Escape") { setAdding(false); setNewTitle("") } }}/>
                       <button onClick={addTask} disabled={saving || !newTitle.trim()}
-                        className="text-xs px-3 py-1 rounded-lg font-semibold text-white disabled:opacity-30 transition-all"
+                        className="text-xs px-3 py-1 rounded-lg font-semibold text-white disabled:opacity-30 transition"
                         style={{ background:"color-mix(in srgb, var(--brand) 40%, transparent)", border:"1px solid color-mix(in srgb, var(--brand) 40%, transparent)" }}>
                         {saving ? "…" : "Ajouter"}
                       </button>
@@ -471,7 +471,7 @@ function Stats30Days({ tasks }: { tasks: DailyTask[] }) {
                     <span className="text-xs font-semibold tabular-nums"
                       style={{
                         color: row.pct===100 ? "var(--brand)"
-                             : row.pct>=75   ? "#4ade80"
+                             : row.pct>=75   ? "var(--gold)"
                              : row.pct>=50   ? "var(--brand)"
                              : row.pct>0     ? "color-mix(in srgb, var(--color-white) 25%, transparent)"
                              : "color-mix(in srgb, var(--color-white) 10%, transparent)"

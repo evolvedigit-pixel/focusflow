@@ -247,8 +247,7 @@ export default function ProfilePage() {
                         style={{ background:"color-mix(in srgb, var(--color-white) 6%, transparent)", border:"1px solid color-mix(in srgb, var(--brand) 50%, transparent)", color:"#fff", maxWidth:200 }}
                         autoFocus onKeyDown={e => e.key==="Enter" && saveName()}/>
                       <button onClick={saveName} disabled={savingName}
-                        className="w-8 h-8 rounded-lg flex items-center justify-center"
-                        style={{ background:"rgba(34,197,94,0.2)", color:"#4ade80" }}>
+                        aria-label="Enregistrer le nom" className="ss-press flex h-9 w-9 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--seal)_14%,transparent)] text-seal">
                         {savingName ? <Loader2 size={14} className="animate-spin"/> : <Check size={14}/>}
                       </button>
                       <button aria-label="Fermer" onClick={() => setEditingName(false)}
@@ -292,8 +291,7 @@ export default function ProfilePage() {
                       placeholder="Décris-toi en une phrase..." autoFocus
                       onKeyDown={e => e.key==="Enter" && saveBio()}/>
                     <button onClick={saveBio} disabled={savingBio}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center"
-                      style={{ background:"rgba(34,197,94,0.2)", color:"#4ade80" }}>
+                      aria-label="Enregistrer la bio" className="ss-press flex h-9 w-9 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--seal)_14%,transparent)] text-seal">
                       {savingBio ? <Loader2 size={14} className="animate-spin"/> : <Check size={14}/>}
                     </button>
                     <button aria-label="Fermer" onClick={() => setEditingBio(false)}
@@ -327,8 +325,8 @@ export default function ProfilePage() {
                     </div>
                     <div className="h-1.5 overflow-hidden rounded-full bg-[rgba(255,255,255,.14)]"
                       role="progressbar" aria-label="Chapitres scellés" aria-valuemin={0} aria-valuemax={m.total} aria-valuenow={m.sealed}>
-                      <motion.div className="h-full rounded-full bg-[linear-gradient(90deg,#ffe14d,#ffb02e)]"
-                        initial={{ width:0 }} animate={{ width:`${sealPct}%` }} transition={{ duration:1 }}/>
+                      <motion.div className="h-full w-full origin-left rounded-full bg-[linear-gradient(90deg,#ffe14d,#ffb02e)]"
+                        initial={{ scaleX:0 }} animate={{ scaleX:sealPct/100 }} transition={{ type:"spring", bounce:0, duration:0.6 }}/>
                     </div>
                     <div className="mt-1.5 flex items-center justify-between text-xs text-[rgba(255,255,255,.75)]">
                       <span>{m.sealed} / {m.total} chapitres scellés</span>
@@ -359,7 +357,7 @@ export default function ProfilePage() {
       {/* Stats */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {stats.map((stat,i) => (
-          <motion.div key={stat.label} initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.1+i*0.05 }}>
+          <motion.div key={stat.label} initial={{ opacity:0 }} animate={{ opacity:1 }} transition={{ duration:0.25 }}>
             <GlassCard className="p-4 text-center sm:p-5">
               <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#ff8a2a,#d42f0b)] shadow-[0_10px_22px_-12px_rgba(212,47,11,.8)]">
                 <stat.icon className="h-5 w-5 text-[#fff]"/>
@@ -449,7 +447,7 @@ export default function ProfilePage() {
           <div className="grid gap-1" style={{ gridTemplateColumns:"repeat(12,1fr)" }}>
             {heatmap.map(item => (
               <div key={item.date}
-                className="aspect-square rounded-sm cursor-default transition-all hover:scale-110"
+                className="aspect-square rounded-sm cursor-default transition hover:scale-110"
                 style={{ background:getHeatmapColor(item.count), border:"1px solid color-mix(in srgb, var(--color-white) 4%, transparent)" }}
                 title={`${item.date} : ${item.count} session${item.count!==1?"s":""}`}/>
             ))}

@@ -564,14 +564,14 @@ export default function FocusPage() {
                     className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm text-white/80 hover:bg-white/[0.05]">
                     Pauses automatiques
                     <span className={cn("relative h-5 w-9 rounded-full transition-colors", autoBreak ? "bg-brand" : "bg-white/20")}>
-                      <span className={cn("absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all", autoBreak ? "left-[18px]" : "left-0.5")}/>
+                      <span className={cn("absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition", autoBreak ? "left-[18px]" : "left-0.5")}/>
                     </span>
                   </button>
                   <button onClick={() => setNotifEnabled(!notifEnabled)} role="switch" aria-checked={notifEnabled}
                     className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm text-white/80 hover:bg-white/[0.05]">
                     <span className="flex items-center gap-2">{notifEnabled ? <Bell className="h-4 w-4"/> : <BellOff className="h-4 w-4"/>} Son de fin</span>
                     <span className={cn("relative h-5 w-9 rounded-full transition-colors", notifEnabled ? "bg-brand" : "bg-white/20")}>
-                      <span className={cn("absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all", notifEnabled ? "left-[18px]" : "left-0.5")}/>
+                      <span className={cn("absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition", notifEnabled ? "left-[18px]" : "left-0.5")}/>
                     </span>
                   </button>
                 </motion.div>

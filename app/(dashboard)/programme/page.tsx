@@ -301,7 +301,7 @@ function Dashboard({ data, setData, onEdit }: { data: Programme; setData: (p: Pr
             {plan.map((c, i) => {
               const st = memState(c, now)
               return (
-                <motion.li key={c.id} initial={{ opacity: 0, x: -14 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.07, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                <motion.li key={c.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}
                   className={`rounded-2xl border p-4 transition-colors ${i === 0 ? "border-transparent bg-[linear-gradient(var(--surface),var(--surface))_padding-box,linear-gradient(135deg,#ffb02e,#e0380d)_border-box] border-2" : "border-line hover:border-line-strong"}`}>
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="relative"><ChapterSeal name={c.name} sealed={isSealed(c, now)} size={42} /><span className="absolute -left-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[linear-gradient(135deg,#ff8a2a,#d42f0b)] text-[11px] font-bold text-[#fff]">{i + 1}</span></span>
@@ -332,7 +332,7 @@ function Dashboard({ data, setData, onEdit }: { data: Programme; setData: (p: Pr
           <p className="mt-1 max-w-3xl text-sm text-ink-2">Pleine, l'encre tient. Pâle, elle s'efface. Un chapitre qui tient plus d'une semaine sans rappel reçoit ton sceau. Tu as revu un chapitre en dehors du plan&nbsp;? Touche-le pour le noter.</p>
         </div>
         {bySubject.map(([s, list], si) => (
-          <motion.div key={s} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ delay: si * 0.05, duration: 0.55, ease: [0.22, 1, 0.36, 1] }} className={`${card} p-4 sm:p-5`}>
+          <motion.div key={s} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ type: "spring", bounce: 0, duration: 0.45 }} className={`${card} p-4 sm:p-5`}>
             <h3 className="font-display text-lg font-bold text-ink">{s}</h3>
             <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {list.map(c => {

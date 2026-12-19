@@ -335,7 +335,7 @@ export default function SallePage() {
           <div className="land-blob-b absolute -bottom-28 right-[-4rem] h-80 w-80 rounded-full bg-[#ff6a3d]/18 blur-3xl" />
           <div className="land-grain absolute inset-0" />
         </div>
-        <p className={`ss-pill mx-auto ${isBreak ? "!text-[#ffd400]" : ""}`}><span aria-hidden className={`h-1.5 w-1.5 rounded-full ${running ? "animate-pulse bg-[#4ade80]" : "bg-[#ffd400]"}`} />{phaseLabel}</p>
+        <p className={`ss-pill mx-auto ${isBreak ? "!text-[#ffd400]" : ""}`}><span aria-hidden className={`h-1.5 w-1.5 rounded-full ${running ? "animate-pulse bg-[#ff6a3d]" : "bg-[#ffd400]"}`} />{phaseLabel}</p>
         <p className="kz-glass-time mt-4 select-none font-display font-extrabold tabular-nums text-[#fff]"
           style={{ fontSize: "clamp(84px,18vw,168px)", lineHeight: 1, letterSpacing: "-0.03em" }}
           role="timer" aria-label={`${Math.ceil(left / 60)} minutes restantes`}>{fmt(left)}</p>
