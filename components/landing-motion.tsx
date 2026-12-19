@@ -77,7 +77,8 @@ function inkTone(r: number, nouveau: boolean) {
   return r >= 0.8 ? "var(--moss)" : r >= 0.5 ? "#e7b25a" : "rgba(247,239,227,.32)"
 }
 
-export function HeroDemo() {
+/** `compact` : une seule colonne et une carte de mémoire resserrée (panneau des pages de compte). */
+export function HeroDemo({ compact = false }: { compact?: boolean } = {}) {
   const reduce = useReducedMotion()
   const ref = useRef<HTMLDivElement>(null)
   const inView = useInView(ref, { margin: "-10% 0px" })
@@ -121,7 +122,7 @@ export function HeroDemo() {
   }, [running, examDate])
 
   return (
-    <div ref={ref} className="relative mx-auto w-full max-w-5xl">
+    <div ref={ref} className={`relative mx-auto w-full ${compact ? "max-w-xl" : "max-w-5xl"}`}>
       {/* Halo vermillon derrière la fenêtre */}
       <div aria-hidden className="absolute -inset-x-10 -top-10 bottom-10 -z-10 rounded-[48px] bg-[radial-gradient(60%_60%_at_50%_40%,rgba(0,0,0,.35),transparent_70%)] blur-2xl" />
       <div className="overflow-hidden rounded-[22px] border border-[var(--hair)] bg-[var(--night-2)] shadow-[0_40px_120px_-40px_rgba(0,0,0,.8)] sm:rounded-[28px]">
@@ -141,9 +142,9 @@ export function HeroDemo() {
           </div>
         </div>
 
-        <div className="grid md:grid-cols-[1.25fr_1fr]">
+        <div className={compact ? "grid" : "grid md:grid-cols-[1.25fr_1fr]"}>
           {/* Le plan du soir */}
-          <div className="border-b border-[var(--hair)] p-4 sm:p-6 md:border-b-0 md:border-r">
+          <div className={compact ? "border-b border-[var(--hair)] p-4 sm:p-5" : "border-b border-[var(--hair)] p-4 sm:p-6 md:border-b-0 md:border-r"}>
             <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[var(--cream-3)]">Ce soir · {plan.length * BLOCK} min</p>
             <p className="ld mt-1 text-2xl font-semibold text-[var(--cream)] sm:text-[28px]">{plan.length} chapitres à raviver</p>
             <ul className="mt-4 space-y-2" aria-live="off">
@@ -181,6 +182,24 @@ export function HeroDemo() {
           </div>
 
           {/* La mémoire du programme */}
+          {compact ? (
+            <div className="flex items-center gap-4 p-4 sm:p-5">
+              <DarkRing pct={avg} size={84} label="mémoire" />
+              <div className="min-w-0 flex-1">
+                <div className="grid grid-cols-12 gap-1" aria-hidden>
+                  {chs.map(c => {
+                    const r = retention(c, now)
+                    return (
+                      <span key={c.id} className="flex h-10 items-end overflow-hidden rounded bg-[var(--hair)]">
+                        <span className="block w-full rounded transition-[height,background-color] duration-700" style={{ height: `${c.last_reviewed ? Math.max(6, r * 100) : 0}%`, background: inkTone(r, !c.last_reviewed) }} />
+                      </span>
+                    )
+                  })}
+                </div>
+                <p className="mt-2 text-[13px] text-[var(--cream-2)]"><b className="tabular-nums text-[var(--cream)]">{sealed.length}</b> / {chs.length} chapitres scellés · l&apos;encre pâlit quand tu oublies</p>
+              </div>
+            </div>
+          ) : (
           <div className="p-4 sm:p-6">
             <div className="flex items-center gap-5">
               <DarkRing pct={avg} size={108} label="mémoire" />
@@ -206,6 +225,7 @@ export function HeroDemo() {
               </div>
             </div>
           </div>
+          )}
         </div>
       </div>
       <p className="mt-3 text-center text-[13px] text-[var(--cream-3)]">Démo en accéléré, calculée par le vrai moteur de StudySeal.</p>
@@ -405,7 +425,7 @@ export function DayJPanel() {
         </div>
       </div>
       <p className="mt-7 border-t border-[var(--hair)] pt-5 text-[13px] leading-relaxed text-[var(--cream-3)]">
-        Exemple : {sample.length} chapitres de maths, philo, physique et SVT, bac dans 150 jours, un tiers jamais vus. Dans l&apos;appli, le calcul se fait sur ton programme.
+        {`Exemple : ${sample.length} chapitres de maths, philo, physique et SVT, bac dans 150 jours, un tiers jamais vus. Dans l'appli, le calcul se fait sur ton programme.`}
       </p>
     </div>
   )

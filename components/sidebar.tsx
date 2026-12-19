@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
 import { Route,
   Sun, Timer, Trophy, User, MoreHorizontal,
   X, CalendarDays, BookOpen, LogOut, CheckSquare, Activity, Settings, BarChart2, Star, Flame, Users,
-  Flower2,
+  Flower2, ChevronDown,
 } from "lucide-react"
 import { Logo, LogoMark } from "@/components/logo"
 import { ThemeToggle } from "@/components/theme-toggle"
@@ -16,20 +16,21 @@ import { motion, AnimatePresence } from "framer-motion"
 import { createClient } from "@/lib/supabase/client"
 import type { Profile } from "@/lib/db"
 
+// « Organiser » est repliable : ce sont des outils d'appoint, pas le cœur de StudySeal.
 const navGroups = [
   { title:"Réviser", items:[
     { href:"/dashboard",   icon:Sun,             label:"Aujourd'hui"       },
     { href:"/programme",   icon:Route,           label:"Mon programme"     },
     { href:"/focus",       icon:Timer,           label:"Focus"             },
+    { href:"/journal",     icon:BookOpen,        label:"Carnet du soir"    },
     { href:"/salle",       icon:Users,           label:"Salle d'étude"     },
   ]},
   { title:"Progresser", items:[
     { href:"/analytics",   icon:BarChart2,       label:"Ma progression"    },
     { href:"/leaderboard", icon:Trophy,          label:"Tableau d'honneur" },
     { href:"/jardin",      icon:Flower2,         label:"Mon jardin"        },
-    { href:"/journal",     icon:BookOpen,        label:"Carnet du soir"    },
   ]},
-  { title:"Organiser", items:[
+  { title:"Organiser", collapsible: true, items:[
     { href:"/tasks",       icon:CheckSquare,     label:"Devoirs et tâches" },
     { href:"/planner",     icon:CalendarDays,    label:"Planning"          },
     { href:"/habits",      icon:Activity,        label:"Habitudes"         },
@@ -37,19 +38,24 @@ const navGroups = [
   ]},
 ]
 
-// Tout le reste, dans la feuille « Plus »
-const moreItems = [
-  { href:"/salle",       icon:Users,        label:"Salle d'étude"     },
-  { href:"/analytics",   icon:BarChart2,    label:"Ma progression"    },
-  { href:"/leaderboard", icon:Trophy,       label:"Tableau d'honneur" },
-  { href:"/journal",     icon:BookOpen,     label:"Carnet du soir"    },
-  { href:"/tasks",       icon:CheckSquare,  label:"Devoirs et tâches" },
-  { href:"/planner",     icon:CalendarDays, label:"Planning"          },
-  { href:"/habits",      icon:Activity,     label:"Habitudes"         },
-  { href:"/goals",       icon:Star,         label:"Objectifs"         },
-  { href:"/profile",     icon:User,         label:"Profil"            },
-  { href:"/settings",    icon:Settings,     label:"Paramètres"        },
+// Tout le reste, dans la feuille « Plus » ; les outils d'organisation à part, en bas
+const moreSections = [
+  { title: null, items: [
+    { href:"/journal",     icon:BookOpen,     label:"Carnet du soir"    },
+    { href:"/salle",       icon:Users,        label:"Salle d'étude"     },
+    { href:"/analytics",   icon:BarChart2,    label:"Ma progression"    },
+    { href:"/leaderboard", icon:Trophy,       label:"Tableau d'honneur" },
+    { href:"/profile",     icon:User,         label:"Profil"            },
+    { href:"/settings",    icon:Settings,     label:"Paramètres"        },
+  ]},
+  { title: "Organiser", items: [
+    { href:"/tasks",       icon:CheckSquare,  label:"Devoirs et tâches" },
+    { href:"/planner",     icon:CalendarDays, label:"Planning"          },
+    { href:"/habits",      icon:Activity,     label:"Habitudes"         },
+    { href:"/goals",       icon:Star,         label:"Objectifs"         },
+  ]},
 ]
+const ORG_KEY = "ss-nav-organiser"
 
 // Barre du bas sur téléphone : les 4 écrans du quotidien + « Plus »
 const tabs = [
@@ -90,6 +96,15 @@ export function Sidebar() {
   const [avatarUrl, setAvatarUrl]   = useState<string|null>(null)
 
   useEffect(() => { setMobileOpen(false) }, [pathname])
+
+  // Bloc « Organiser » : fermé par défaut, ouvert si on est sur l'une de ses pages, mémorisé sinon
+  const inOrganiser = navGroups.some(g => g.collapsible && g.items.some(i => isActivePath(pathname, i.href)))
+  const [orgOpen, setOrgOpen] = useState(false)
+  useEffect(() => { try { if (localStorage.getItem(ORG_KEY) === "1") setOrgOpen(true) } catch {} }, [])
+  useEffect(() => { if (inOrganiser) setOrgOpen(true) }, [inOrganiser])
+  function toggleOrg() {
+    setOrgOpen(o => { try { localStorage.setItem(ORG_KEY, o ? "0" : "1") } catch {}; return !o })
+  }
 
   useEffect(() => {
     const supabase = createClient()
@@ -184,21 +199,26 @@ export function Sidebar() {
             <motion.div initial={{ y:"100%" }} animate={{ y:0 }} exit={{ y:"100%" }} transition={{ type:"spring", stiffness:380, damping:36 }}
               className="ss-dark fixed bottom-0 left-0 right-0 z-40 max-h-[80vh] overflow-y-auto rounded-t-[1.75rem] bg-[#0f0f10] p-4 pb-[calc(92px+env(safe-area-inset-bottom))] lg:hidden">
               <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-[rgba(255,255,255,.2)]"/>
-              <div className="grid grid-cols-3 gap-2">
-                {moreItems.map((item, i) => {
-                  const active = isActivePath(pathname, item.href)
-                  return (
-                    <motion.div key={item.href} initial={{ opacity:0, y:12 }} animate={{ opacity:1, y:0 }} transition={{ delay: 0.03 * i, duration: .35 }}>
-                      <Link href={item.href} onClick={() => setMobileOpen(false)} aria-current={active ? "page" : undefined}
-                        className={cn("flex h-full flex-col items-center gap-1.5 rounded-2xl border px-2 py-3.5 text-center text-[13px] font-semibold",
-                          active ? "border-transparent bg-[linear-gradient(135deg,#ff6a2e,#e0380d_55%,#b8260a)] text-[#fff]" : "border-[rgba(255,255,255,.08)] bg-[#18181b] text-[#fff]")}>
-                        <item.icon className={cn("h-5 w-5", active ? "text-[#fff]" : "text-[#ff6a3d]")}/>
-                        {item.label}
-                      </Link>
-                    </motion.div>
-                  )
-                })}
-              </div>
+              {moreSections.map((sec, si) => (
+                <div key={sec.title ?? "main"} className={si ? "mt-4" : ""}>
+                  {sec.title && <p className="mb-2 px-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[rgba(255,255,255,.58)]">{sec.title}</p>}
+                  <div className="grid grid-cols-3 gap-2">
+                    {sec.items.map((item, i) => {
+                      const active = isActivePath(pathname, item.href)
+                      return (
+                        <motion.div key={item.href} initial={{ opacity:0, y:12 }} animate={{ opacity:1, y:0 }} transition={{ delay: 0.03 * (i + si * 6), duration: .35 }}>
+                          <Link href={item.href} onClick={() => setMobileOpen(false)} aria-current={active ? "page" : undefined}
+                            className={cn("flex h-full flex-col items-center gap-1.5 rounded-2xl border px-2 py-3.5 text-center text-[13px] font-semibold",
+                              active ? "border-transparent bg-[linear-gradient(135deg,#ff6a2e,#e0380d_55%,#b8260a)] text-[#fff]" : "border-[rgba(255,255,255,.08)] bg-[#18181b] text-[#fff]")}>
+                            <item.icon className={cn("h-5 w-5", active ? "text-[#fff]" : "text-[#ff6a3d]")}/>
+                            {item.label}
+                          </Link>
+                        </motion.div>
+                      )
+                    })}
+                  </div>
+                </div>
+              ))}
               <div className="mt-4 border-t border-line pt-4"><ThemeToggle compact /></div>
               <button onClick={handleSignOut} className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold text-ink-2 hover:text-ink">
                 <LogOut className="h-4 w-4"/> Se déconnecter
@@ -217,10 +237,23 @@ export function Sidebar() {
         </Link>
 
         <nav aria-label="Navigation principale" className="relative flex-1 overflow-y-auto px-3 pb-4">
-          {navGroups.map(group => (
+          {navGroups.map(group => {
+            const open = !group.collapsible || orgOpen
+            const listId = `nav-${group.title.toLowerCase()}`
+            return (
             <div key={group.title} className="mb-5">
-              <p className="px-3 pb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[rgba(255,255,255,.58)]">{group.title}</p>
-              <div className="space-y-0.5">
+              {group.collapsible ? (
+                <button type="button" onClick={toggleOrg} aria-expanded={open} aria-controls={listId}
+                  className="flex min-h-9 w-full items-center gap-2 rounded-lg px-3 pb-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[rgba(255,255,255,.58)] transition-colors hover:text-[#fff]">
+                  {group.title}
+                  {!open && <span className="rounded-full bg-[rgba(255,255,255,.1)] px-1.5 py-0.5 text-[10px] tracking-normal text-[rgba(255,255,255,.75)]">{group.items.length}</span>}
+                  <ChevronDown aria-hidden className={cn("ml-auto h-4 w-4 transition-transform", open && "rotate-180")}/>
+                </button>
+              ) : (
+                <p className="px-3 pb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[rgba(255,255,255,.58)]">{group.title}</p>
+              )}
+              {open && (
+              <div id={listId} className="space-y-0.5">
                 {group.items.map(item => {
                   const isActive = isActivePath(pathname, item.href)
                   return (
@@ -235,8 +268,10 @@ export function Sidebar() {
                   )
                 })}
               </div>
+              )}
             </div>
-          ))}
+            )
+          })}
         </nav>
 
         <div className="relative border-t border-[rgba(255,255,255,.08)] p-3">

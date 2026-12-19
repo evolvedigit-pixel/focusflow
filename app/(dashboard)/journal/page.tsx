@@ -154,7 +154,7 @@ export default function JournalPage() {
     <div className="flex flex-col gap-6">
 
       {/* ── EN-TÊTE ── */}
-      <PageHero kicker="Réviser · Carnet du soir" icon={BookOpen}
+      <PageHero compact kicker="Réviser · Carnet du soir" icon={BookOpen}
         title={<>Deux lignes ce soir, <Em>un chapitre de plus demain.</Em></>}
         sub={<><span className="inline-block first-letter:uppercase">{today}</span> · Écrire ce qu'on a compris juste après la révision aide à le retenir.</>}
         stats={entries.length > 0 ? [

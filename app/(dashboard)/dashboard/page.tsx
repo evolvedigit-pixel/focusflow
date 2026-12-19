@@ -20,7 +20,7 @@ import { coinsFor } from "@/lib/town"
 import { getProgramme } from "@/lib/programme"
 import { planToday, projection, isSealed, retention, memoryAvg, BLOCK, type Chapter } from "@/lib/memoire"
 import { ChapterSeal, InkBar } from "@/components/sceau"
-import { CountUp, SectionTitle, Em } from "@/components/app-motion"
+import { CountUp, SectionTitle, Em, GapToExam } from "@/components/app-motion"
 import { LOGO } from "@/lib/brand-svg"
 
 // Couleurs avec un sens fixe dans toute l'app
@@ -255,7 +255,10 @@ function TodayHero({ t, firstName, dateLabel, streak, multiplier, restToday, exa
         {/* La boîte d'encre : jauge + chiffres clés */}
         <motion.div variants={v} className="ss-dark relative rounded-[1.6rem] border border-[rgba(255,255,255,.1)] bg-[rgba(15,15,16,.9)] p-5 shadow-[0_30px_60px_-30px_rgba(0,0,0,.8)] backdrop-blur sm:p-6">
           {t ? (
-            <HeroRing pct={t.ready ?? t.avg} label={t.ready != null ? "prêt le jour J" : "mémoire aujourd'hui"} />
+            <>
+              <HeroRing pct={t.ready ?? t.avg} label={t.ready != null ? "prêt le jour J, si tu suis le plan" : "mémoire aujourd'hui"} />
+              {t.ready != null && <GapToExam today={t.avg} ready={t.ready} className="mt-4" />}
+            </>
           ) : (
             <div className="mx-auto h-44 w-44 animate-pulse rounded-full border-[7px] border-[rgba(255,255,255,.08)]" />
           )}

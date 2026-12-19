@@ -274,6 +274,19 @@ export function Landing({ fontClass = "" }: { fontClass?: string }) {
                     <li key={t} className="flex items-start gap-3"><Check className="mt-0.5 h-5 w-5 flex-shrink-0 text-brand" aria-hidden />{t}</li>
                   ))}
                 </ul>
+                <ol className="mt-8 border-t border-line pt-6 text-[14px] text-ink-2" aria-label="Comment se passe l'essai">
+                  {[
+                    ["Jour 1", "Ton programme, puis ton premier plan du soir."],
+                    ["Jours 5 à 7", "Un bandeau te prévient que l'essai se termine."],
+                    ["Jour 8", "Tu débloques pour 5 €, ou tu t'arrêtes là. Rien n'est prélevé tout seul."],
+                  ].map(([d, t], i, a) => (
+                    <li key={d} className="relative flex gap-4 pb-4 last:pb-0">
+                      {i < a.length - 1 && <span aria-hidden className="absolute left-[5px] top-4 h-full w-px bg-line" />}
+                      <span aria-hidden className={`relative mt-1.5 h-[11px] w-[11px] flex-shrink-0 rounded-full ${i === a.length - 1 ? "bg-[var(--seal)]" : "border-2 border-[var(--seal)] bg-surface"}`} />
+                      <p><b className="font-semibold text-ink">{d}</b> · {t}</p>
+                    </li>
+                  ))}
+                </ol>
               </div>
               <div className="land-night land-glow-card relative flex flex-col overflow-hidden rounded-[32px] border border-[var(--hair)] p-8">
                 <span aria-hidden className="ld absolute right-6 top-6 flex h-16 w-16 rotate-[-10deg] items-center justify-center rounded-[22%] land-stamp-grad text-[13px] font-semibold uppercase leading-tight tracking-[0.06em] text-[#fff8ee]">
@@ -286,7 +299,7 @@ export function Landing({ fontClass = "" }: { fontClass?: string }) {
                     <li key={t} className="flex items-start gap-3"><Check className="mt-0.5 h-5 w-5 flex-shrink-0 text-[var(--seal-hi)]" aria-hidden />{t}</li>
                   ))}
                 </ul>
-                <Link href="/signup" className="land-btn land-btn-seal mt-8 w-full">Commencer mes 7 jours gratuits <ArrowRight className="land-arrow h-5 w-5" /></Link>
+                <Link href="/signup" className="land-btn land-btn-seal mt-8 w-full whitespace-nowrap px-5 sm:px-[1.6rem]">Essayer 7 jours gratuits <ArrowRight className="land-arrow h-5 w-5" /></Link>
               </div>
             </div>
           </div>

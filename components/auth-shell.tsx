@@ -1,19 +1,19 @@
 "use client"
 
-// Écrans de compte StudySeal v2 : le formulaire sur le papier à gauche,
-// le jardin sur un panneau vert à droite (ordinateur seulement).
+// Écrans de compte StudySeal : le formulaire sur le papier à gauche,
+// à droite (ordinateur seulement) la même démo que l'accueil, calculée par le vrai moteur.
 
 import Link from "next/link"
 import type { ReactNode } from "react"
 import { Logo } from "@/components/logo"
-import { HeroGarden } from "@/components/hero-garden"
+import { HeroDemo } from "@/components/landing-motion"
 
 export const authInput = "h-12 rounded-xl border-line-strong bg-surface pl-10 text-base text-ink placeholder:text-ink-2/70 focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/25"
 export const authLabel = "text-sm font-bold text-ink"
 export const authButton = "kz-cta flex h-13 min-h-12 w-full items-center justify-center gap-2 rounded-2xl text-base font-extrabold disabled:opacity-60"
 export const authLink = "font-bold text-brand underline-offset-4 hover:underline"
 
-export function AuthShell({ title, subtitle, children, footer }: { title: string; subtitle?: string; children: ReactNode; footer?: ReactNode }) {
+export function AuthShell({ title, subtitle, children, footer, asideTitle = "Ce soir, tu sauras quoi réviser." }: { title: string; subtitle?: string; children: ReactNode; footer?: ReactNode; asideTitle?: string }) {
   return (
     <div className="grid min-h-screen lg:grid-cols-[1fr_1fr]">
       <main className="flex flex-col px-4 py-6 sm:px-8">
@@ -27,12 +27,13 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
           {footer && <div className="mt-8 text-sm text-ink-2">{footer}</div>}
         </div>
       </main>
-      <aside aria-hidden className="relative hidden overflow-hidden bg-brand lg:flex lg:flex-col lg:justify-between lg:p-12">
-        <p className="max-w-sm font-display text-3xl font-bold leading-tight text-on-brand">
-          Une session terminée, un objet de plus dans ton jardin.
-        </p>
-        <div className="mx-auto w-full max-w-xl rounded-[28px] bg-[var(--paper)] p-3 shadow-[0_30px_60px_-20px_rgba(0,0,0,.45)]">
-          <HeroGarden className="block h-auto w-full" />
+      <aside aria-hidden inert className="kz-land relative hidden lg:block">
+        <div className="land-red flex h-full flex-col justify-center gap-10 overflow-hidden p-12">
+          <div className="mx-auto w-full max-w-xl">
+            <p className="ld text-[2.4rem] font-semibold leading-[1.05]">{asideTitle}</p>
+            <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[var(--cream-2)]">StudySeal suit chaque chapitre et te donne, chaque soir, ceux qui s&apos;effacent de ta mémoire.</p>
+          </div>
+          <HeroDemo compact />
         </div>
       </aside>
     </div>

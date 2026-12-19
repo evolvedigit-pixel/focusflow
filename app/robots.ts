@@ -11,7 +11,7 @@ export default function robots(): MetadataRoute.Robots {
       disallow: [
         "/dashboard", "/daily", "/focus", "/tasks", "/planner", "/habits", "/goals", "/journal",
         "/analytics", "/leaderboard", "/profile", "/settings", "/jardin", "/salle", "/share",
-        "/bienvenue", "/rejoindre", "/auth", "/api", "/nouveau-mot-de-passe",
+        "/bienvenue", "/rejoindre", "/auth", "/api", "/nouveau-mot-de-passe", "/programme", "/payer",
       ],
     },
     sitemap: `${siteUrl}/sitemap.xml`,

@@ -64,7 +64,7 @@ export default function SignupPage() {
   const ic = "absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-2"
 
   return (
-    <AuthShell title="Crée ton compte" subtitle="7 jours gratuits, sans carte bancaire. 50 pièces offertes pour ton premier arbre."
+    <AuthShell title="Crée ton compte" subtitle="7 jours gratuits, sans carte bancaire. Ton plan est prêt deux minutes après."
       footer={<>Déjà un compte ?{" "}
         <Link href="/login" onClick={e => { const n = currentNext(""); if (n) { e.preventDefault(); router.push(`/login?next=${encodeURIComponent(n)}`) } }} className={authLink}>
           Se connecter

@@ -272,7 +272,7 @@ export default function HabitsPage() {
     <div className="flex flex-col gap-5">
 
       {/* ── EN-TÊTE ── */}
-      <PageHero kicker="Organiser · Habitudes" icon={Repeat2}
+      <PageHero compact kicker="Organiser · Habitudes" icon={Repeat2}
         title={<>Les petits gestes <Em>qui font les grosses notes.</Em></>}
         sub={habits.length > 0 ? scoreMsg.msg : "Choisis deux ou trois habitudes simples (relire ses cours, dormir avant minuit) et coche-les chaque jour."}
         stats={[

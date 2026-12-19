@@ -13,7 +13,7 @@ import {
 import { getProgramme, saveSettings, addChapters, reviewChapter, deleteChapter, type Level, type Programme } from "@/lib/programme"
 import { TONE } from "@/components/memory-demo"
 import { ChapterSeal } from "@/components/sceau"
-import { PageHero, Em, GlowRing, InkBox, SectionTitle } from "@/components/app-motion"
+import { PageHero, Em, GlowRing, InkBox, SectionTitle, GapToExam } from "@/components/app-motion"
 import { isSealed } from "@/lib/memoire"
 
 const card = "ss-card"
@@ -22,6 +22,23 @@ const chip = (on: boolean) => `kz-btn min-h-11 rounded-full border px-4 text-sm 
 const MINUTES = [25, 50, 75, 100]
 const LEVELS: [Level, string][] = [["pasvu", "Pas vu"], ["moyen", "Moyen"], ["maitrise", "Maîtrisé"]]
 const RATINGS: [Rating, string][] = [["dur", "Dur"], ["moyen", "Moyen"], ["facile", "Facile"]]
+
+/** Une liste collée (sommaire, plan de cours…) → des noms de chapitres : une ligne = un chapitre.
+ *  On retire puces et numéros (« - », « • », « 1. », « a) », « Chapitre 3 : »), les lignes vides et les doublons. */
+function parseChapterList(text: string): string[] {
+  const seen = new Set<string>()
+  const out: string[] = []
+  for (const raw of text.split(/\r?\n/)) {
+    const name = raw
+      .replace(/^\s*(?:[-–—•*·▪●]+|\(?\d{1,3}[.)°-]|\(?[a-zA-Z][.)]|(?:chapitre|chap\.?|partie|thème|th\.?)\s*\d+\s*[:.\-–—)]?)\s*/i, "")
+      .replace(/\s+/g, " ").trim().slice(0, 80)
+    const key = name.toLowerCase()
+    if (name.length < 2 || seen.has(key)) continue
+    seen.add(key); out.push(name)
+    if (out.length >= 100) break
+  }
+  return out
+}
 
 export default function ProgrammePage() {
   const [data, setData] = useState<Programme | null>(null)
@@ -47,6 +64,7 @@ function Setup({ initial, onDone, onCancel }: { initial: Programme; onDone: (p: 
   const [levels, setLevels] = useState<Record<string, Level | "off">>({})
   const [custom, setCustom] = useState<{ subject: string; name: string; level: Level }[]>([])
   const [cs, setCs] = useState(""), [cn, setCn] = useState("")
+  const [bulk, setBulk] = useState(false), [pasted, setPasted] = useState("")
   const [saving, setSaving] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const existing = new Set(initial.chapters.map(c => `${c.subject}|${c.name}`))
@@ -131,8 +149,39 @@ function Setup({ initial, onDone, onCancel }: { initial: Programme; onDone: (p: 
       <section className={`${card} space-y-4 p-5 sm:p-6`} aria-labelledby="s3">
         <div>
           <h2 id="s3" className="font-display text-xl font-bold text-ink"><span className="ss-seal-text">3.</span> Tes propres chapitres</h2>
-          <p className="mt-1 text-sm text-ink-2">Partiels, BTS, prépa, concours : ajoute ce que tu dois savoir.</p>
+          <p className="mt-1 text-sm text-ink-2">Partiels, BTS, prépa, concours : ajoute ce que tu dois savoir. Le plus rapide : colle le sommaire de ton cours.</p>
         </div>
+        <div className="inline-flex rounded-full border-2 border-line p-1" role="group" aria-label="Façon d'ajouter">
+          {([[true, "Coller une liste"], [false, "Un par un"]] as const).map(([b, t]) => (
+            <button key={t} type="button" aria-pressed={bulk === b} onClick={() => setBulk(b)}
+              className={`min-h-10 rounded-full px-4 text-sm font-bold ${bulk === b ? "bg-ink text-[var(--paper)]" : "text-ink-2 hover:text-ink"}`}>{t}</button>
+          ))}
+        </div>
+        {bulk ? (() => {
+          const names = parseChapterList(pasted)
+          const subject = cs.trim()
+          const taken = new Set([...custom.map(c => `${c.subject}|${c.name}`.toLowerCase()), ...[...existing].map(k => k.toLowerCase())])
+          const fresh = names.filter(n => !taken.has(`${subject}|${n}`.toLowerCase()))
+          return (
+            <form className="space-y-2" onSubmit={e => {
+              e.preventDefault()
+              if (!subject || !fresh.length) return
+              setCustom(c => [...c, ...fresh.map(name => ({ subject, name, level: "pasvu" as Level }))]); setPasted("")
+            }}>
+              <label className="block text-sm font-bold text-ink" htmlFor="cs-bulk">Matière</label>
+              <input id="cs-bulk" value={cs} onChange={e => setCs(e.target.value)} maxLength={40} placeholder="Ex. : Droit constitutionnel" className="min-h-12 w-full rounded-xl border-2 border-line bg-[var(--paper)] px-3 text-ink sm:w-80" />
+              <label className="block pt-1 text-sm font-bold text-ink" htmlFor="cn-bulk">Tes chapitres, un par ligne</label>
+              <textarea id="cn-bulk" value={pasted} onChange={e => setPasted(e.target.value)} rows={6} aria-describedby="cn-bulk-help"
+                placeholder={"1. La Constitution de 1958\n2. Le Président de la République\n3. Le Parlement"}
+                className="w-full rounded-xl border-2 border-line bg-[var(--paper)] px-3 py-2.5 text-ink" />
+              <p id="cn-bulk-help" className="text-xs text-ink-2">Les numéros et les puces sont retirés tout seuls. Une matière à la fois.</p>
+              <button type="submit" disabled={!subject || !fresh.length}
+                className="kz-btn inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-ink px-4 font-bold text-ink disabled:opacity-50">
+                <Plus className="h-4 w-4" />{fresh.length ? `Ajouter ${fresh.length} chapitre${fresh.length > 1 ? "s" : ""}` : "Ajouter"}{subject && fresh.length ? ` en ${subject}` : ""}
+              </button>
+            </form>
+          )
+        })() : (
         <form className="grid gap-2 sm:grid-cols-[1fr_1.4fr_auto]" onSubmit={e => {
           e.preventDefault()
           if (!cs.trim() || !cn.trim()) return
@@ -144,6 +193,7 @@ function Setup({ initial, onDone, onCancel }: { initial: Programme; onDone: (p: 
           <input id="cn" value={cn} onChange={e => setCn(e.target.value)} maxLength={80} placeholder="Chapitre" className="min-h-12 rounded-xl border-2 border-line bg-[var(--paper)] px-3 text-ink" />
           <button type="submit" className="kz-btn inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-ink px-4 font-bold text-ink"><Plus className="h-4 w-4" />Ajouter</button>
         </form>
+        )}
         {!!custom.length && (
           <ul className="flex flex-wrap gap-2">
             {custom.map((c, i) => (
@@ -227,11 +277,19 @@ function Dashboard({ data, setData, onEdit }: { data: Programme; setData: (p: Pr
           <button onClick={onEdit} className="ss-btn text-[#fff] shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.35)] hover:shadow-[inset_0_0_0_1.5px_#fff]"><Settings2 className="h-4 w-4" aria-hidden />Modifier</button>
         </>}>
         <InkBox className="text-center">
-          {proj ? <GlowRing pct={proj.readyPct} label="prêt le jour J" /> : <GlowRing pct={0} label="date d'examen ?" />}
-          <p className="mx-auto mt-4 max-w-[17rem] text-sm text-[rgba(255,255,255,.78)]">
-            {proj ? (proj.readyPct >= 80 ? "Tu es sur la bonne voie. Garde ce rythme." : <>Ajoute du temps par jour pour monter ce chiffre. <button onClick={onEdit} className="font-bold text-[#ffd400] underline underline-offset-2">Régler</button></>)
-              : <>Ajoute la date de ton examen pour voir où tu en seras. <button onClick={onEdit} className="font-bold text-[#ffd400] underline underline-offset-2">Ajouter</button></>}
-          </p>
+          {proj ? <GlowRing pct={proj.readyPct} label="prêt le jour J, si tu suis le plan" /> : <GlowRing pct={0} label="date d'examen ?" />}
+          {proj ? (
+            <>
+              <GapToExam today={avg} ready={proj.readyPct} className="mt-5" />
+              {proj.readyPct < 80 && (
+                <p className="mt-3 text-left text-sm text-[rgba(255,255,255,.78)]">Ajoute du temps par jour pour monter ce chiffre. <button onClick={onEdit} className="font-bold text-[#ffd400] underline underline-offset-2">Régler</button></p>
+              )}
+            </>
+          ) : (
+            <p className="mx-auto mt-4 max-w-[17rem] text-sm text-[rgba(255,255,255,.78)]">
+              Ajoute la date de ton examen pour voir où tu en seras. <button onClick={onEdit} className="font-bold text-[#ffd400] underline underline-offset-2">Ajouter</button>
+            </p>
+          )}
         </InkBox>
       </PageHero>
 
@@ -248,14 +306,16 @@ function Dashboard({ data, setData, onEdit }: { data: Programme; setData: (p: Pr
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="relative"><ChapterSeal name={c.name} sealed={isSealed(c, now)} size={42} /><span className="absolute -left-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[linear-gradient(135deg,#ff8a2a,#d42f0b)] text-[11px] font-bold text-[#fff]">{i + 1}</span></span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-ink-2">{c.subject} · {BLOCK} min</p>
+                      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-bold text-ink-2">{c.subject} · {BLOCK} min
+                        <span className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold sm:hidden ${TONE[st].chip}`}>{STATE_LABEL[st]}</span>
+                      </p>
                       <p className="font-bold text-ink">{c.name}</p>
                     </div>
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-extrabold ${TONE[st].chip}`}>{STATE_LABEL[st]}</span>
+                    <span className={`hidden rounded-full px-2.5 py-1 text-xs font-extrabold sm:inline ${TONE[st].chip}`}>{STATE_LABEL[st]}</span>
                     <div className="flex w-full gap-2 sm:w-auto">
                       <button onClick={() => setRating(rating === c.id ? null : c.id)} aria-expanded={rating === c.id}
-                        className="ss-btn ss-btn-ghost flex-1 px-4 text-sm sm:flex-none"><Check className="h-4 w-4" />Déjà revu</button>
-                      <Link href={`/focus?chapitre=${c.id}`} className={`flex-1 px-4 text-sm sm:flex-none ${i === 0 ? "kz-cta inline-flex min-h-11 items-center justify-center gap-2 font-semibold" : "ss-btn ss-btn-ink"}`}><Timer className="h-4 w-4" />Réviser {BLOCK} min</Link>
+                        className="ss-btn ss-btn-ghost flex-1 whitespace-nowrap px-4 text-sm sm:flex-none"><Check className="h-4 w-4" />Déjà revu</button>
+                      <Link href={`/focus?chapitre=${c.id}`} className={`flex-1 whitespace-nowrap px-4 text-sm sm:flex-none ${i === 0 ? "kz-cta inline-flex min-h-11 items-center justify-center gap-2 font-semibold" : "ss-btn ss-btn-ink"}`}><Timer className="h-4 w-4" />Réviser<span className="hidden sm:inline">&nbsp;{BLOCK}&nbsp;min</span></Link>
                     </div>
                   </div>
                   {rating === c.id && <RatingRow c={c} />}

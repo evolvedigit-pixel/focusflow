@@ -34,7 +34,7 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthShell title="Bon retour" subtitle="Ta série et ton jardin t'attendent."
+    <AuthShell title="Bon retour" subtitle="Ton plan du soir et ta carte de mémoire t'attendent." asideTitle="Ton plan du soir est prêt."
       footer={<>Pas encore de compte ?{" "}
         <Link href="/signup" onClick={e => { const n = currentNext(""); if (n) { e.preventDefault(); router.push(`/signup?next=${encodeURIComponent(n)}`) } }} className={authLink}>
           Créer un compte

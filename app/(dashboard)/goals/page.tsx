@@ -338,7 +338,7 @@ export default function GoalsPage() {
     <div className="flex flex-col gap-6 max-w-4xl mx-auto">
 
       {/* En-tête */}
-      <PageHero kicker="Organiser · Objectifs" icon={Target}
+      <PageHero compact kicker="Organiser · Objectifs" icon={Target}
         title={<>Vise haut, <Em>avance étape par étape.</Em></>}
         sub="Une mention, une prépa, un concours : découpe ton objectif en petites étapes et coche-les une à une."
         stats={goals.length > 0 ? [

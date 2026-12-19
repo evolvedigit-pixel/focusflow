@@ -42,7 +42,7 @@ export default function SallesPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <PageHero kicker="Salle d'étude" icon={Users}
+      <PageHero compact kicker="Salle d'étude" icon={Users}
         title={<>Révise à plusieurs, <Em>chacun chez soi.</Em></>}
         sub="Un minuteur partagé avec tes amis. Vous lancez la session ensemble, vous travaillez chacun de votre côté, et personne ne lâche le premier."
         stats={rooms && rooms.length ? [{ value: rooms.length, label: rooms.length > 1 ? "salles à toi" : "salle à toi" }, { value: rooms.filter(r => r.status === "running").length, label: "en cours" }, { value: 30, label: "places par salle" }] : [{ value: 30, label: "places par salle" }, { value: 25, suffix: " min", label: "par session" }]} />
