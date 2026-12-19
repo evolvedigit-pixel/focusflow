@@ -5,9 +5,12 @@ import { motion, AnimatePresence } from "framer-motion"
 import { LOGO } from "@/lib/brand-svg"
 import { GlassCard } from "@/components/ui/glass-card"
 import { Progress } from "@/components/ui/progress"
-import { AnimatedCounter } from "@/components/animated-counter"
-import { getProfile, getLeague, getTotalXP, type Profile } from "@/lib/db"
-import { Trophy, Flame, Clock, Zap, Target, Loader2, Edit3, Check, X, Camera, Play, CalendarCheck, Crown, Gem, Star, Award, Lock } from "lucide-react"
+import { CountUp } from "@/components/app-motion"
+import Link from "next/link"
+import { getProfile, getTotalXP, type Profile } from "@/lib/db"
+import { getProgramme } from "@/lib/programme"
+import { isSealed, memoryAvg } from "@/lib/memoire"
+import { Trophy, Flame, Clock, Zap, Target, Loader2, Edit3, Check, X, Camera, Play, CalendarCheck, Crown, Stamp, BadgeCheck, Award, Lock, ArrowRight } from "lucide-react"
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
 import { createClient } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
@@ -22,8 +25,10 @@ function getHeatmapColor(count: number) {
 
 type Badge = { icon: typeof Trophy; name: string; desc: string; have: number; need: number }
 
+type Memory = { total: number; sealed: number; avg: number }
+
 // Les 9 badges : débloqués en couleur, les autres grisés avec la progression
-function getBadges(p: Profile | null, totalSessions: number, totalXP: number): Badge[] {
+function getBadges(p: Profile | null, totalSessions: number, mem: Memory): Badge[] {
   const hours = p?.total_focus_hours ?? 0
   const bestStreak = Math.max(p?.streak ?? 0, (p as (Profile & { longest_streak?: number }) | null)?.longest_streak ?? 0)
   return [
@@ -34,8 +39,8 @@ function getBadges(p: Profile | null, totalSessions: number, totalXP: number): B
     { icon: Trophy,    name: "Champion·ne", desc: "50 h de focus",         have: hours,         need: 50 },
     { icon: CalendarCheck, name: "Régulier·e", desc: "3 jours de suite",   have: bestStreak,    need: 3 },
     { icon: Crown,     name: "Inarrêtable", desc: "7 jours de suite",      have: bestStreak,    need: 7 },
-    { icon: Gem,       name: "Précieux·se", desc: "500 XP gagnés",         have: totalXP,       need: 500 },
-    { icon: Star,      name: "Étoile",      desc: "1000 XP gagnés",        have: totalXP,       need: 1000 },
+    { icon: Stamp,     name: "Premier sceau", desc: "1 chapitre scellé",   have: mem.sealed,    need: 1 },
+    { icon: BadgeCheck, name: "Dix sceaux",   desc: "10 chapitres scellés", have: mem.sealed,    need: 10 },
   ]
 }
 
@@ -44,6 +49,7 @@ export default function ProfilePage() {
   const [monthlyData, setMonthlyData] = useState<{month:string;xp:number;hours:number}[]>([])
   const [heatmap, setHeatmap]         = useState<{date:string;count:number}[]>([])
   const [totalSessions, setTotalSessions] = useState(0)
+  const [mem, setMem]                 = useState<Memory | null>(null)
   const [loading, setLoading]         = useState(true)
 
   const [displayName, setDisplayName] = useState("")
@@ -66,6 +72,10 @@ export default function ProfilePage() {
       if (!user) return
       const p = await getProfile()
       setProfile(p)
+      getProgramme().then(pr => {
+        const ch = pr?.chapters ?? []
+        setMem({ total: ch.length, sealed: ch.filter(c => isSealed(c)).length, avg: ch.length ? memoryAvg(ch) : 0 })
+      }).catch(() => setMem({ total: 0, sealed: 0, avg: 0 }))
       const { data: extras } = await supabase.from("profiles")
         .select("bio, display_name, avatar_url, name, full_name").eq("id", user.id).single()
       const name = extras?.display_name || extras?.name || extras?.full_name ||
@@ -158,17 +168,11 @@ export default function ProfilePage() {
   const totalHours = p?.total_focus_hours ?? 0
   const initials   = displayName.slice(0,2).toUpperCase()
 
-  // XP cumulée (gardée par le serveur) et ligue
+  // XP cumulée (gardée par le serveur) et mémoire (les sceaux du programme)
   const totalXP  = (p as (Profile & { total_xp?: number }) | null)?.total_xp ?? getTotalXP(p?.level??1, p?.xp??0)
-  const badges   = getBadges(p, totalSessions, totalXP)
-  const league   = getLeague(totalXP)
-  const nextLeagueIdx = Math.min(
-    (["Bronze","Argent","Or","Platine","Diamant","Expert","Champion","Élite","Maître","Grand Maître","Légendaire","Ultime"]
-      .indexOf(league.name)) + 1, 11
-  )
-  const leaguePct = league.maxXP > 0
-    ? Math.min(((totalXP - league.minXP) / (league.maxXP - league.minXP)) * 100, 100)
-    : 100
+  const m        = mem ?? { total: 0, sealed: 0, avg: 0 }
+  const badges   = getBadges(p, totalSessions, m)
+  const sealPct  = m.total ? (m.sealed / m.total) * 100 : 0
 
   const stats = [
     { label:"Sessions totales", value:totalSessions,              icon:Target, color:"from-purple-500 to-purple-600" },
@@ -262,15 +266,14 @@ export default function ProfilePage() {
                   )}
                 </div>
 
-                {/* BADGE LIGUE */}
+                {/* SCEAUX */}
                 <div className="flex items-center gap-2 mb-2 flex-wrap">
                   <motion.div
                     initial={{ scale:0.8, opacity:0 }} animate={{ scale:1, opacity:1 }}
-                    className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
-                    style={{ background:`color-mix(in srgb, ${league.color} 14%, transparent)`, border:`1px solid color-mix(in srgb, ${league.color} 45%, transparent)`, color:"var(--ink)" }}>
-                    {league.emoji} {league.name}
+                    className="flex items-center gap-1.5 rounded-full border border-[rgba(255,255,255,.3)] bg-[rgba(255,255,255,.14)] px-3 py-1 text-xs font-bold text-[#fff]">
+                    <Stamp className="h-3.5 w-3.5" aria-hidden /> {m.sealed} {m.sealed > 1 ? "chapitres scellés" : "chapitre scellé"}
                   </motion.div>
-                  <span className="text-xs text-white/55">{totalXP.toLocaleString("fr-FR")} XP total</span>
+                  <span className="text-xs text-white/55">{totalXP.toLocaleString("fr-FR")}&nbsp;XP au total</span>
                 </div>
 
                 <p className="text-muted-foreground text-sm mb-3">
@@ -311,29 +314,32 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            {/* XP + LIGUE PROGRESSION */}
+            {/* MÉMOIRE + NIVEAU */}
             <div className="sm:ml-auto flex w-full flex-col items-end gap-3 sm:w-72">
 
-              {/* Progression ligue */}
-              <div className="w-full rounded-xl px-4 py-3"
-                style={{ background:`${league.color}10`, border:`1px solid ${league.color}25` }}>
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-ink">
-                    {league.emoji} {league.name}
-                  </div>
-                  <span className="text-xs text-white/55">
-                    {league.name === "Ultime" ? "MAX" : `${(league.maxXP - totalXP).toLocaleString("fr-FR")} XP restants`}
-                  </span>
-                </div>
-                <div className="h-1.5 rounded-full overflow-hidden" style={{ background:"color-mix(in srgb, var(--color-white) 6%, transparent)" }}
-                  role="progressbar" aria-label={`Progression vers la ligue suivante`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(leaguePct)}>
-                  <motion.div className="h-full rounded-full"
-                    style={{ background: "var(--gold)" }}
-                    initial={{ width:0 }} animate={{ width:`${leaguePct}%` }} transition={{ duration:1 }}/>
-                </div>
-                <div className="text-xs text-white/55 mt-1 text-right">
-                  {totalXP.toLocaleString("fr-FR")} / {league.maxXP.toLocaleString("fr-FR")} XP
-                </div>
+              {/* Ta mémoire : les sceaux du programme */}
+              <div className="w-full rounded-2xl border border-[rgba(255,255,255,.14)] bg-[rgba(15,15,16,.35)] px-4 py-3 text-[#fff]">
+                {m.total ? (
+                  <>
+                    <div className="mb-2 flex items-end justify-between gap-3">
+                      <p className="text-xs font-bold">Ta mémoire</p>
+                      <p className="font-display text-2xl font-bold leading-none">{m.avg}&nbsp;%</p>
+                    </div>
+                    <div className="h-1.5 overflow-hidden rounded-full bg-[rgba(255,255,255,.14)]"
+                      role="progressbar" aria-label="Chapitres scellés" aria-valuemin={0} aria-valuemax={m.total} aria-valuenow={m.sealed}>
+                      <motion.div className="h-full rounded-full bg-[linear-gradient(90deg,#ffe14d,#ffb02e)]"
+                        initial={{ width:0 }} animate={{ width:`${sealPct}%` }} transition={{ duration:1 }}/>
+                    </div>
+                    <div className="mt-1.5 flex items-center justify-between text-xs text-[rgba(255,255,255,.75)]">
+                      <span>{m.sealed} / {m.total} chapitres scellés</span>
+                      <Link href="/programme" className="inline-flex items-center gap-1 font-bold text-[#fff] underline-offset-2 hover:underline">Programme <ArrowRight className="h-3 w-3" aria-hidden /></Link>
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-sm text-[rgba(255,255,255,.85)]">
+                    Pas encore de programme. <Link href="/programme" className="font-bold text-[#fff] underline underline-offset-2">Crée-le</Link> pour poser tes premiers sceaux.
+                  </p>
+                )}
               </div>
 
               {/* XP niveau */}
@@ -351,15 +357,15 @@ export default function ProfilePage() {
       </motion.div>
 
       {/* Stats */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {stats.map((stat,i) => (
           <motion.div key={stat.label} initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.1+i*0.05 }}>
-            <GlassCard className="p-5 text-center">
+            <GlassCard className="p-4 text-center sm:p-5">
               <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#ff8a2a,#d42f0b)] shadow-[0_10px_22px_-12px_rgba(212,47,11,.8)]">
                 <stat.icon className="h-5 w-5 text-[#fff]"/>
               </div>
               <p className="font-display text-3xl font-bold tracking-[-0.03em]">
-                <AnimatedCounter value={stat.value}/>{(stat as any).suffix??""}
+                <CountUp value={stat.value}/>{(stat as any).suffix??""}
               </p>
               <p className="text-xs text-muted-foreground mt-1">{stat.label}</p>
             </GlassCard>
