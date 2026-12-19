@@ -5,18 +5,20 @@
 
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
-import { Loader2, Plus, Timer, Check, X, Settings2, Trash2 } from "lucide-react"
+import { Loader2, Plus, Timer, Check, X, Settings2, Trash2, BookOpen } from "lucide-react"
+import { motion } from "framer-motion"
 import {
   type Chapter, type Rating, retention, memState, planToday, projection, daysUntil, PROGRAMMES, STATE_LABEL, BLOCK,
 } from "@/lib/memoire"
 import { getProgramme, saveSettings, addChapters, reviewChapter, deleteChapter, type Level, type Programme } from "@/lib/programme"
 import { TONE } from "@/components/memory-demo"
-import { ChapterSeal, ReadinessRing } from "@/components/sceau"
+import { ChapterSeal } from "@/components/sceau"
+import { PageHero, Em, GlowRing, InkBox, SectionTitle } from "@/components/app-motion"
 import { isSealed } from "@/lib/memoire"
 
-const card = "rounded-[24px] border-2 border-line bg-surface"
-const cta = "kz-cta inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 text-base font-extrabold disabled:opacity-60"
-const chip = (on: boolean) => `kz-btn min-h-11 rounded-xl border-2 px-3 text-sm font-extrabold ${on ? "border-brand bg-brand-soft text-brand" : "border-line text-ink-2 hover:border-line-strong"}`
+const card = "ss-card"
+const cta = "kz-cta inline-flex min-h-12 items-center justify-center gap-2 px-7 text-base font-semibold disabled:opacity-60"
+const chip = (on: boolean) => `kz-btn min-h-11 rounded-full border px-4 text-sm font-semibold ${on ? "border-transparent bg-[linear-gradient(135deg,#ff6a2e,#d42f0b)] text-[#fff] shadow-[0_10px_22px_-12px_rgba(212,47,11,.8)]" : "border-line-strong text-ink-2 hover:border-ink hover:text-ink"}`
 const MINUTES = [25, 50, 75, 100]
 const LEVELS: [Level, string][] = [["pasvu", "Pas vu"], ["moyen", "Moyen"], ["maitrise", "Maîtrisé"]]
 const RATINGS: [Rating, string][] = [["dur", "Dur"], ["moyen", "Moyen"], ["facile", "Facile"]]
@@ -66,13 +68,12 @@ function Setup({ initial, onDone, onCancel }: { initial: Programme; onDone: (p: 
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6">
-      <header>
-        <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">{onCancel ? "Modifier mon programme" : "Construis ton plan"}</h1>
-        <p className="mt-2 text-ink-2">Deux minutes. StudySeal s'occupe ensuite de te dire quoi revoir chaque soir.</p>
-      </header>
+      <PageHero tone="red" kicker={onCancel ? "Mon programme" : "Première étape"} icon={BookOpen}
+        title={onCancel ? <>Modifier <Em>mon programme</Em></> : <>Construis ton plan <Em>en deux minutes.</Em></>}
+        sub="Ta date d'examen, ton temps par jour, tes chapitres. StudySeal s'occupe ensuite de te dire quoi revoir chaque soir." />
 
       <section className={`${card} space-y-5 p-5 sm:p-6`} aria-labelledby="s1">
-        <h2 id="s1" className="font-display text-xl font-bold text-ink">1. Ton examen et ton rythme</h2>
+        <h2 id="s1" className="font-display text-xl font-bold text-ink"><span className="ss-seal-text">1.</span> Ton examen et ton rythme</h2>
         <div>
           <label htmlFor="exam" className="block text-sm font-bold text-ink">Date de l'examen</label>
           <input id="exam" type="date" value={examDate} onChange={e => setExamDate(e.target.value)}
@@ -88,7 +89,7 @@ function Setup({ initial, onDone, onCancel }: { initial: Programme; onDone: (p: 
 
       <section className={`${card} space-y-5 p-5 sm:p-6`} aria-labelledby="s2">
         <div>
-          <h2 id="s2" className="font-display text-xl font-bold text-ink">2. Tes matières (Terminale)</h2>
+          <h2 id="s2" className="font-display text-xl font-bold text-ink"><span className="ss-seal-text">2.</span> Tes matières (Terminale)</h2>
           <p className="mt-1 text-sm text-ink-2">Pour chaque chapitre, dis où tu en es. Retire ceux qui ne te concernent pas.</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -129,7 +130,7 @@ function Setup({ initial, onDone, onCancel }: { initial: Programme; onDone: (p: 
 
       <section className={`${card} space-y-4 p-5 sm:p-6`} aria-labelledby="s3">
         <div>
-          <h2 id="s3" className="font-display text-xl font-bold text-ink">3. Tes propres chapitres</h2>
+          <h2 id="s3" className="font-display text-xl font-bold text-ink"><span className="ss-seal-text">3.</span> Tes propres chapitres</h2>
           <p className="mt-1 text-sm text-ink-2">Partiels, BTS, prépa, concours : ajoute ce que tu dois savoir.</p>
         </div>
         <form className="grid gap-2 sm:grid-cols-[1fr_1.4fr_auto]" onSubmit={e => {
@@ -213,46 +214,39 @@ function Dashboard({ data, setData, onEdit }: { data: Programme; setData: (p: Pr
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">Mon programme</h1>
-          <p className="mt-1 text-ink-2">{chapters.length} chapitres · {dailyMinutes} min par jour{left != null && left > 0 ? ` · examen dans ${left} jours` : ""}</p>
-        </div>
-        <button onClick={onEdit} className="kz-btn inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-line px-4 text-sm font-bold text-ink hover:border-ink"><Settings2 className="h-4 w-4" />Modifier</button>
-      </header>
+      <PageHero kicker="Mon programme" icon={BookOpen}
+        title={<>Ta mémoire, <Em>chapitre par chapitre.</Em></>}
+        sub={<>{chapters.length} chapitres · {dailyMinutes} min par jour{left != null && left > 0 ? ` · examen dans ${left} jours` : ""}. La courbe de l'oubli décide de l'ordre, tu n'as plus qu'à suivre.</>}
+        stats={[
+          { value: avg, suffix: " %", label: "mémoire aujourd'hui" },
+          { value: sealed, suffix: ` / ${chapters.length}`, label: "chapitres scellés" },
+          { value: plan.length * BLOCK, suffix: " min", label: "au programme ce soir" },
+        ]}
+        actions={<>
+          {plan[0] && <Link href={`/focus?chapitre=${plan[0].id}`} className="ss-btn ss-btn-white ss-shine"><Timer className="h-4 w-4" aria-hidden />Commencer : {plan[0].name}</Link>}
+          <button onClick={onEdit} className="ss-btn text-[#fff] shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.35)] hover:shadow-[inset_0_0_0_1.5px_#fff]"><Settings2 className="h-4 w-4" aria-hidden />Modifier</button>
+        </>}>
+        <InkBox className="text-center">
+          {proj ? <GlowRing pct={proj.readyPct} label="prêt le jour J" /> : <GlowRing pct={0} label="date d'examen ?" />}
+          <p className="mx-auto mt-4 max-w-[17rem] text-sm text-[rgba(255,255,255,.78)]">
+            {proj ? (proj.readyPct >= 80 ? "Tu es sur la bonne voie. Garde ce rythme." : <>Ajoute du temps par jour pour monter ce chiffre. <button onClick={onEdit} className="font-bold text-[#ffd400] underline underline-offset-2">Régler</button></>)
+              : <>Ajoute la date de ton examen pour voir où tu en seras. <button onClick={onEdit} className="font-bold text-[#ffd400] underline underline-offset-2">Ajouter</button></>}
+          </p>
+        </InkBox>
+      </PageHero>
 
-      <div className="grid gap-4 md:grid-cols-[1.25fr_1fr_1fr]">
-        <div className={`${card} flex items-center gap-5 p-5`}>
-          {proj ? <ReadinessRing pct={proj.readyPct} size={116} /> : <ReadinessRing pct={0} size={116} label="date d'examen ?" tone="fade" />}
-          <div className="min-w-0">
-            <p className="text-sm font-bold text-ink-2">À ce rythme, le jour J</p>
-            {proj ? <p className="mt-1 text-sm text-ink">{proj.readyPct >= 80 ? "Tu es sur la bonne voie. Garde ce rythme." : <>Ajoute du temps par jour pour monter ce chiffre. <button onClick={onEdit} className="font-bold text-brand underline underline-offset-2">Régler</button></>}</p>
-              : <p className="mt-1 text-sm text-ink">Ajoute la date de ton examen pour voir où tu en seras. <button onClick={onEdit} className="font-bold text-brand underline underline-offset-2">Ajouter</button></p>}
-          </div>
-        </div>
-        <div className={`${card} p-5`}>
-          <p className="text-sm font-bold text-ink-2">Mémoire aujourd'hui</p>
-          <p className="mt-1 font-display text-4xl font-bold tabular-nums text-ink">{avg}&nbsp;%</p>
-          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-muted"><div className={`h-full rounded-full ${avg >= 60 ? "bg-brand" : avg >= 35 ? "bg-gold" : "bg-ink-fade"}`} style={{ width: `${avg}%` }} /></div>
-        </div>
-        <div className={`${card} p-5`}>
-          <p className="text-sm font-bold text-ink-2">Chapitres scellés</p>
-          <p className="mt-1 flex items-baseline gap-1.5 font-display text-4xl font-bold tabular-nums text-ink">{sealed}<span className="text-lg text-ink-2">/ {chapters.length}</span></p>
-          <p className="mt-2 text-xs font-semibold text-ink-2">Tiennent plus d'une semaine sans rappel</p>
-        </div>
-      </div>
-
-      <section className={`${card} p-5 sm:p-6`} aria-labelledby="ce-soir">
-        <h2 id="ce-soir" className="font-display text-2xl font-bold text-ink">Aujourd'hui · {plan.length * BLOCK} min</h2>
+      <section className={`${card} p-5 sm:p-7`} aria-labelledby="ce-soir">
+        <SectionTitle kicker="Le plan du soir" id="ce-soir" title={<>Aujourd'hui · <span className="ss-seal-text">{plan.length * BLOCK} min</span></>} className="mb-0" />
         {msg && <p className="mt-2 text-sm font-bold text-brand" aria-live="polite">{msg}</p>}
         {plan.length ? (
           <ol className="mt-4 space-y-3">
             {plan.map((c, i) => {
               const st = memState(c, now)
               return (
-                <li key={c.id} className="rounded-2xl border-2 border-line p-4">
+                <motion.li key={c.id} initial={{ opacity: 0, x: -14 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.07, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                  className={`rounded-2xl border p-4 transition-colors ${i === 0 ? "border-transparent bg-[linear-gradient(var(--surface),var(--surface))_padding-box,linear-gradient(135deg,#ffb02e,#e0380d)_border-box] border-2" : "border-line hover:border-line-strong"}`}>
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="relative"><ChapterSeal name={c.name} sealed={isSealed(c, now)} size={42} /><span className="absolute -left-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[11px] font-bold text-[var(--paper)]">{i + 1}</span></span>
+                    <span className="relative"><ChapterSeal name={c.name} sealed={isSealed(c, now)} size={42} /><span className="absolute -left-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[linear-gradient(135deg,#ff8a2a,#d42f0b)] text-[11px] font-bold text-[#fff]">{i + 1}</span></span>
                     <div className="min-w-0 flex-1">
                       <p className="text-xs font-bold text-ink-2">{c.subject} · {BLOCK} min</p>
                       <p className="font-bold text-ink">{c.name}</p>
@@ -260,12 +254,12 @@ function Dashboard({ data, setData, onEdit }: { data: Programme; setData: (p: Pr
                     <span className={`rounded-full px-2.5 py-1 text-xs font-extrabold ${TONE[st].chip}`}>{STATE_LABEL[st]}</span>
                     <div className="flex w-full gap-2 sm:w-auto">
                       <button onClick={() => setRating(rating === c.id ? null : c.id)} aria-expanded={rating === c.id}
-                        className="kz-btn inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-line px-3 text-sm font-bold text-ink hover:border-ink sm:flex-none"><Check className="h-4 w-4" />Déjà revu</button>
-                      <Link href={`/focus?chapitre=${c.id}`} className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-sm font-extrabold sm:flex-none ${i === 0 ? "kz-cta" : "kz-btn border-2 border-ink text-ink"}`}><Timer className="h-4 w-4" />Réviser {BLOCK} min</Link>
+                        className="ss-btn ss-btn-ghost flex-1 px-4 text-sm sm:flex-none"><Check className="h-4 w-4" />Déjà revu</button>
+                      <Link href={`/focus?chapitre=${c.id}`} className={`flex-1 px-4 text-sm sm:flex-none ${i === 0 ? "kz-cta inline-flex min-h-11 items-center justify-center gap-2 font-semibold" : "ss-btn ss-btn-ink"}`}><Timer className="h-4 w-4" />Réviser {BLOCK} min</Link>
                     </div>
                   </div>
                   {rating === c.id && <RatingRow c={c} />}
-                </li>
+                </motion.li>
               )
             })}
           </ol>
@@ -274,17 +268,17 @@ function Dashboard({ data, setData, onEdit }: { data: Programme; setData: (p: Pr
 
       <section aria-labelledby="carte" className="space-y-4">
         <div>
-          <h2 id="carte" className="font-display text-2xl font-bold text-ink">La carte de ta mémoire</h2>
-          <p className="mt-1 text-sm text-ink-2">Pleine, l'encre tient. Pâle, elle s'efface. Un chapitre qui tient plus d'une semaine sans rappel reçoit ton sceau. Tu as revu un chapitre en dehors du plan&nbsp;? Touche-le pour le noter.</p>
+          <SectionTitle kicker="Vue d'ensemble" id="carte" title="La carte de ta mémoire" className="mb-0" />
+          <p className="mt-1 max-w-3xl text-sm text-ink-2">Pleine, l'encre tient. Pâle, elle s'efface. Un chapitre qui tient plus d'une semaine sans rappel reçoit ton sceau. Tu as revu un chapitre en dehors du plan&nbsp;? Touche-le pour le noter.</p>
         </div>
-        {bySubject.map(([s, list]) => (
-          <div key={s} className={`${card} p-4 sm:p-5`}>
+        {bySubject.map(([s, list], si) => (
+          <motion.div key={s} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ delay: si * 0.05, duration: 0.55, ease: [0.22, 1, 0.36, 1] }} className={`${card} p-4 sm:p-5`}>
             <h3 className="font-display text-lg font-bold text-ink">{s}</h3>
             <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {list.map(c => {
                 const r = retention(c, now), st = memState(c, now)
                 return (
-                  <li key={c.id} className="rounded-2xl border-2 border-line bg-[var(--paper)] p-3">
+                  <li key={c.id} className="ss-lift rounded-2xl border border-line bg-[var(--paper)] p-3">
                     <div className="flex items-start gap-2.5">
                       <ChapterSeal name={c.name} sealed={isSealed(c, now)} size={34} className="mt-1" />
                       <button onClick={() => setRating(rating === `m-${c.id}` ? null : `m-${c.id}`)} aria-expanded={rating === `m-${c.id}`}
@@ -300,7 +294,7 @@ function Dashboard({ data, setData, onEdit }: { data: Programme; setData: (p: Pr
                 )
               })}
             </ul>
-          </div>
+          </motion.div>
         ))}
       </section>
     </div>

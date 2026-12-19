@@ -1,12 +1,13 @@
 "use client"
 
 import { DailyRoutine } from "@/components/daily-routine"
+import { PageHero, Em } from "@/components/app-motion"
 
 import { useState, useEffect, useCallback, useRef } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   Plus, CheckCircle2, Circle, Trash2, Edit3, Clock,
-  X, Loader2, Zap, Target, Flag, Tag, Sparkles, Search, GripVertical,
+  X, Loader2, Zap, Target, Flag, Tag, Sparkles, Search, GripVertical, ListChecks,
 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import {
@@ -115,12 +116,12 @@ function SortableTodoRow({
         </p>
         <div className="flex items-center gap-2 mt-1 flex-wrap">
           <span className="inline-flex items-center gap-1 text-xs rounded-full px-2 py-0.5 font-medium"
-            style={{ backgroundColor:catColor+"22", color:catColor }}>
-            <Tag className="h-2.5 w-2.5"/>
+            style={{ backgroundColor:catColor+"1f", color:"var(--ink)" }}>
+            <Tag className="h-2.5 w-2.5" style={{ color:catColor }}/>
             {taskCategories.find(c => c.id===todo.category)?.name ?? todo.category}
           </span>
-          <span className="inline-flex items-center gap-1 text-xs font-medium" style={{ color:priColor }}>
-            <Flag className="h-2.5 w-2.5"/>
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-ink-2">
+            <Flag className="h-2.5 w-2.5" style={{ color:priColor }}/>
             {priorities.find(p => p.id===todo.priority)?.name ?? todo.priority}
           </span>
           {todo.due_date && (
@@ -318,10 +319,10 @@ function OneOffTasks() {
           className="rounded-2xl border border-white/[0.07] bg-white/[0.02] backdrop-blur-md px-5 py-4">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm font-medium text-white/70">{completedCount} / {todos.length} tâches terminées</span>
-            <span className="text-sm font-bold text-brand">{progressPct}%</span>
+            <span className="ss-seal-text font-display text-lg font-bold">{progressPct}%</span>
           </div>
           <div className="h-2 rounded-full bg-white/[0.08] overflow-hidden">
-            <motion.div className="h-full rounded-full bg-brand"
+            <motion.div className="h-full rounded-full bg-[linear-gradient(90deg,#ffd400,#ff8a2a,#e0380d)]"
               initial={{ width:0 }} animate={{ width:`${progressPct}%` }} transition={{ duration:0.8, ease:"easeOut" }}/>
           </div>
           {progressMsg && <p className="mt-2 text-xs font-medium" style={{ color:progressMsg.color }}>{progressMsg.msg}</p>}
@@ -434,11 +435,11 @@ function OneOffTasks() {
                           todo.completed && "line-through text-white/55")}>{todo.title}</p>
                         <div className="flex items-center gap-2 mt-1 flex-wrap">
                           <span className="inline-flex items-center gap-1 text-xs rounded-full px-2 py-0.5 font-medium"
-                            style={{ backgroundColor:catColor+"22", color:catColor }}>
-                            <Tag className="h-2.5 w-2.5"/>{taskCategories.find(c => c.id===todo.category)?.name}
+                            style={{ backgroundColor:catColor+"1f", color:"var(--ink)" }}>
+                            <Tag className="h-2.5 w-2.5" style={{ color:catColor }}/>{taskCategories.find(c => c.id===todo.category)?.name}
                           </span>
-                          <span className="inline-flex items-center gap-1 text-xs font-medium" style={{ color:priColor }}>
-                            <Flag className="h-2.5 w-2.5"/>{priorities.find(p => p.id===todo.priority)?.name}
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-ink-2">
+                            <Flag className="h-2.5 w-2.5" style={{ color:priColor }}/>{priorities.find(p => p.id===todo.priority)?.name}
                           </span>
                         </div>
                       </div>
@@ -582,19 +583,22 @@ export default function TasksPage() {
     window.history.replaceState(null, "", url)
   }
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-2xl font-bold sm:text-3xl" style={{ fontFamily:"var(--font-display)" }}>Tâches</h1>
-        <div className="flex rounded-xl border border-white/[0.08] bg-white/[0.03] p-1" role="tablist">
-          {([["taches","À faire"],["routine","Routine quotidienne"]] as const).map(([id,label]) => (
-            <button key={id} role="tab" aria-selected={tab===id} onClick={() => choose(id)}
-              className={cn("rounded-lg px-4 py-1.5 text-sm font-medium transition-colors",
-                tab===id ? "bg-brand text-on-brand" : "text-white/60 hover:text-on-brand")}>
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
+    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+      <PageHero kicker="Organiser · Tâches" icon={ListChecks}
+        title={tab === "taches" ? <>Ce qui reste à faire, <Em>sans rien oublier.</Em></> : <>Ta routine, <Em>chaque jour la même.</Em></>}
+        sub={tab === "taches" ? "Devoirs, exposés, fiches à rendre : note-les ici, classe-les par priorité, coche-les une fois faits." : "Les petites habitudes qui tiennent une journée de révision debout. Elles se remettent à zéro chaque matin."}
+        actions={
+          <div className="flex rounded-full bg-[rgba(255,255,255,.1)] p-1 shadow-[inset_0_0_0_1px_rgba(255,255,255,.16)]" role="tablist" aria-label="Vue">
+            {([["taches","À faire"],["routine","Routine quotidienne"]] as const).map(([id,label]) => (
+              <button key={id} role="tab" aria-selected={tab===id} onClick={() => choose(id)}
+                className={cn("relative rounded-full px-4 py-2 text-sm font-semibold transition-colors",
+                  tab===id ? "text-[#121110]" : "text-[rgba(255,255,255,.78)] hover:text-[#fff]")}>
+                {tab===id && <motion.span layoutId="tasks-tab" className="absolute inset-0 rounded-full bg-[#fff]" transition={{ type:"spring", stiffness:420, damping:34 }} />}
+                <span className="relative">{label}</span>
+              </button>
+            ))}
+          </div>
+        } />
       {tab === "taches" ? <OneOffTasks/> : <DailyRoutine/>}
     </div>
   )

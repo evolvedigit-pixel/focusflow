@@ -7,7 +7,8 @@
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { motion, useReducedMotion } from "framer-motion"
-import { Flame, Clock, Zap, Loader2, EyeOff, ArrowUp } from "lucide-react"
+import { Flame, Clock, Zap, Loader2, EyeOff, ArrowUp, Trophy } from "lucide-react"
+import { PageHero, Em } from "@/components/app-motion"
 import { cn } from "@/lib/utils"
 import { createClient } from "@/lib/supabase/client"
 import { localDay } from "@/lib/xp"
@@ -45,7 +46,7 @@ function Avatar({ u, size }: { u: Member; size: number }) {
     return <img src={u.avatar_url} alt="" onError={() => setBroken(true)} className="flex-shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />
   }
   return (
-    <span className="flex flex-shrink-0 items-center justify-center rounded-full bg-muted font-bold text-ink"
+    <span className="flex flex-shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#2a2a2e,#0b0b0c)] font-bold text-[#fff]"
       style={{ width: size, height: size, fontSize: size * 0.36 }}>{initials}</span>
   )
 }
@@ -65,21 +66,25 @@ function RankSeal({ rank, size = 40 }: { rank: number; size?: number }) {
 
 function Podium({ top, tab }: { top: Member[]; tab: Tab }) {
   const reduce = useReducedMotion()
-  // Ordre visuel : 2 · 1 · 3, le premier un peu plus haut
+  // Ordre visuel : 2 · 1 · 3, le premier sur la plus haute marche
   const order = [top[1], top[0], top[2]].filter(Boolean) as Member[]
+  const H = { 1: 132, 2: 96, 3: 72 } as Record<number, number>
   return (
-    <ol className="grid grid-cols-3 items-end gap-2 sm:gap-4" aria-label="Podium">
+    <ol className="grid grid-cols-3 items-end gap-2 sm:gap-3" aria-label="Podium">
       {order.map(u => {
         const rank = top.indexOf(u) + 1
         return (
-          <motion.li key={u.id} initial={reduce ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 * rank }}
-            className={cn("relative flex flex-col items-center rounded-[22px] border bg-surface px-2 pb-4 pt-5 text-center shadow-[var(--shadow)] sm:px-4",
-              rank === 1 ? "border-[color-mix(in_srgb,var(--seal)_40%,transparent)] sm:pb-6 sm:pt-7" : "border-line",
-              u.is_me && "ring-2 ring-brand")}>
-            <RankSeal rank={rank} size={rank === 1 ? 46 : 38} />
-            <span className="mt-3"><Avatar u={u} size={rank === 1 ? 60 : 48} /></span>
-            <span className="mt-2 w-full truncate font-bold text-ink">{first(u)}</span>
-            <span className="mt-0.5 font-display text-lg font-bold tabular-nums text-ink sm:text-xl">{fmt(u, tab)}</span>
+          <motion.li key={u.id} initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + 0.1 * (3 - rank), duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="flex min-w-0 flex-col items-center text-center">
+            <span className={cn("relative rounded-full p-[3px]", rank === 1 ? "bg-[linear-gradient(135deg,#ffe14d,#ff9f1c)] shadow-[0_0_30px_rgba(255,212,0,.45)]" : "bg-[rgba(255,255,255,.35)]", u.is_me && "outline outline-2 outline-offset-2 outline-[#fff]")}>
+              <Avatar u={u} size={rank === 1 ? 64 : 50} />
+            </span>
+            <span className="mt-2 w-full truncate text-sm font-bold text-[#fff]">{first(u)}</span>
+            <span className="font-display text-lg font-bold tabular-nums text-[#fff] sm:text-xl">{fmt(u, tab)}</span>
+            <motion.span initial={reduce ? false : { height: 0 }} animate={{ height: H[rank] }} transition={{ delay: 0.15 + 0.1 * (3 - rank), duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+              className={cn("mt-3 flex w-full items-start justify-center overflow-hidden rounded-t-2xl pt-2 font-display text-4xl font-bold leading-none",
+                rank === 1 ? "bg-[linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.7))] text-[#c4280a]" : "bg-[linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.08))] text-[#fff]")}
+              aria-hidden>{rank}</motion.span>
           </motion.li>
         )
       })}
@@ -112,37 +117,41 @@ export default function LeaderboardPage() {
   const current = TABS.find(t => t.id === tab)!
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <motion.header initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
-        <p className="text-sm font-bold uppercase tracking-wider text-seal">Tableau d'honneur</p>
-        <h1 className="mt-1 font-display text-3xl font-bold text-ink sm:text-4xl">Qui révise le plus ?</h1>
-        <p className="mt-1.5 max-w-lg text-ink-2">On classe l'effort, jamais les notes. Tu peux te masquer à tout moment dans les paramètres.</p>
-      </motion.header>
-
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Classer par">
-        {TABS.map(t => (
-          <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
-            className={cn("inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 text-sm font-bold transition",
-              tab === t.id ? "bg-ink text-[var(--paper)]" : "border border-line bg-surface text-ink-2 hover:text-ink")}>
-            <t.icon className="h-4 w-4" /> {t.label}
-          </button>
-        ))}
-      </div>
-
-      {loading ? (
-        <div className="flex h-64 items-center justify-center rounded-3xl border border-line bg-surface"><Loader2 className="h-7 w-7 animate-spin text-brand" /></div>
-      ) : error ? (
-        <div className="rounded-3xl border border-line bg-surface p-8 text-center text-ink-2">Impossible de charger le classement. Réessaie dans un instant.</div>
-      ) : visible.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-line-strong p-8 text-center text-ink-2">Personne n'apparaît encore ici. Lance une session : ton nom sera le premier.</div>
-      ) : (
-        <Podium top={top} tab={tab} />
-      )}
+    <div className="mx-auto max-w-5xl space-y-6">
+      <PageHero tone="red" kicker="Tableau d'honneur" icon={Trophy}
+        title={<>Qui révise <Em>le plus ?</Em></>}
+        sub="On classe l'effort, jamais les notes. Tu peux te masquer à tout moment dans les paramètres."
+        stats={me && !loading ? [
+          { value: myRank, suffix: myRank === 1 ? "re" : "e", label: `ta place sur ${sorted.length}` },
+          { value: 0, text: fmt(me, tab), label: current.hint.toLowerCase() },
+        ] : undefined}
+        actions={
+          <div className="flex rounded-full bg-[rgba(0,0,0,.16)] p-1 shadow-[inset_0_0_0_1px_rgba(255,255,255,.18)]" role="tablist" aria-label="Classer par">
+            {TABS.map(t => (
+              <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
+                className={cn("relative inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition-colors sm:px-4 sm:text-sm",
+                  tab === t.id ? "text-[#121110]" : "text-[rgba(255,255,255,.85)] hover:text-[#fff]")}>
+                {tab === t.id && <motion.span layoutId="lb-tab" className="absolute inset-0 rounded-full bg-[#fff]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+                <t.icon className="relative hidden h-4 w-4 sm:block" /><span className="relative">{t.label}</span>
+              </button>
+            ))}
+          </div>
+        }>
+        {loading ? (
+          <div className="flex h-56 items-center justify-center"><Loader2 className="h-7 w-7 animate-spin text-[#fff]" /></div>
+        ) : error ? (
+          <p className="rounded-3xl bg-[rgba(0,0,0,.18)] p-8 text-center text-[#fff]">Impossible de charger le classement. Réessaie dans un instant.</p>
+        ) : visible.length === 0 ? (
+          <p className="rounded-3xl border border-dashed border-[rgba(255,255,255,.5)] p-8 text-center text-[#fff]">Personne n'apparaît encore ici. Lance une session : ton nom sera le premier.</p>
+        ) : (
+          <Podium top={top} tab={tab} />
+        )}
+      </PageHero>
 
       {/* Ma position */}
       {me && !loading && (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-          className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow)]">
+          className="ss-card flex flex-wrap items-center gap-4 p-4 sm:p-5">
           <RankSeal rank={myRank} size={46} />
           <div className="min-w-[12rem] flex-1">
             <p className="font-bold text-ink">
@@ -158,14 +167,14 @@ export default function LeaderboardPage() {
               <EyeOff className="h-3.5 w-3.5" /> Masqué pour les autres
             </Link>
           ) : (
-            <Link href="/focus" className="kz-cta inline-flex min-h-11 w-full items-center justify-center rounded-xl px-4 text-sm font-bold sm:w-auto">Réviser maintenant</Link>
+            <Link href="/focus" className="kz-cta ss-shine inline-flex min-h-11 w-full items-center justify-center px-5 text-sm font-semibold sm:w-auto">Réviser maintenant</Link>
           )}
         </motion.div>
       )}
 
       {/* La suite du tableau, sur papier ligné */}
       {rest.length > 0 && (
-        <section aria-labelledby="suite" className="overflow-hidden rounded-3xl border border-line bg-surface">
+        <section aria-labelledby="suite" className="ss-card overflow-hidden">
           <h2 id="suite" className="border-b border-line px-5 py-3 text-xs font-bold uppercase tracking-wider text-ink-2">La suite du tableau</h2>
           <ol>
             {rest.map(u => {

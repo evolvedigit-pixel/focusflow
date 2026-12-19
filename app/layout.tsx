@@ -1,21 +1,20 @@
 import type { Metadata, Viewport } from "next"
-import { Geist_Mono, Fredoka, Nunito } from "next/font/google"
+import { Geist_Mono, Bricolage_Grotesque, Geist } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { themeInitScript } from "@/lib/theme"
 import { MotionProvider } from "@/components/motion-provider"
 import "./globals.css"
 
-// Titres : Fredoka (ronde, chaleureuse) · Texte : Nunito (douce et très lisible)
-const title = Fredoka({
+// Titres : Bricolage Grotesque (franche, expressive) · Texte : Geist (net et très lisible)
+const title = Bricolage_Grotesque({
   subsets: ["latin"],
   variable: "--font-title",
-  weight: ["500", "600", "700"],
+  weight: ["500", "600", "700", "800"],
 })
 
-const body = Nunito({
+const body = Geist({
   subsets: ["latin"],
   variable: "--font-body",
-  weight: ["400", "500", "600", "700", "800"],
 })
 
 const geistMono = Geist_Mono({
@@ -54,8 +53,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fff8ee" },
-    { media: "(prefers-color-scheme: dark)", color: "#1c1611" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f5f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c0c0d" },
   ],
   width: "device-width",
   initialScale: 1,

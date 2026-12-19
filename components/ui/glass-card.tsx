@@ -18,15 +18,15 @@ export function GlassCard({
 }: GlassCardProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
+      whileHover={hover ? { y: -3, transition: { type: "spring", stiffness: 380, damping: 26 } } : undefined}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
-        "rounded-2xl border border-line bg-panel backdrop-blur-xl shadow-[0_18px_40px_rgba(120,50,90,0.08)]",
-        "transition-all duration-300",
-        hover && "hover:border-[color-mix(in_srgb,var(--brand)_30%,transparent)]",
-        glow === "purple" && "shadow-[0_0_60px_color-mix(in_srgb,var(--brand)_18%,transparent)]",
-        glow === "cyan" && "shadow-[0_0_60px_rgba(34,211,238,0.15)]",
+        "rounded-[1.5rem] border border-line bg-surface shadow-[var(--shadow)]",
+        hover && "transition-[box-shadow,border-color] duration-300 ease-[cubic-bezier(.2,.7,.2,1)] hover:border-line-strong hover:shadow-[0_24px_48px_-28px_rgba(0,0,0,.35)]",
+        glow === "purple" && "shadow-[0_0_60px_var(--glow)]",
+        glow === "cyan" && "shadow-[0_0_60px_var(--glow)]",
         className
       )}
       {...props}

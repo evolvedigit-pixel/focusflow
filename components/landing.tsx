@@ -85,7 +85,7 @@ function Nav() {
       <a href="#contenu" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-[var(--cream)] focus:px-4 focus:py-2 focus:font-semibold focus:text-[var(--night)]">Aller au contenu</a>
       <div className={`${wrap} flex h-16 items-center justify-between gap-4`}>
         <Link href="/" aria-label="StudySeal, accueil" className="inline-flex min-h-11 items-center gap-2.5">
-          <span className={`inline-flex rounded-full transition-shadow ${solid ? "" : "shadow-[0_0_0_2px_#fff]"}`}><LogoMark size={30} /></span><span className="ld text-xl font-semibold tracking-tight">StudySeal</span>
+          <LogoMark size={32} tone={solid ? "brand" : "dark"} /><span className="ld text-xl font-semibold tracking-tight">StudySeal</span>
         </Link>
         <nav aria-label="Principal" className="hidden items-center gap-8 text-[15px] md:flex">
           {links.map(([h, l]) => <a key={h} href={h} className={`kz-link py-2 ${linkCls}`}>{l}</a>)}
@@ -330,7 +330,7 @@ export function Landing({ fontClass = "" }: { fontClass?: string }) {
 
         {/* ── APPEL FINAL ── */}
         <section id="fin" aria-labelledby="final-titre" className="land-night land-final relative isolate overflow-hidden py-28 sm:py-40">
-          <svg aria-hidden="true" viewBox="0 0 100 100" className="pointer-events-none absolute -right-16 top-1/2 -z-10 h-[clamp(14rem,34vw,30rem)] w-[clamp(14rem,34vw,30rem)] -translate-y-1/2 select-none"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(212,47,11,.22)" strokeWidth="3" /><circle cx="50" cy="50" r="39" fill="none" stroke="rgba(212,47,11,.16)" strokeWidth="1.6" /><path d={LOGO.s} fill="none" stroke="rgba(212,47,11,.22)" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <svg aria-hidden="true" viewBox="0 0 100 100" className="pointer-events-none absolute -right-16 top-1/2 -z-10 h-[clamp(14rem,34vw,30rem)] w-[clamp(14rem,34vw,30rem)] -translate-y-1/2 select-none"><rect x="3" y="3" width="94" height="94" rx={LOGO.radius} fill="none" stroke="rgba(212,47,11,.24)" strokeWidth="1.4" /><path d={LOGO.top} fill="none" stroke="rgba(212,47,11,.24)" strokeWidth={LOGO.stroke} strokeLinecap="round" /><path d={LOGO.bottom} fill="none" stroke="rgba(212,47,11,.24)" strokeWidth={LOGO.stroke} strokeLinecap="round" /></svg>
           <div className={`${wrap} relative`}>
             <Rise>
               <h2 id="final-titre" className="ld max-w-4xl text-[clamp(2.8rem,8vw,6.8rem)] font-semibold leading-[0.94] tracking-[-0.045em] text-[var(--cream)]">

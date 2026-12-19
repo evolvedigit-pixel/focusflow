@@ -4,9 +4,10 @@ import { useState, useEffect, useCallback } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   Plus, ChevronLeft, ChevronRight, Flame, TrendingUp,
-  X, Check, Loader2, Sprout, Sparkles, Trash2, BarChart2,
+  X, Check, Loader2, Sprout, Sparkles, Trash2, BarChart2, Repeat2,
 } from "lucide-react"
 import { Input } from "@/components/ui/input"
+import { PageHero, Em } from "@/components/app-motion"
 import { createClient } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
 import { awardXP, localDay } from "@/lib/xp"
@@ -271,65 +272,26 @@ export default function HabitsPage() {
     <div className="flex flex-col gap-5">
 
       {/* ── EN-TÊTE ── */}
-      <motion.div initial={{ opacity:0, y:-12 }} animate={{ opacity:1, y:0 }}
-        className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            Suivi des habitudes
-          </h1>
-          <p className="text-sm text-white/65 mt-0.5">Ta seule habitude à prendre, c'est celle de remplir ce tableau !</p>
-        </div>
-        <div className="flex items-center gap-2">
-          {habits.length > 0 && (
-            <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
-              onClick={() => setShowStats(!showStats)}
-              className={cn("flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all border",
-                showStats
-                  ? "text-on-brand bg-brand/20 border-brand/40"
-                  : "text-white/50 bg-white/[0.03] border-white/[0.08] hover:text-on-brand hover:bg-white/[0.06]")}>
-              <BarChart2 className="h-4 w-4"/>
-              {showStats ? "Masquer stats" : "Stats 30 jours"}
-            </motion.button>
-          )}
-          <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
-            onClick={() => setShowAdd(true)}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-on-brand bg-brand hover:bg-brand-hover  transition-all">
+      <PageHero kicker="Organiser · Habitudes" icon={Repeat2}
+        title={<>Les petits gestes <Em>qui font les grosses notes.</Em></>}
+        sub={habits.length > 0 ? scoreMsg.msg : "Choisis deux ou trois habitudes simples (relire ses cours, dormir avant minuit) et coche-les chaque jour."}
+        stats={[
+          { value: getStreak(), label: getStreak() > 1 ? "jours de suite" : "jour de suite" },
+          { value: Math.min(100, successRate), suffix: " %", label: "réussite cette semaine" },
+          { value: habits.length, label: habits.length > 1 ? "habitudes suivies" : "habitude suivie" },
+        ]}
+        actions={<>
+          <button onClick={() => setShowAdd(true)} className="ss-btn ss-btn-white ss-shine">
             <Plus className="h-4 w-4"/> Nouvelle habitude
-          </motion.button>
-        </div>
-      </motion.div>
-
-      {/* ── STATS RAPIDES ── */}
-      <motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.05 }}
-        className="grid grid-cols-2 gap-3">
-        <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] backdrop-blur-md px-5 py-4 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/20">
-            <Flame className="h-5 w-5 text-orange-400"/>
-          </div>
-          <div>
-            <p className="text-2xl font-bold text-orange-400">{getStreak()}</p>
-            <p className="text-xs text-white/65">Jours de suite</p>
-          </div>
-        </div>
-        <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] backdrop-blur-md px-5 py-4 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-500/20">
-            <TrendingUp className="h-5 w-5 text-green-400"/>
-          </div>
-          <div>
-            <p className="text-2xl font-bold text-green-400">{successRate}%</p>
-            <p className="text-xs text-white/65">Réussite cette semaine</p>
-          </div>
-        </div>
-      </motion.div>
-
-      {/* Message score */}
-      {habits.length > 0 && (
-        <motion.div initial={{ opacity:0 }} animate={{ opacity:1 }} transition={{ delay:0.08 }}
-          className="rounded-xl px-4 py-3 text-sm font-medium"
-          style={{ background:"color-mix(in srgb, var(--color-white) 2%, transparent)", border:"1px solid color-mix(in srgb, var(--color-white) 6%, transparent)", color:scoreMsg.color }}>
-          {scoreMsg.msg}
-        </motion.div>
-      )}
+          </button>
+          {habits.length > 0 && (
+            <button onClick={() => setShowStats(!showStats)} aria-expanded={showStats}
+              className="ss-btn text-[#fff] shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.35)] hover:shadow-[inset_0_0_0_1.5px_#fff]">
+              <BarChart2 className="h-4 w-4"/>
+              {showStats ? "Masquer les stats" : "Stats 30 jours"}
+            </button>
+          )}
+        </>} />
 
       {/* ── STATISTIQUES 30 JOURS ── */}
       <AnimatePresence>

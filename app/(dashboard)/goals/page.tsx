@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { createClient } from "@/lib/supabase/client"
 import { GlassCard } from "@/components/ui/glass-card"
+import { PageHero, Em } from "@/components/app-motion"
 import { Input } from "@/components/ui/input"
 import {
   Plus, Check, Trash2, Edit3, X, Loader2, ChevronDown,
@@ -334,44 +335,22 @@ export default function GoalsPage() {
   const doneSteps      = goals.reduce((a,g) => a+(g.steps?.filter(s=>s.completed).length??0), 0)
 
   return (
-    <div className="flex flex-col gap-5 max-w-3xl mx-auto">
+    <div className="flex flex-col gap-6 max-w-4xl mx-auto">
 
       {/* En-tête */}
-      <motion.div initial={{ opacity:0, y:-12 }} animate={{ opacity:1, y:0 }}
-        className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            Objectifs
-          </h1>
-          <p className="text-sm text-white/65 mt-0.5">Tes grandes ambitions, étape par étape</p>
-        </div>
-        <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
-          onClick={() => setShowAdd(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-on-brand bg-brand hover:bg-brand-hover shadow-lg transition-all">
-          <Plus className="h-4 w-4"/> Nouvel objectif
-        </motion.button>
-      </motion.div>
-
-      {/* Stats rapides */}
-      {goals.length > 0 && (
-        <div className="grid grid-cols-3 gap-3">
-          {[
-            { label:"En cours",          value:activeCount,    color:"var(--brand)" },
-            { label:"Terminés",          value:completedCount, color:"var(--brand)" },
-            { label:"Étapes complétées", value:`${doneSteps}/${totalSteps}`, color:"#4f6d7a" },
-          ].map((s,i) => (
-            <motion.div key={i} initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:i*0.05 }}>
-              <div className="rounded-2xl px-4 py-3 text-center"
-                style={{ background:"color-mix(in srgb, var(--color-white) 2%, transparent)", border:"1px solid color-mix(in srgb, var(--color-white) 7%, transparent)" }}>
-                <div className="text-xl font-black" style={{ color:s.color, fontFamily:"var(--font-display)" }}>
-                  {s.value}
-                </div>
-                <div className="text-xs text-white/55 mt-0.5">{s.label}</div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      )}
+      <PageHero kicker="Organiser · Objectifs" icon={Target}
+        title={<>Vise haut, <Em>avance étape par étape.</Em></>}
+        sub="Une mention, une prépa, un concours : découpe ton objectif en petites étapes et coche-les une à une."
+        stats={goals.length > 0 ? [
+          { value: activeCount, label: "en cours" },
+          { value: completedCount, label: completedCount > 1 ? "atteints" : "atteint" },
+          { value: doneSteps, suffix: ` / ${totalSteps}`, label: "étapes franchies" },
+        ] : undefined}
+        actions={
+          <button onClick={() => setShowAdd(true)} className="ss-btn ss-btn-white ss-shine">
+            <Plus className="h-4 w-4"/> Nouvel objectif
+          </button>
+        } />
 
       {/* Filtres */}
       {goals.length > 0 && (

@@ -287,7 +287,7 @@ export default function SallePage() {
     <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center gap-3 text-center">
       <p className="text-2xl font-bold">{state === "complete" ? "Cette salle est complète" : state === "introuvable" ? "Salle introuvable" : "Connexion impossible"}</p>
       <p className="text-white/65">{state === "complete" ? "30 personnes y sont déjà. Crée ta propre salle !" : state === "introuvable" ? "Le lien est peut-être incomplet, ou la salle a été fermée." : "Vérifie ta connexion, puis recharge la page."}</p>
-      <Link href="/salle" className="mt-2 rounded-xl bg-brand px-5 py-3 font-semibold text-on-brand">Mes salles</Link>
+      <Link href="/salle" className="ss-btn ss-btn-ink mt-2">Mes salles</Link>
     </div>
   )
 
@@ -299,7 +299,7 @@ export default function SallePage() {
   const focusedCount = running && !isBreak ? onlineList.length : 0
 
   return (
-    <div className="relative mx-auto max-w-3xl space-y-5">
+    <div className="relative mx-auto max-w-4xl space-y-6">
       {/* Réactions qui montent */}
       <div className="pointer-events-none fixed inset-0 z-40 overflow-hidden" aria-hidden>
         <AnimatePresence>
@@ -317,23 +317,30 @@ export default function SallePage() {
       <div className="flex items-center gap-3">
         <Link href="/salle" aria-label="Mes salles" className="rounded-lg p-1.5 text-white/65 hover:bg-white/5 hover:text-white"><ArrowLeft className="h-5 w-5" /></Link>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-xl font-bold sm:text-2xl">{room.name}</h1>
+          <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-seal">Salle d'étude</p>
+          <h1 className="truncate font-display text-2xl font-bold tracking-[-0.03em] sm:text-3xl">{room.name}</h1>
           <p className="text-xs text-white/60">Code <span className="font-mono font-semibold tracking-widest text-white/80">{room.code}</span></p>
         </div>
         <button onClick={invite}
-          className="flex flex-shrink-0 items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-on-brand hover:bg-brand-hover">
+          className="kz-cta ss-shine flex min-h-11 flex-shrink-0 items-center gap-2 px-5 text-sm font-semibold">
           {copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />} {copied ? "Lien copié" : "Inviter"}
         </button>
       </div>
 
       {/* Timer partagé */}
-      <section className="rounded-3xl border border-line bg-panel px-4 py-8 text-center backdrop-blur-xl sm:px-8">
-        <p className={`text-sm font-semibold uppercase tracking-[0.18em] ${isBreak ? "text-gold" : "text-brand"}`}>{phaseLabel}</p>
-        <p className="kz-glass-time mt-2 select-none font-display font-extrabold tabular-nums"
+      <motion.section initial={{ opacity: 0, y: 16, scale: 0.985 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        className="ss-dark ss-dark-bg relative isolate overflow-hidden rounded-[2rem] px-4 py-10 text-center shadow-[0_30px_70px_-42px_rgba(0,0,0,.9)] sm:px-8">
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+          <div className="land-blob-a absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#d42f0b]/35 blur-3xl" />
+          <div className="land-blob-b absolute -bottom-28 right-[-4rem] h-80 w-80 rounded-full bg-[#ff6a3d]/18 blur-3xl" />
+          <div className="land-grain absolute inset-0" />
+        </div>
+        <p className={`ss-pill mx-auto ${isBreak ? "!text-[#ffd400]" : ""}`}><span aria-hidden className={`h-1.5 w-1.5 rounded-full ${running ? "animate-pulse bg-[#4ade80]" : "bg-[#ffd400]"}`} />{phaseLabel}</p>
+        <p className="kz-glass-time mt-4 select-none font-display font-extrabold tabular-nums text-[#fff]"
           style={{ fontSize: "clamp(84px,18vw,168px)", lineHeight: 1, letterSpacing: "-0.03em" }}
           role="timer" aria-label={`${Math.ceil(left / 60)} minutes restantes`}>{fmt(left)}</p>
         <div className="mx-auto mt-5 h-1.5 max-w-sm overflow-hidden rounded-full bg-white/[0.08]">
-          <div className={`h-full rounded-full transition-[width] duration-500 ${isBreak ? "bg-gold" : "bg-brand"}`} style={{ width: `${progress * 100}%` }} />
+          <div className={`h-full rounded-full transition-[width] duration-500 ${isBreak ? "bg-gold" : "bg-[linear-gradient(90deg,#ffd400,#ff8a2a,#e0380d)]"}`} style={{ width: `${progress * 100}%` }} />
         </div>
         <p className="mt-3 text-sm text-white/70">
           {focusedCount > 1 ? `${focusedCount} personnes concentrées en ce moment`
@@ -348,7 +355,8 @@ export default function SallePage() {
             <RotateCcw className="h-5 w-5" />
           </button>
           <button onClick={() => act(running ? "pause" : "start")} disabled={busy} aria-label={running ? "Pause" : "Démarrer"}
-            className="flex h-16 w-16 items-center justify-center rounded-full bg-brand text-on-brand shadow-[0_10px_30px_color-mix(in_srgb,var(--brand)_45%,transparent)] hover:bg-brand-hover disabled:opacity-60">
+            className="relative flex h-20 w-20 items-center justify-center rounded-full bg-[linear-gradient(135deg,#ff8a2a,#e0380d_55%,#b8260a)] text-[#fff] shadow-[0_18px_40px_-14px_rgba(212,47,11,.85),inset_0_1px_0_rgba(255,255,255,.25)] transition-transform hover:scale-105 active:scale-95 disabled:opacity-60">
+            {!running && <span aria-hidden className="ss-ping pointer-events-none absolute inset-0 rounded-full" />}
             {running ? <Pause className="h-7 w-7" /> : <Play className="ml-0.5 h-7 w-7" />}
           </button>
           <span className="h-12 w-12" aria-hidden />
@@ -358,17 +366,17 @@ export default function SallePage() {
           <div className="mt-5 inline-flex gap-1 rounded-xl border border-line bg-panel p-1" role="radiogroup" aria-label="Durée d'une session">
             {DURATIONS.map(d => (
               <button key={d} role="radio" aria-checked={room.focus_min === d} disabled={busy} onClick={() => room.focus_min !== d && act("duration", d)}
-                className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${room.focus_min === d ? "bg-brand text-on-brand" : "text-white/70 hover:text-white"}`}>{d} min</button>
+                className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${room.focus_min === d ? "bg-[linear-gradient(135deg,#ff6a2e,#d42f0b)] text-[#fff]" : "text-white/70 hover:text-white"}`}>{d} min</button>
             ))}
           </div>
         )}
-      </section>
+      </motion.section>
 
       {/* Réactions */}
       <div className="flex items-center justify-center gap-2">
         {REACTIONS.map(e => (
           <button key={e} onClick={() => react(e)} aria-label={`Envoyer ${e}`}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-panel text-xl transition-transform hover:scale-110 active:scale-95">{e}</button>
+            className="ss-card flex h-12 w-12 items-center justify-center !rounded-full text-xl transition-transform hover:-translate-y-1 hover:scale-110 active:scale-95">{e}</button>
         ))}
       </div>
 
@@ -381,7 +389,7 @@ export default function SallePage() {
           {onlineList.map(p => {
             const mine = p.user_id === me?.user_id
             return (
-              <div key={p.user_id} className={`flex items-center gap-3 rounded-2xl border bg-panel p-3 backdrop-blur-xl ${mine ? "border-[color-mix(in_srgb,var(--brand)_40%,transparent)]" : "border-line"}`}>
+              <div key={p.user_id} className={`ss-card flex items-center gap-3 p-3 ${mine ? "!border-transparent [background:linear-gradient(var(--surface),var(--surface))_padding-box,linear-gradient(135deg,#ffb02e,#e0380d)_border-box] border-2" : ""}`}>
                 <div className="relative">
                   <Avatar name={p.name} url={p.avatar_url} />
                   {running && !isBreak && <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-[var(--panel,#fff)] bg-green-400" />}

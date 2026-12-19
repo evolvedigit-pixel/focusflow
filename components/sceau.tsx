@@ -4,6 +4,7 @@
 //   · la mémoire est une encre qui s'efface (barres « encre »),
 //   · un chapitre ancré pour longtemps reçoit un sceau vermillon (comme le logo).
 
+import { useId } from "react"
 import { motion, useReducedMotion } from "framer-motion"
 import { cn } from "@/lib/utils"
 
@@ -49,10 +50,12 @@ export function ReadinessRing({ pct, size = 132, label = "prêt le jour J", tone
   const reduce = useReducedMotion()
   const r = 44, c = 2 * Math.PI * r
   const t = tone ?? (pct >= 70 ? "brand" : pct >= 40 ? "gold" : "fade")
-  const color = t === "brand" ? "var(--brand)" : t === "gold" ? "var(--gold)" : "var(--ink-2)"
+  const gid = useId().replace(/:/g, "")
+  const color = t === "brand" ? `url(#${gid})` : t === "gold" ? "var(--gold)" : "var(--ink-2)"
   return (
     <div className="relative flex-shrink-0" style={{ width: size, height: size }} role="img" aria-label={`${pct} % ${label}`}>
       <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
+        <defs><linearGradient id={gid} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffb02e" /><stop offset=".55" stopColor="#e0380d" /><stop offset="1" stopColor="#b8260a" /></linearGradient></defs>
         <circle cx="50" cy="50" r={r} fill="none" stroke="var(--line)" strokeWidth="8" />
         <motion.circle cx="50" cy="50" r={r} fill="none" stroke={color} strokeWidth="8" strokeLinecap="round"
           strokeDasharray={c} initial={{ strokeDashoffset: reduce ? c * (1 - pct / 100) : c }}

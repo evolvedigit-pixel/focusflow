@@ -8,7 +8,7 @@ export const contentType = "image/png"
 export default function AppleIcon() {
   return new ImageResponse(
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={brandLogoDataUri(false)} width={180} height={180} alt="" />,
+    <img src={brandLogoDataUri()} width={180} height={180} alt="" />,
     size,
   )
 }
