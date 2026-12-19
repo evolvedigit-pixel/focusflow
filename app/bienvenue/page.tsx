@@ -1,15 +1,30 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { SkyBackdrop } from "@/components/sky-backdrop"
 import { useRouter } from "next/navigation"
 import { AnimatePresence, motion } from "framer-motion"
-import { ArrowLeft, ArrowRight, Play, X } from "lucide-react"
+import { ArrowLeft, ArrowRight, Library, Play, X } from "lucide-react"
 import { Logo } from "@/components/logo"
 import { createClient } from "@/lib/supabase/client"
 import { saveSubjects, saveWeeklyGoal, addExam } from "@/lib/study"
+import { savePrefs } from "@/lib/prefs"
+import { listFiches, couleurMatiere, niveauLabel, type FicheMeta } from "@/lib/fiches"
 
-const SUGGESTIONS = ["Maths", "Français", "Anglais", "Histoire-Géo", "Physique-Chimie", "SVT", "Philo", "Économie", "Droit", "Informatique", "Médecine", "Espagnol"]
+type Classe = "seconde" | "premiere" | "terminale" | "sup"
+const CLASSES: { id: Classe; label: string; sub: string }[] = [
+  { id: "seconde", label: "Seconde", sub: "Le tronc commun" },
+  { id: "premiere", label: "Première", sub: "Bac de français, spécialités" },
+  { id: "terminale", label: "Terminale", sub: "Bac, philo, grand oral" },
+  { id: "sup", label: "Études sup", sub: "Fac, BTS, prépa, école" },
+]
+// Les matières proposées dépendent de la classe (les noms des matières du lycée sont ceux des fiches)
+const SUGGESTIONS: Record<Classe, string[]> = {
+  seconde: ["Maths", "Français", "Physique-chimie", "SVT", "SES", "Histoire", "Géographie", "SNT", "Anglais", "Espagnol"],
+  premiere: ["Français", "Maths", "Physique-chimie", "SVT", "SES", "Histoire", "Géographie", "HGGSP", "Enseignement scientifique", "Anglais", "Espagnol"],
+  terminale: ["Philosophie", "Maths", "Physique-chimie", "SVT", "SES", "Histoire", "Géographie", "HGGSP", "Enseignement scientifique", "Grand oral", "Anglais", "Espagnol"],
+  sup: ["Maths", "Droit", "Économie", "Médecine", "Informatique", "Gestion", "Langues", "Lettres", "Physique", "Biologie", "Histoire", "Psychologie"],
+}
 
 async function markDone() {
   const supabase = createClient()
@@ -24,6 +39,8 @@ function save(key: string, value: unknown) {
 export default function Bienvenue() {
   const router = useRouter()
   const [step, setStep] = useState(0)
+  const [classe, setClasse] = useState<Classe | null>(null)
+  const [fiches, setFiches] = useState<FicheMeta[] | null>(null)
   const [subjects, setSubjects] = useState<string[]>([])
   const [custom, setCustom] = useState("")
   const [examName, setExamName] = useState("")
@@ -40,35 +57,79 @@ export default function Bienvenue() {
     setCustom("")
   }
 
-  async function finish(startSession: boolean) {
+  // Les fiches prêtes de sa classe, pour les lui proposer à la fin
+  const lycee = classe && classe !== "sup" ? classe : null
+  useEffect(() => {
+    if (!lycee) { setFiches(null); return }
+    let live = true
+    listFiches(lycee).then(f => live && setFiches(f)).catch(() => live && setFiches([]))
+    return () => { live = false }
+  }, [lycee])
+
+  function choose(c: Classe) {
+    // Changer de classe repart d'une liste de matières vide (les suggestions ne sont plus les mêmes)
+    if (c !== classe) setSubjects(p => p.filter(x => !SUGGESTIONS[classe ?? c].includes(x)))
+    setClasse(c)
+  }
+
+  async function finish(next: "focus" | "fiches" | "dashboard") {
     setBusy(true)
     await Promise.all([
       saveSubjects(subjects),
       saveWeeklyGoal(goal),
+      classe ? savePrefs({ niveau: classe }).catch(() => null) : null,
       examDate ? addExam({ name: examName.trim() || "Examens", date: examDate }).catch(() => null) : null,
     ])
-    if (startSession) {
+    if (next === "focus") {
       // Prépare une première session de 10 min dans le timer
       save("ff-focus-timer-v1", { phase: "focus", total: 600, endAt: null, remaining: 600, type: "creative", subject: subjects[0] ?? "", cycle: 0 })
     }
     await markDone()
-    router.replace(startSession ? "/focus" : "/dashboard")
+    router.replace(next === "focus" ? "/focus" : next === "fiches" ? `/fiches?niveau=${lycee ?? "terminale"}` : "/dashboard")
   }
 
+  const suggestions = SUGGESTIONS[classe ?? "sup"]
+  // Fiches de sa classe, regroupées par matière, celles qu'il a choisies en premier
+  const parMatiere = (() => {
+    const m = new Map<string, { n: number; offerte?: FicheMeta }>()
+    for (const f of fiches ?? []) {
+      const e = m.get(f.matiere) ?? { n: 0 }
+      e.n++; if (f.apercu) e.offerte = f
+      m.set(f.matiere, e)
+    }
+    return [...m.entries()].sort((a, b) => Number(subjects.includes(b[0])) - Number(subjects.includes(a[0])))
+  })()
+
   const steps = [
+    {
+      title: "En quelle classe es-tu ?",
+      sub: "StudySeal te propose ensuite les matières, les chapitres et les fiches de ta classe.",
+      body: (
+        <div role="radiogroup" aria-label="Ta classe" className="grid gap-2 sm:grid-cols-2">
+          {CLASSES.map(c => (
+            <button key={c.id} type="button" role="radio" aria-checked={classe === c.id} onClick={() => choose(c.id)}
+              className={`rounded-2xl border px-4 py-3.5 text-left transition-colors ${classe === c.id ? "border-[color-mix(in_srgb,var(--brand)_60%,transparent)] bg-[color-mix(in_srgb,var(--brand)_22%,transparent)]" : "border-white/10 bg-white/[0.03] hover:border-white/25"}`}>
+              <span className="block font-semibold text-white">{c.label}</span>
+              <span className="mt-0.5 block text-sm text-white/65">{c.sub}</span>
+            </button>
+          ))}
+        </div>
+      ),
+      canNext: !!classe,
+    },
     {
       title: "Qu'est-ce que tu révises ?",
       sub: "Choisis tes matières. Tu pourras suivre ton temps de travail pour chacune.",
       body: (
         <div>
           <div className="flex flex-wrap gap-2">
-            {SUGGESTIONS.map(s => (
+            {suggestions.map(s => (
               <button key={s} onClick={() => toggle(s)} aria-pressed={subjects.includes(s)}
                 className={`rounded-full border px-4 py-2 text-sm transition-colors ${subjects.includes(s) ? "border-[color-mix(in_srgb,var(--brand)_60%,transparent)] bg-[color-mix(in_srgb,var(--brand)_22%,transparent)] text-white" : "border-white/10 bg-white/[0.03] text-white/70 hover:border-white/25"}`}>
                 {s}
               </button>
             ))}
-            {subjects.filter(s => !SUGGESTIONS.includes(s)).map(s => (
+            {subjects.filter(s => !suggestions.includes(s)).map(s => (
               <button key={s} onClick={() => toggle(s)} className="inline-flex items-center gap-1 rounded-full border px-4 py-2 text-sm border-[color-mix(in_srgb,var(--brand)_60%,transparent)] bg-[color-mix(in_srgb,var(--brand)_22%,transparent)] text-white">
                 {s} <X className="h-3.5 w-3.5" />
               </button>
@@ -88,9 +149,10 @@ export default function Bienvenue() {
       sub: "StudySeal t'affichera le compte à rebours. Tu peux passer cette étape.",
       body: (
         <div className="space-y-3">
-          <input value={examName} onChange={e => setExamName(e.target.value)} placeholder="ex. Partiels de janvier, Bac blanc…"
+          <input value={examName} onChange={e => setExamName(e.target.value)} aria-label="Nom de l'examen"
+            placeholder={classe === "sup" ? "ex. Partiels de janvier, concours…" : classe === "premiere" ? "ex. Bac de français, bac blanc…" : "ex. Bac, bac blanc…"}
             className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-white placeholder:text-white/55 focus:border-brand focus:outline-none" />
-          <input type="date" value={examDate} min={new Date().toISOString().slice(0, 10)} onChange={e => setExamDate(e.target.value)}
+          <input type="date" aria-label="Date de l'examen" value={examDate} min={new Date().toISOString().slice(0, 10)} onChange={e => setExamDate(e.target.value)}
             className="w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-white [color-scheme:dark] focus:border-brand focus:outline-none" />
         </div>
       ),
@@ -112,8 +174,29 @@ export default function Bienvenue() {
       ),
       canNext: true,
     },
+    ...(lycee && fiches && fiches.length ? [{
+      title: `${fiches.length} fiches de ${niveauLabel(lycee)} t'attendent.`,
+      sub: "Une page par chapitre : l'essentiel, la méthode, le piège, et des questions pour vérifier. Une fiche par matière est offerte pendant ton essai.",
+      body: (
+        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {parMatiere.map(([m, e]) => (
+            <li key={m} className={`flex min-w-0 items-center gap-3 rounded-2xl border px-4 py-3 ${subjects.includes(m) ? "border-[color-mix(in_srgb,var(--brand)_35%,transparent)] bg-[color-mix(in_srgb,var(--brand)_6%,transparent)]" : "border-white/10 bg-white/[0.03]"}`}>
+              <span aria-hidden className="h-2.5 w-2.5 flex-shrink-0 rounded-full" style={{ background: couleurMatiere(m) }} />
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold text-white">{m}</span>
+                <span className="block truncate text-[13px] text-white/65">{e.offerte ? `Offerte : ${e.offerte.titre}` : "Avec l'accès à vie"}</span>
+              </span>
+              <span className="text-sm font-semibold tabular-nums text-white/80">{e.n}</span>
+            </li>
+          ))}
+        </ul>
+      ),
+      canNext: true,
+    }] : []),
   ]
-  const current = steps[step]
+  const current = steps[Math.min(step, steps.length - 1)]
+  const last = step >= steps.length - 1
+  const showsFiches = last && !!lycee && !!fiches?.length
 
   return (
     <div className="relative isolate flex min-h-screen flex-col items-center justify-center px-4 py-10">
@@ -121,7 +204,7 @@ export default function Bienvenue() {
       <div className="w-full max-w-xl">
         <div className="mb-8 flex items-center justify-between">
           <Logo size={34} />
-          <button onClick={() => finish(false)} className="text-sm text-white/65 hover:text-white">Passer</button>
+          <button onClick={() => finish("dashboard")} className="text-sm text-white/65 hover:text-white">Passer</button>
         </div>
         <div className="mb-6 flex gap-2">
           {steps.map((_, i) => (
@@ -131,7 +214,7 @@ export default function Bienvenue() {
         <AnimatePresence mode="wait">
           <motion.div key={step} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.25 }}
             className="rounded-3xl border border-line bg-panel p-6 backdrop-blur-xl sm:p-8">
-            <p className="text-xs font-semibold uppercase tracking-wider text-brand">Étape {step + 1} sur 3</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-brand">{`Étape ${Math.min(step, steps.length - 1) + 1} sur ${steps.length}`}</p>
             <h1 className="mt-2 text-2xl font-black text-white sm:text-3xl" style={{ fontFamily: "var(--font-display)" }}>{current.title}</h1>
             <p className="mb-6 mt-2 text-sm text-white/60">{current.sub}</p>
             {current.body}
@@ -142,13 +225,24 @@ export default function Bienvenue() {
             className="flex items-center gap-2 rounded-xl px-4 py-3 text-sm text-white/60 hover:text-white disabled:invisible">
             <ArrowLeft className="h-4 w-4" /> Retour
           </button>
-          {step < steps.length - 1 ? (
+          {!last ? (
             <button onClick={() => setStep(s => s + 1)} disabled={!current.canNext}
               className="flex items-center gap-2 rounded-xl bg-brand px-6 py-3 font-semibold text-on-brand hover:bg-brand-hover disabled:opacity-40">
               Continuer <ArrowRight className="h-4 w-4" />
             </button>
+          ) : showsFiches ? (
+            <div className="flex flex-1 flex-col-reverse gap-2 sm:flex-none sm:flex-row sm:justify-end">
+              <button onClick={() => finish("focus")} disabled={busy}
+                className="flex items-center justify-center gap-2 rounded-xl border border-white/15 px-4 py-3 text-sm font-semibold text-white/85 hover:text-white disabled:opacity-60">
+                <Play className="h-4 w-4 fill-current" /> Une session de 10 min
+              </button>
+              <button onClick={() => finish("fiches")} disabled={busy}
+                className="flex items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3 font-semibold text-on-brand shadow-[0_10px_30px_color-mix(in_srgb,var(--brand)_45%,transparent)] hover:bg-brand-hover disabled:opacity-60">
+                <Library className="h-4 w-4" /> Voir mes fiches
+              </button>
+            </div>
           ) : (
-            <button onClick={() => finish(true)} disabled={busy}
+            <button onClick={() => finish("focus")} disabled={busy}
               className="flex items-center gap-2 rounded-xl bg-brand px-6 py-3 font-semibold text-on-brand shadow-[0_10px_30px_color-mix(in_srgb,var(--brand)_45%,transparent)] hover:bg-brand-hover disabled:opacity-60">
               <Play className="h-4 w-4 fill-current" /> Lancer ma première session de 10 min
             </button>
