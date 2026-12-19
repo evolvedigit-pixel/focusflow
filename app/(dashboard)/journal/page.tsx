@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Plus, Search, X, Loader2, BookOpen, Trash2, Brain, Award, TrendingUp, Construction, HeartHandshake, PenLine } from "lucide-react"
 import { Input } from "@/components/ui/input"
+import { PageHero, Em } from "@/components/app-motion"
 import { createClient } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
 import { awardXP } from "@/lib/xp"
@@ -150,37 +151,25 @@ export default function JournalPage() {
   }, CATEGORIES[5])
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
 
       {/* ── EN-TÊTE ── */}
-      <motion.div initial={{ opacity:0, y:-12 }} animate={{ opacity:1, y:0 }}
-        className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            Carnet du soir
-          </h1>
-          <p className="mt-0.5 text-sm text-ink-2"><span className="first-letter:uppercase inline-block">{today}</span> · Deux lignes après la révision : écrire ce qu'on a compris aide à le retenir.</p>
-        </div>
-        <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
-          onClick={() => setShowNew(true)}
-          className="kz-cta flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-bold">
-          <Plus className="h-4 w-4"/> Nouvelle note
-        </motion.button>
-      </motion.div>
+      <PageHero kicker="Réviser · Carnet du soir" icon={BookOpen}
+        title={<>Deux lignes ce soir, <Em>un chapitre de plus demain.</Em></>}
+        sub={<><span className="inline-block first-letter:uppercase">{today}</span> · Écrire ce qu'on a compris juste après la révision aide à le retenir.</>}
+        stats={entries.length > 0 ? [
+          { value: totalEntries, label: totalEntries > 1 ? "notes écrites" : "note écrite" },
+          { value: thisWeek, label: "cette semaine" },
+          { value: 0, text: mostUsedCat.label, label: "ton sujet favori" },
+        ] : undefined}
+        actions={
+          <button onClick={() => setShowNew(true)} className="ss-btn ss-btn-white ss-shine">
+            <Plus className="h-4 w-4"/> Nouvelle note
+          </button>
+        } />
 
       {/* ── Les chapitres ravivés aujourd'hui : un clic pour écrire dessus ── */}
       <RevisedToday onPick={name => openWithPrompt({ prompt: `Ce que je retiens de « ${name} »`, category: "apprentissage" })} />
-
-      {/* ── STATS RAPIDES : une seule ligne ── */}
-      {entries.length > 0 && (() => { const Fav = mostUsedCat.icon; return (
-        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-white/65">
-          <span><b className="text-white">{totalEntries}</b> note{totalEntries > 1 ? "s" : ""}</span>
-          <span className="text-white/30">·</span>
-          <span><b className="text-white">{thisWeek}</b> cette semaine</span>
-          <span className="text-white/30">·</span>
-          <span className="inline-flex items-center gap-1.5">le plus souvent <Fav className="h-4 w-4 text-brand" /> <b className="text-white">{mostUsedCat.label}</b></span>
-        </p>
-      )})()}
 
       {/* ── ÉTAT VIDE ENGAGEANT ── */}
       {!loading && entries.length===0 && (

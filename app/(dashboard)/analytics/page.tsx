@@ -7,6 +7,7 @@ import { useTheme } from "@/lib/theme"
 import { getStudyProfile, saveWeeklyGoal } from "@/lib/study"
 import { GlassCard } from "@/components/ui/glass-card"
 import { MemoryProgress } from "@/components/memory-progress"
+import { PageHero, Em, GlowRing, InkBox, SectionTitle } from "@/components/app-motion"
 import { Sprout, Moon, Hourglass, Medal, Footprints, Sunrise, Library, AlarmClock, Trophy, Loader2, TrendingUp, TrendingDown, Clock, Zap, Target, Flame, BarChart2, CalendarDays, BookOpen, Award, Minus } from "lucide-react"
 import {
   AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid,
@@ -312,15 +313,25 @@ export default function AnalyticsPage() {
     : `${a.bestHour}h–${a.bestHour + 1}h${a.bestHour < 12 ? " (matin)" : a.bestHour < 18 ? " (après-midi)" : " (soir)"}`
 
   return (
-    <div className="space-y-5">
-      <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">Ma progression</h1>
-        <p className="mt-1 text-ink-2">Ce que tu retiens, et le travail qui l'a construit</p>
-      </motion.div>
+    <div className="space-y-6">
+      <PageHero tone="red" kicker="Ma progression" icon={BarChart2}
+        title={<>Ce que tu retiens, <Em>et le travail qui l'a construit.</Em></>}
+        sub="Chaque minute de focus, chaque chapitre ravivé, chaque série tenue : tout est là, sans tri ni filtre."
+        stats={[
+          { value: Math.floor(a.totalMin / 60), suffix: " h", label: "de focus au total" },
+          { value: a.tw.min, suffix: " min", label: "cette semaine" },
+          { value: longestStreak, label: longestStreak > 1 ? "jours de suite, record" : "jour de suite, record" },
+          { value: a.badges.filter(b => b.ok).length, suffix: ` / ${a.badges.length}`, label: "badges gagnés" },
+        ]}>
+        <InkBox className="text-center">
+          <GlowRing pct={goalPct} label="de l'objectif de la semaine" />
+          <p className="mx-auto mt-4 max-w-[16rem] text-sm text-[rgba(255,255,255,.78)]">{goalPct >= 100 ? "Objectif atteint. Tout ce qui vient en plus est du bonus." : `Encore ${Math.max(0, Math.round(weeklyGoal * 60 - a.tw.min))} min pour atteindre tes ${weeklyGoal} h.`}</p>
+        </InkBox>
+      </PageHero>
 
       <MemoryProgress />
 
-      <h2 className="pt-2 font-display text-xl font-bold text-ink">Ton travail</h2>
+      <SectionTitle kicker="Le détail" title="Ton travail" className="mb-0 pt-2" />
 
       {/* ── CETTE SEMAINE : le chiffre clé d'abord ── */}
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>

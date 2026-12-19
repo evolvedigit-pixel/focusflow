@@ -1,4 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 100 100">
-  <circle cx="50" cy="50" r="48" fill="#d42f0b"/>
-  <path d="M60.5 37.5 C58 34 54.5 32 50 32 C44 32 40 35.5 40 40.5 C40 46.5 45.5 48.2 50.5 49.6 C56 51.2 61 53.5 61 59.5 C61 65 56.5 68 50 68 C45 68 41 65.8 38.8 62" fill="none" stroke="#fff8ee" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4280a"/><stop offset=".55" stop-color="#e5420f"/><stop offset="1" stop-color="#ff8a2a"/></linearGradient></defs>
+  <rect x="3" y="3" width="94" height="94" rx="24" fill="url(#g)"/>
+  <path d="M64.11 33.93 C60.75 29.23 55.71 27.21 49.66 27.21 C41.6 27.21 35.89 31.91 35.89 39.3 C35.89 44.68 39.25 47.03 44.62 48.88" fill="none" stroke="#fff" stroke-width="10.4" stroke-linecap="round"/>
+  <path d="M55.37 52.41 C60.75 54.25 64.78 56.77 64.78 62.15 C64.78 69.54 58.06 73.57 50 73.57 C43.28 73.57 37.91 70.88 34.55 66.18" fill="none" stroke="#fff" stroke-width="10.4" stroke-linecap="round"/>
 </svg>

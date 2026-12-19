@@ -3,7 +3,8 @@
 import { Suspense, useEffect, useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
-import { Loader2 } from "lucide-react"
+import { Loader2, ShieldCheck } from "lucide-react"
+import { PageHero, Em } from "@/components/app-motion"
 import { callPaiement, getAccess } from "@/lib/acces"
 
 function Merci() {
@@ -25,16 +26,19 @@ function Merci() {
   }, [sid])
 
   return (
-    <div className="mx-auto max-w-xl py-16 text-center" aria-live="polite">
+    <div className={`mx-auto py-16 text-center ${state === "ok" ? "max-w-3xl py-6" : "max-w-xl"}`} aria-live="polite">
       {state === "wait" && (<>
         <Loader2 className="mx-auto h-8 w-8 animate-spin text-ink-2" aria-hidden />
         <h1 className="mt-5 font-display text-3xl font-bold text-ink">On confirme ton paiement…</h1>
       </>)}
-      {state === "ok" && (<>
-        <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">Merci ! StudySeal est à toi, pour toujours.</h1>
-        <p className="mt-3 text-lg text-ink-2">Un reçu t'a été envoyé par e-mail par Stripe.</p>
-        <Link href="/programme" className="kz-cta mt-8 inline-flex min-h-14 items-center rounded-2xl px-7 text-[17px] font-extrabold">Voir mon plan du jour</Link>
-      </>)}
+      {state === "ok" && (
+        <div className="text-left">
+          <PageHero tone="red" kicker="Paiement reçu" icon={ShieldCheck}
+            title={<>Merci ! StudySeal est à toi, <Em>pour toujours.</Em></>}
+            sub="Un reçu t'a été envoyé par e-mail par Stripe."
+            actions={<Link href="/programme" className="ss-btn ss-btn-ink ss-shine">Voir mon plan du jour</Link>} />
+        </div>
+      )}
       {state === "pending" && (<>
         <h1 className="font-display text-3xl font-bold text-ink">Paiement en cours de confirmation</h1>
         <p className="mt-3 text-ink-2">Ça peut prendre quelques minutes. Recharge cette page un peu plus tard. Si ton accès n'est toujours pas débloqué, écris-nous : tu ne seras pas débité deux fois.</p>

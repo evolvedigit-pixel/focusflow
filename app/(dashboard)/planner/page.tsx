@@ -3,6 +3,7 @@
 import Link from "next/link"
 
 import { ExamPlanner } from "@/components/exam-planner"
+import { PageHero, Em } from "@/components/app-motion"
 
 import { useState, useEffect, useCallback, useRef } from "react"
 import { motion, AnimatePresence } from "framer-motion"
@@ -185,17 +186,16 @@ export default function PlannerPage() {
     <div className="flex flex-col gap-5 h-full relative z-0">
 
       {/* En-tête */}
-      <motion.div initial={{ opacity:0, y:-12 }} animate={{ opacity:1, y:0 }}
-        className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl ">
-            Planning
-          </h1>
-          <p className="text-sm text-white/65 mt-0.5">Ta semaine, créneau par créneau</p>
-        </div>
-
-        <div className="flex gap-2">
-          <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
+      <PageHero kicker="Organiser · Planning" icon={Calendar}
+        title={<>Ta semaine, <Em>créneau par créneau.</Em></>}
+        sub="Place tes cours, tes révisions et tes pauses. Donne ta date d'examen : StudySeal remplit la semaine pour toi."
+        stats={[
+          { value: tasks.length, label: tasks.length > 1 ? "créneaux cette semaine" : "créneau cette semaine" },
+          { value: Math.round(tasks.reduce((n, x) => n + (x.duration || 0), 0) * 10) / 10, decimals: tasks.some(x => x.duration % 1) ? 1 : 0, suffix: " h", label: "planifiées" },
+          { value: progressPct, suffix: " %", label: "de tâches cochées" },
+        ]}
+        actions={<>
+          <button
             onClick={() => {
               // Par défaut : aujourd'hui, à l'heure suivante (sur la semaine affichée)
               const now = new Date()
@@ -203,15 +203,13 @@ export default function PlannerPage() {
               setNewTask(p => ({ ...p, day: todayIdx, startHour: Math.min(21, Math.max(7, now.getHours() + 1)) }))
               setShowAddTask(true)
             }}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-on-brand bg-brand hover:bg-brand-hover shadow-lg transition-all">
+            className="ss-btn ss-btn-white ss-shine">
             <Calendar className="h-4 w-4"/> Ajouter un événement
-          </motion.button>
-          <Link href="/tasks"
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white/80 bg-white/[0.06] border border-white/[0.1] hover:bg-white/[0.1] transition-all">
+          </button>
+          <Link href="/tasks" className="ss-btn text-[#fff] shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.35)] hover:shadow-[inset_0_0_0_1.5px_#fff]">
             <CheckSquare className="h-4 w-4"/> Mes tâches
           </Link>
-        </div>
-      </motion.div>
+        </>} />
 
       <ExamPlanner weekStart={weekStart} tasks={tasks} onCreated={(created) => setTasks((prev) => [...prev, ...created])} />
 

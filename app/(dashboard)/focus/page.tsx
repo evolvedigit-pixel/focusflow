@@ -344,11 +344,12 @@ export default function FocusPage() {
   useEffect(() => { setSessionCalm(isRunning) }, [isRunning])
   useEffect(() => () => setSessionCalm(false), [])
 
-  const glass = "border border-line bg-surface"
+  const glass = "border border-line bg-surface shadow-[0_8px_24px_-18px_rgba(0,0,0,.35)]"
 
   // ── Le temps, en grand, à l'encre ──
   const clock = (big: boolean) => (
-    <div className="relative flex flex-col items-center text-center">
+    <div className="relative isolate flex flex-col items-center text-center">
+      <div aria-hidden className={cn("land-blob-a pointer-events-none absolute left-1/2 top-1/2 -z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,106,46,.22),rgba(255,212,0,.08)_45%,transparent_70%)] blur-2xl", big ? "h-[34rem] w-[34rem]" : "h-[26rem] w-[26rem]")} />
       <AnimatePresence mode="wait">
         {justFinished ? (
           <motion.div key="done" initial={{ opacity:0, scale:0.9 }} animate={{ opacity:1, scale:1 }} exit={{ opacity:0 }}
@@ -356,7 +357,7 @@ export default function FocusPage() {
             <span className="font-display font-extrabold text-white" style={{ fontSize: big ? 120 : 84, lineHeight: 1 }}>{finishedText}</span>
             <span className="mt-3 text-2xl font-bold text-gold">{finishedSub}</span>
             {justFinished === "focus" && gardenGain !== null && (
-              <Link href="/jardin" className="kz-btn mt-4 inline-flex min-h-11 items-center rounded-xl bg-brand px-4 text-sm font-bold text-on-brand hover:bg-brand-hover">+{gardenGain} pièces : ouvrir mon jardin</Link>
+              <Link href="/jardin" className="kz-cta mt-4 inline-flex min-h-11 items-center px-5 text-sm font-semibold">+{gardenGain} pièces : ouvrir mon jardin</Link>
             )}
           </motion.div>
         ) : (
@@ -368,11 +369,14 @@ export default function FocusPage() {
             </span>
             <span className="mt-4 text-base tracking-wide text-white/70">
               {phaseLabel}
-              {state.subject && !isBreak && <> · <b className="text-brand">{state.subject}</b></>}
+              {state.subject && !isBreak && <> · <b className="ss-seal-text">{state.subject}</b></>}
               {state.cycle > 0 && <> · session {(state.cycle % 4) + 1} sur 4</>}
             </span>
+            <span aria-hidden className="mt-5 block h-1.5 w-[min(22rem,70vw)] overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--ink)_10%,transparent)]">
+              <span className="block h-full rounded-full bg-[linear-gradient(90deg,#ffd400,#ff8a2a,#e0380d)] transition-[width] duration-700 ease-out" style={{ width: `${Math.max(hasStarted ? 2 : 0, progress)}%` }} />
+            </span>
             {!isBreak && (
-              <span className="mt-2 text-sm font-bold text-gold">
+              <span className="mt-3 text-sm font-bold text-gold">
                 +{coinsFor(Math.round((state.total || activeDuration * 60) / 60))} pièces pour ton jardin à la fin
               </span>
             )}
@@ -392,7 +396,8 @@ export default function FocusPage() {
       <div className="relative">
         <motion.button onClick={handlePlayClick} whileHover={{ scale:1.05 }} whileTap={{ scale:0.95 }}
           aria-label={isRunning ? "Pause" : "Démarrer"}
-          className={cn("flex items-center justify-center rounded-full bg-cta text-on-cta shadow-[0_5px_0_color-mix(in_srgb,var(--cta)_62%,#5a1a08)] hover:bg-cta-hover", big ? "h-24 w-24" : "h-20 w-20")}>
+          className={cn("relative flex items-center justify-center rounded-full bg-[linear-gradient(135deg,#ff8a2a,#e0380d_55%,#b8260a)] text-[#fff] shadow-[0_18px_40px_-14px_rgba(212,47,11,.85),inset_0_1px_0_rgba(255,255,255,.25)]", big ? "h-24 w-24" : "h-20 w-20")}>
+          {!isRunning && <span aria-hidden className="ss-ping pointer-events-none absolute inset-0 rounded-full" />}
           {isRunning ? <Pause className="h-8 w-8 fill-current"/> : <Play className="ml-1 h-8 w-8 fill-current"/>}
         </motion.button>
         <AnimatePresence>
@@ -430,7 +435,7 @@ export default function FocusPage() {
       {AMBIENT_SOUNDS.map(s => (
         <button key={s.id} onClick={() => handleSoundToggle(s.id)}
           className={cn("flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm transition", glass,
-            activeSound===s.id ? "!bg-brand !text-on-brand !border-transparent" : "text-white/75 hover:text-white")}>
+            activeSound===s.id ? "!border-transparent !bg-ink !text-[var(--paper)]" : "text-white/75 hover:text-white")}>
           <s.icon className="h-4 w-4"/>{s.label}
         </button>
       ))}
@@ -463,12 +468,12 @@ export default function FocusPage() {
             className="fixed inset-0 z-[85] flex items-center justify-center bg-black/40 px-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="On continue ?">
             <motion.div initial={{ scale: 0.94, y: 10 }} animate={{ scale: 1, y: 0 }}
               className="w-full max-w-sm rounded-3xl border border-line bg-surface p-6 text-center shadow-2xl">
-              <p className="text-sm font-semibold uppercase tracking-wider text-brand">C'est fait</p>
-              <h2 className="mt-1 text-2xl font-black">Le plus dur est passé.</h2>
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-seal">C'est fait</p>
+              <h2 className="mt-1 font-display text-2xl font-bold tracking-[-0.03em]">Le plus dur est <span className="ss-seal-text">passé.</span></h2>
               <p className="mt-2 text-white/70">Tu as démarré, ton cerveau est chaud. On continue un peu ?</p>
               <div className="mt-5 space-y-2">
-                <button onClick={() => continueWith("10")} className="w-full rounded-xl bg-brand py-3 font-semibold text-on-brand">Encore 10 minutes</button>
-                <button onClick={() => continueWith("25")} className="w-full rounded-xl border border-line bg-panel py-3 font-semibold text-white">Une vraie session de 25 min</button>
+                <button onClick={() => continueWith("10")} className="kz-cta w-full py-3 font-semibold">Encore 10 minutes</button>
+                <button onClick={() => continueWith("25")} className="ss-btn ss-btn-ghost w-full">Une vraie session de 25 min</button>
                 <button onClick={() => continueWith("stop")} className="w-full py-2 text-sm font-semibold text-white/60 hover:text-white">J'arrête là pour aujourd'hui</button>
               </div>
             </motion.div>
@@ -516,7 +521,7 @@ export default function FocusPage() {
         {sessionTypes.map(s => (
           <button key={s.id} onClick={() => handleSelectSession(s)} disabled={hasStarted && !isBreak}
             className={cn("flex items-center gap-2 rounded-full px-4 py-2 text-sm transition disabled:opacity-50", glass,
-              selected.id===s.id ? "!bg-brand !text-on-brand !border-transparent font-semibold" : "text-white/75 hover:text-white")}>
+              selected.id===s.id ? "!border-transparent !bg-[linear-gradient(135deg,#ff6a2e,#d42f0b)] font-semibold !text-[#fff] shadow-[0_10px_22px_-12px_rgba(212,47,11,.8)]" : "text-white/75 hover:text-white")}>
             {s.name}
             <span className="text-xs opacity-75">{s.id==="creative" ? `${customDuration} min` : `${s.duration} min`}</span>
             {s.id==="creative" && <Edit3 className="h-3 w-3 opacity-70"/>}

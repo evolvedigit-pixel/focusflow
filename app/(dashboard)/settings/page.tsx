@@ -8,11 +8,12 @@ import { StudySettings } from "@/components/study-settings"
 import { RevisionSettings } from "@/components/revision-settings"
 import { CalmToggle } from "@/components/calm-toggle"
 import { GlassCard } from "@/components/ui/glass-card"
+import { PageHero, Em } from "@/components/app-motion"
 import { Input } from "@/components/ui/input"
 import { useRouter } from "next/navigation"
 import {
   Mail, Lock, Trash2, Check, X, Loader2, Eye, EyeOff,
-  Shield, AlertTriangle, ChevronRight,
+  Shield, AlertTriangle, ChevronRight, Settings2,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -128,17 +129,16 @@ export default function SettingsPage() {
   const pwdStrength = passwordStrength(newPwd)
 
   return (
-    <div className="space-y-5 max-w-2xl mx-auto">
+    <div className="space-y-5 max-w-3xl mx-auto">
 
       <AnimatePresence>
         {toast && <Toast msg={toast.msg} type={toast.type}/>}
       </AnimatePresence>
 
       {/* En-tête */}
-      <motion.div initial={{ opacity:0, y:-10 }} animate={{ opacity:1, y:0 }}>
-        <h1 className="text-2xl font-bold sm:text-3xl">Paramètres</h1>
-        <p className="text-muted-foreground mt-1">Ton ambiance, tes études, ton compte et ta sécurité</p>
-      </motion.div>
+      <PageHero kicker="Paramètres" icon={Settings2}
+        title={<>Règle StudySeal <Em>à ta façon.</Em></>}
+        sub="Ton ambiance, tes études, tes rappels, ton compte et ta sécurité." />
 
       {/* ── AMBIANCE ── */}
       <motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.03 }}>

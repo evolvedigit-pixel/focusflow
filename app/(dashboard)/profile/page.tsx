@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from "react"
 import { motion, AnimatePresence } from "framer-motion"
+import { LOGO } from "@/lib/brand-svg"
 import { GlassCard } from "@/components/ui/glass-card"
 import { Progress } from "@/components/ui/progress"
 import { AnimatedCounter } from "@/components/animated-counter"
@@ -189,21 +190,28 @@ export default function ProfilePage() {
 
       {/* CARTE PROFIL */}
       <motion.div initial={{ opacity:0, y:-10 }} animate={{ opacity:1, y:0 }}>
-        <GlassCard className="p-6 sm:p-8 relative overflow-hidden" glow="purple">
-          <div className="absolute -right-16 -top-16 h-52 w-52 rounded-full bg-brand/10 blur-3xl pointer-events-none"/>
-          <div className="absolute -left-12 bottom-0 h-40 w-40 rounded-full bg-cyan-400/8 blur-3xl pointer-events-none"/>
+        <div className="ss-on-red ss-red-bg relative isolate overflow-hidden rounded-[2rem] p-6 shadow-[0_30px_70px_-40px_rgba(212,47,11,.8)] sm:p-9">
+          <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+            <div className="land-blob-a absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#ffb02e]/40 blur-3xl"/>
+            <div className="land-blob-b absolute -bottom-28 right-[-4rem] h-80 w-80 rounded-full bg-[#7a1403]/45 blur-3xl"/>
+            <div className="land-grain absolute inset-0"/>
+            <svg viewBox="0 0 100 100" className="absolute -right-12 -top-16 h-[22rem] w-[22rem] opacity-[.12]">
+              <path d={LOGO.top} fill="none" stroke="#fff" strokeWidth={LOGO.stroke} strokeLinecap="round"/>
+              <path d={LOGO.bottom} fill="none" stroke="#fff" strokeWidth={LOGO.stroke} strokeLinecap="round"/>
+            </svg>
+          </div>
 
           <div className="relative flex flex-col gap-6 sm:flex-row sm:items-start">
             <div className="flex items-start gap-5">
 
               {/* AVATAR */}
               <div className="relative flex-shrink-0" style={{ width:96, height:96 }}>
-                <div className="w-24 h-24 rounded-full overflow-hidden shadow-[0_0_30px_rgba(147,51,234,0.4)]"
-                  style={{ background:"var(--brand)" }}>
+                <div className="w-24 h-24 rounded-full overflow-hidden ring-4 ring-[rgba(255,255,255,.35)] shadow-[0_18px_40px_-14px_rgba(0,0,0,.6)]"
+                  style={{ background:"linear-gradient(135deg,#2a2a2e,#0b0b0c)" }}>
                   {avatarUrl ? (
                     <img src={avatarUrl} alt="avatar" className="w-full h-full object-cover"/>
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-3xl font-bold text-on-brand">{initials}</div>
+                    <div className="w-full h-full flex items-center justify-center font-display text-3xl font-bold text-[#fff]">{initials}</div>
                   )}
                 </div>
                 {uploadingPhoto && (
@@ -218,8 +226,8 @@ export default function ProfilePage() {
                   <Camera size={14} aria-hidden="true"/>
                 </button>
                 <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handlePhotoUpload}/>
-                <div className="absolute flex items-center justify-center rounded-full font-bold text-white"
-                  style={{ background:"var(--brand)", border:"2px solid #09090b",
+                <div className="absolute flex items-center justify-center rounded-full font-bold text-[#121110]"
+                  style={{ background:"#ffd400", border:"2px solid #fff",
                     width:28, height:28, top:-4, left:-4, zIndex:30, fontSize:11 }}>
                   {p?.level??1}
                 </div>
@@ -248,7 +256,7 @@ export default function ProfilePage() {
                   ) : (
                     <button onClick={() => { setTempName(displayName); setEditingName(true) }}
                       className="flex items-center gap-2 group text-left">
-                      <h1 className="text-2xl font-bold text-white">{displayName}</h1>
+                      <h1 className="font-display text-3xl font-bold tracking-[-0.04em] text-[#fff] sm:text-4xl">{displayName}</h1>
                       <Edit3 size={14} className="opacity-0 group-hover:opacity-100 transition-opacity text-white/55"/>
                     </button>
                   )}
@@ -262,7 +270,7 @@ export default function ProfilePage() {
                     style={{ background:`color-mix(in srgb, ${league.color} 14%, transparent)`, border:`1px solid color-mix(in srgb, ${league.color} 45%, transparent)`, color:"var(--ink)" }}>
                     {league.emoji} {league.name}
                   </motion.div>
-                  <span className="text-xs text-white/55">{totalXP.toLocaleString()} XP total</span>
+                  <span className="text-xs text-white/55">{totalXP.toLocaleString("fr-FR")} XP total</span>
                 </div>
 
                 <p className="text-muted-foreground text-sm mb-3">
@@ -304,7 +312,7 @@ export default function ProfilePage() {
             </div>
 
             {/* XP + LIGUE PROGRESSION */}
-            <div className="sm:ml-auto flex flex-col items-end gap-3 min-w-52">
+            <div className="sm:ml-auto flex w-full flex-col items-end gap-3 sm:w-72">
 
               {/* Progression ligue */}
               <div className="w-full rounded-xl px-4 py-3"
@@ -314,7 +322,7 @@ export default function ProfilePage() {
                     {league.emoji} {league.name}
                   </div>
                   <span className="text-xs text-white/55">
-                    {league.name === "Ultime" ? "MAX" : `${(league.maxXP - totalXP).toLocaleString()} XP restants`}
+                    {league.name === "Ultime" ? "MAX" : `${(league.maxXP - totalXP).toLocaleString("fr-FR")} XP restants`}
                   </span>
                 </div>
                 <div className="h-1.5 rounded-full overflow-hidden" style={{ background:"color-mix(in srgb, var(--color-white) 6%, transparent)" }}
@@ -324,7 +332,7 @@ export default function ProfilePage() {
                     initial={{ width:0 }} animate={{ width:`${leaguePct}%` }} transition={{ duration:1 }}/>
                 </div>
                 <div className="text-xs text-white/55 mt-1 text-right">
-                  {totalXP.toLocaleString()} / {league.maxXP.toLocaleString()} XP
+                  {totalXP.toLocaleString("fr-FR")} / {league.maxXP.toLocaleString("fr-FR")} XP
                 </div>
               </div>
 
@@ -332,14 +340,14 @@ export default function ProfilePage() {
               <div className="w-full">
                 <div className="flex items-center justify-between mb-1.5">
                   <span className="text-xs text-muted-foreground">Niveau {p?.level??1} → {(p?.level??1)+1}</span>
-                  <span className="text-xs font-medium">{p?.xp?.toLocaleString()} / {p?.xp_to_next_level?.toLocaleString()} XP</span>
+                  <span className="text-xs font-medium">{p?.xp?.toLocaleString("fr-FR")} / {p?.xp_to_next_level?.toLocaleString("fr-FR")} XP</span>
                 </div>
-                <Progress value={xpProgress} className="h-2" aria-label="Progression vers le niveau suivant"/>
+                <Progress value={xpProgress} className="h-2 bg-[rgba(255,255,255,.2)] [&>[data-slot=progress-indicator]]:bg-[linear-gradient(90deg,#ffe14d,#ffb02e)]" aria-label="Progression vers le niveau suivant"/>
                 <p className="mt-1 text-xs text-muted-foreground text-right">{Math.round(xpProgress)}% vers le niveau {(p?.level??1)+1}</p>
               </div>
             </div>
           </div>
-        </GlassCard>
+        </div>
       </motion.div>
 
       {/* Stats */}
@@ -347,10 +355,10 @@ export default function ProfilePage() {
         {stats.map((stat,i) => (
           <motion.div key={stat.label} initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.1+i*0.05 }}>
             <GlassCard className="p-5 text-center">
-              <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft">
-                <stat.icon className="h-5 w-5 text-brand"/>
+              <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#ff8a2a,#d42f0b)] shadow-[0_10px_22px_-12px_rgba(212,47,11,.8)]">
+                <stat.icon className="h-5 w-5 text-[#fff]"/>
               </div>
-              <p className="text-2xl font-bold">
+              <p className="font-display text-3xl font-bold tracking-[-0.03em]">
                 <AnimatedCounter value={stat.value}/>{(stat as any).suffix??""}
               </p>
               <p className="text-xs text-muted-foreground mt-1">{stat.label}</p>
@@ -411,7 +419,8 @@ export default function ProfilePage() {
                 <XAxis dataKey="month" stroke="#8a7f8f" fontSize={12}/>
                 <YAxis stroke="#8a7f8f" fontSize={12}/>
                 <Tooltip contentStyle={{ background:"rgba(0,0,0,0.8)", border:"1px solid color-mix(in srgb, var(--color-white) 10%, transparent)", borderRadius:"8px" }}/>
-                <Bar dataKey="xp" fill="var(--brand)" radius={[4,4,0,0]} name="XP"/>
+                <defs><linearGradient id="xp-bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff8a2a"/><stop offset="1" stopColor="#c4280a"/></linearGradient></defs>
+                <Bar dataKey="xp" fill="url(#xp-bar)" radius={[10,10,0,0]} name="XP"/>
                 <defs>
                   <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" style={{ stopColor:"var(--brand)" }}/>

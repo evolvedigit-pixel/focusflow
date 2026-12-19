@@ -5,12 +5,13 @@ import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { AnimatePresence, motion } from "framer-motion"
 import {
-  Loader2, Download, Play, ArrowLeft, Eye, Coins, ZoomIn, ZoomOut, X, Move, FlipHorizontal2, Archive, Check, Store, Info,
+  Loader2, Download, Play, ArrowLeft, Eye, Coins, ZoomIn, ZoomOut, X, Move, FlipHorizontal2, Archive, Check, Store, Info, Sprout,
 } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useTheme } from "@/lib/theme"
 import { localDay } from "@/lib/xp"
 import { TownMap, ItemPreview, type Ghost } from "@/components/town-map"
+import { PageHero, Em } from "@/components/app-motion"
 import { CATALOG, CATS, ITEM, SIZE, REWARD_TABLE, type Cat, type TownData, type TownObject } from "@/lib/town"
 import { cn } from "@/lib/utils"
 
@@ -172,7 +173,7 @@ function Garden() {
     <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center gap-3 text-center">
       <p className="text-2xl font-bold">Ce jardin est privé</p>
       <p className="text-white/65">Cet élève a choisi de ne pas apparaître dans le classement.</p>
-      <Link href="/jardin" className="mt-2 rounded-xl bg-brand px-5 py-3 font-semibold text-on-brand">Mon jardin</Link>
+      <Link href="/jardin" className="ss-btn ss-btn-ink mt-2">Mon jardin</Link>
     </div>
   )
 
@@ -183,30 +184,24 @@ function Garden() {
   const modeItem = mode ? ITEM[mode.item] : null
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
-      <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          {!t.is_me && <Link href="/jardin" className="mb-1 inline-flex items-center gap-1 text-sm text-white/60 hover:text-white"><ArrowLeft className="h-3.5 w-3.5" /> Mon jardin</Link>}
-          <h1 className="text-2xl font-bold sm:text-3xl">{t.is_me ? "Mon jardin" : `Le jardin de ${first}`}</h1>
-          <p className="mt-1 text-white/65">
-            {t.is_me ? "Il pousse avec tes révisions : chaque minute passée sur un chapitre te rapporte des pièces. Achète et place ce que tu veux." : `${placed.length} élément${placed.length > 1 ? "s" : ""} posé${placed.length > 1 ? "s" : ""}, révision après révision.`}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {t.is_me && (
-            <span className="inline-flex items-center gap-2 rounded-xl border border-[color-mix(in_srgb,var(--gold)_45%,transparent)] bg-[color-mix(in_srgb,var(--gold)_14%,transparent)] px-4 py-2.5 text-base font-bold text-gold">
-              <Coins className="h-5 w-5" /> {balance.toLocaleString("fr-FR")} <span className="text-sm font-semibold">pièces</span>
-            </span>
-          )}
+    <div className="mx-auto max-w-5xl space-y-6">
+      <PageHero kicker={t.is_me ? "Mon jardin" : "Jardin d'un élève"} icon={Sprout}
+        title={t.is_me ? <>Ton jardin pousse <Em>à chaque révision.</Em></> : <>Le jardin <Em>de {first}.</Em></>}
+        sub={t.is_me ? "Chaque minute passée sur un chapitre te rapporte des pièces. Achète ce qui te plaît et place-le où tu veux." : `${placed.length} élément${placed.length > 1 ? "s" : ""} posé${placed.length > 1 ? "s" : ""}, révision après révision.`}
+        stats={t.is_me ? [
+          { value: balance, label: "pièces à dépenser" },
+          { value: placed.length, label: placed.length > 1 ? "éléments posés" : "élément posé" },
+        ] : [{ value: placed.length, label: placed.length > 1 ? "éléments posés" : "élément posé" }]}
+        actions={<>
+          {!t.is_me && <Link href="/jardin" className="ss-btn ss-btn-white"><ArrowLeft className="h-4 w-4" /> Mon jardin</Link>}
           <button onClick={() => svgRef.current && downloadTown(svgRef.current, first, t.is_me).catch(() => {})}
-            className="flex items-center gap-2 rounded-xl border border-line bg-panel px-4 py-2.5 text-sm font-semibold text-white/85 hover:text-white">
-            <Download className="h-4 w-4" /> Image
+            className={t.is_me ? "ss-btn ss-btn-white ss-shine" : "ss-btn text-[#fff] shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.35)] hover:shadow-[inset_0_0_0_1.5px_#fff]"}>
+            <Download className="h-4 w-4" /> Télécharger l'image
           </button>
-        </div>
-      </motion.div>
+        </>} />
 
       {/* La carte */}
-      <div id="kz-map" className="relative overflow-hidden rounded-3xl border border-line shadow-[0_24px_60px_rgba(40,10,40,0.18)]">
+      <motion.div id="kz-map" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.7, ease: [0.22, 1, 0.36, 1] }} className="relative overflow-hidden rounded-[2rem] border border-line shadow-[0_30px_70px_-40px_rgba(0,0,0,.55)]">
         <div ref={scroller} className="overflow-auto" style={{ maxHeight: zoom > 1 ? "70vh" : undefined }}>
           <div style={{ width: `${zoom * 100}%` }}>
             <TownMap ref={svgRef} objects={t.objects} ground={t.ground} night={night}
@@ -286,7 +281,7 @@ function Garden() {
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
+      </motion.div>
 
       {t.is_me && (
         <>

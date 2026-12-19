@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { motion } from "framer-motion"
+import { motion, useReducedMotion } from "framer-motion"
 import { Loader2, Play, Check, ArrowRight, CalendarDays, Flame, Zap, Flower2, Timer, ListChecks, AlertTriangle, Moon, Route } from "lucide-react"
 import { GlassCard } from "@/components/ui/glass-card"
 import { Button } from "@/components/ui/button"
@@ -19,7 +19,9 @@ import { getStudyProfile, daysUntil } from "@/lib/study"
 import { coinsFor } from "@/lib/town"
 import { getProgramme } from "@/lib/programme"
 import { planToday, projection, isSealed, retention, memoryAvg, BLOCK, type Chapter } from "@/lib/memoire"
-import { ChapterSeal, InkBar, ReadinessRing } from "@/components/sceau"
+import { ChapterSeal, InkBar } from "@/components/sceau"
+import { CountUp, SectionTitle, Em } from "@/components/app-motion"
+import { LOGO } from "@/lib/brand-svg"
 
 // Couleurs avec un sens fixe dans toute l'app
 //   violet = action · orange = série · ambre = XP · vert = réussi
@@ -55,44 +57,51 @@ function DayPlan({ steps }: { steps: Step[] }) {
   const next = steps.find(s => !s.done)
   return (
     <GlassCard className="p-5 sm:p-6" hover={false}>
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-lg font-bold">Le reste de ta journée</h2>
-        <span className="text-sm font-semibold text-white/70">{doneCount}/{steps.length}</span>
+      <div className="mb-4 flex items-end justify-between gap-3">
+        <div>
+          <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-seal">Ta journée</p>
+          <h2 className="mt-1 font-display text-xl font-bold tracking-[-0.03em] sm:text-2xl">Le reste de ta journée</h2>
+        </div>
+        <span className="font-display text-2xl font-bold tabular-nums text-ink">{doneCount}<span className="text-base text-ink-2">/{steps.length}</span></span>
       </div>
       <div className="mb-5 flex gap-1.5">
-        {steps.map(s => <div key={s.key} className={`h-1.5 flex-1 rounded-full ${s.done ? "bg-brand" : "bg-white/[0.08]"}`} />)}
+        {steps.map((s, i) => (
+          <div key={s.key} className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
+            <motion.div className="h-full rounded-full bg-[linear-gradient(90deg,#ff8a2a,#e0380d)]" initial={{ width: 0 }} animate={{ width: s.done ? "100%" : "0%" }} transition={{ duration: 0.7, delay: 0.15 * i, ease: [0.22, 1, 0.36, 1] }} />
+          </div>
+        ))}
       </div>
       <ol className="space-y-2.5">
-        {steps.map(s => {
+        {steps.map((s, i) => {
           const isNext = s === next
           return (
-            <li key={s.key}
-              className={`flex items-center gap-2.5 rounded-2xl border p-3 transition-colors sm:gap-3 sm:p-3.5 ${isNext ? "border-[color-mix(in_srgb,var(--brand)_40%,transparent)] bg-[color-mix(in_srgb,var(--brand)_9%,transparent)]" : "border-line bg-white/[0.02]"}`}>
+            <motion.li key={s.key} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.08 * i + 0.1, duration: 0.45 }}
+              className={`flex items-center gap-2.5 rounded-2xl border p-3 transition-colors sm:gap-3 sm:p-3.5 ${isNext ? "border-[color-mix(in_srgb,var(--seal)_38%,transparent)] bg-[color-mix(in_srgb,var(--seal)_7%,transparent)]" : "border-line"}`}>
               {s.onDone && !s.done ? (
                 <button onClick={s.onDone} aria-label={`Terminer : ${s.title}`}
-                  className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-white/25 text-white/50 hover:border-green-400 hover:text-green-400">
+                  className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-line-strong text-ink-2 transition-colors hover:border-seal hover:text-seal">
                   <Check className="h-5 w-5" />
                 </button>
               ) : (
-                <span className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl ${s.done ? "bg-green-500/15 text-green-400" : "bg-white/[0.06] text-white/75"}`}>
+                <span className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl ${s.done ? "bg-[linear-gradient(135deg,#ff6a2e,#e0380d_55%,#b8260a)] text-[#fff]" : "bg-surface-2 text-ink"}`}>
                   {s.done ? <Check className="h-5 w-5" /> : <s.icon className="h-5 w-5" />}
                 </span>
               )}
               <div className="min-w-0 flex-1">
-                <p className={`font-semibold leading-snug ${s.done ? "text-white/55 line-through decoration-white/30" : ""}`}>{s.title}</p>
-                <p className="mt-0.5 line-clamp-2 text-xs text-white/60">{s.detail}</p>
+                <p className={`font-semibold leading-snug ${s.done ? "text-ink-2 line-through decoration-[var(--line-strong)]" : "text-ink"}`}>{s.title}</p>
+                <p className="mt-0.5 line-clamp-2 text-xs text-ink-2">{s.detail}</p>
               </div>
               {!s.done && (
                 <Link href={s.href}
-                  className={`flex flex-shrink-0 items-center gap-1 rounded-xl px-2.5 py-2 text-sm font-semibold sm:gap-1.5 sm:px-3.5 ${isNext ? "bg-brand text-on-brand hover:bg-brand-hover" : "text-white/75 hover:bg-white/[0.06]"}`}>
-                  {s.cta} <ArrowRight className="h-3.5 w-3.5" />
+                  className={`ss-btn !min-h-10 flex-shrink-0 !gap-1 !px-3.5 text-sm ${isNext ? "ss-btn-ink" : "ss-btn-ghost"}`}>
+                  {s.cta} <ArrowRight className="ss-arrow h-3.5 w-3.5" />
                 </Link>
               )}
-            </li>
+            </motion.li>
           )
         })}
       </ol>
-      {!next && <p className="mt-4 text-center text-sm font-medium text-gold">Journée bouclée. Bravo, tu peux souffler.</p>}
+      {!next && <p className="mt-4 text-center text-sm font-semibold text-seal">Journée bouclée. Bravo, tu peux souffler.</p>}
     </GlassCard>
   )
 }
@@ -106,111 +115,205 @@ function WeekGlance({ week, goalH, profile }: { week: number[]; goalH: number; p
   const xpPct = profile.xp_to_next_level > 0 ? Math.min(100, (profile.xp / profile.xp_to_next_level) * 100) : 0
 
   return (
-    <GlassCard className="p-5 sm:p-6">
-      <div className="mb-5 flex items-center justify-between">
-        <h2 className="flex items-center gap-2 font-semibold"><CalendarDays className="h-5 w-5 text-brand" /> Ta semaine</h2>
-        <Link href="/analytics" className="text-xs text-white/50 hover:text-white">Ma progression →</Link>
-      </div>
-      <div className="grid gap-6 md:grid-cols-[1.4fr_1fr]">
+    <section aria-labelledby="semaine-titre" className="ss-dark ss-dark-bg relative isolate overflow-hidden rounded-[2rem] p-6 shadow-[0_30px_70px_-42px_rgba(0,0,0,.9)] sm:p-8">
+      <div aria-hidden className="land-grain pointer-events-none absolute inset-0 -z-10" />
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="flex items-end gap-2" role="img" aria-label={`Focus de la semaine : ${fmtMin(total)}`}>
-            {week.map((m, i) => (
-              <div key={i} className="flex flex-1 flex-col items-center gap-1.5" title={`${fmtMin(m)}`}>
-                <div className="flex h-24 w-full items-end">
-                  <motion.div className="w-full rounded-t-md"
-                    style={{ background: i === today ? "var(--brand)" : i < today ? "color-mix(in srgb, var(--color-white) 28%, transparent)" : "color-mix(in srgb, var(--color-white) 6%, transparent)", minHeight: 3 }}
-                    initial={{ height: 0 }} animate={{ height: `${(m / max) * 100}%` }} transition={{ duration: 0.6, delay: i * 0.04 }} />
-                </div>
-                <span className={`text-xs ${i === today ? "font-bold text-white" : "text-white/65"}`}>{DAYS[i]}</span>
-              </div>
-            ))}
-          </div>
+          <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-seal">Ta semaine</p>
+          <h2 id="semaine-titre" className="mt-1 font-display text-2xl font-bold tracking-[-0.03em] text-ink sm:text-[1.75rem]">
+            <CountUp value={Math.round(total)} format={n => fmtMin(n)} /> de focus
+          </h2>
         </div>
-        <div className="space-y-4">
-          <div>
-            <div className="flex items-baseline justify-between">
-              <span className="text-2xl font-black" style={{ fontFamily: "var(--font-display)" }}>{fmtMin(total)}</span>
-              <span className="text-xs text-white/50">objectif {goalH} h</span>
+        <Link href="/analytics" className="ss-btn ss-btn-ghost !min-h-10 text-sm">Ma progression <ArrowRight className="ss-arrow h-3.5 w-3.5" /></Link>
+      </div>
+      <div className="grid gap-8 md:grid-cols-[1.5fr_1fr] md:items-end">
+        <div className="flex items-end gap-2 sm:gap-3" role="img" aria-label={`Focus de la semaine : ${fmtMin(total)}`}>
+          {week.map((m, i) => (
+            <div key={i} className="flex flex-1 flex-col items-center gap-2" title={`${fmtMin(m)}`}>
+              <div className="relative flex h-36 w-full items-end">
+                <motion.div className="w-full rounded-t-xl rounded-b-md"
+                  style={{ background: i === today ? "linear-gradient(180deg,#ffd400,#ff8a2a 45%,#e0380d)" : i < today ? "rgba(255,255,255,.26)" : "rgba(255,255,255,.07)", minHeight: 4,
+                    boxShadow: i === today ? "0 0 30px -6px rgba(255,106,61,.8)" : undefined }}
+                  initial={{ height: 0 }} animate={{ height: `${(m / max) * 100}%` }} transition={{ duration: 0.9, delay: 0.1 + i * 0.06, ease: [0.22, 1, 0.36, 1] }} />
+              </div>
+              <span className={`text-xs ${i === today ? "font-bold text-ink" : "text-ink-2"}`}>{DAYS[i]}</span>
             </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/[0.06]">
-              <motion.div className="h-full rounded-full bg-brand" initial={{ width: 0 }} animate={{ width: `${goalPct}%` }} transition={{ duration: 0.8 }} />
+          ))}
+        </div>
+        <div className="space-y-5">
+          <div>
+            <div className="flex items-baseline justify-between text-sm">
+              <span className="font-semibold text-ink">Objectif de la semaine</span>
+              <span className="text-xs text-ink-2">{goalPct} % de {goalH} h</span>
+            </div>
+            <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-[rgba(255,255,255,.08)]">
+              <motion.div className="h-full rounded-full bg-[linear-gradient(90deg,#ff8a2a,#e0380d)]" initial={{ width: 0 }} animate={{ width: `${goalPct}%` }} transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }} />
             </div>
           </div>
           <div>
             <div className="flex items-baseline justify-between text-sm">
-              <span className="text-white/70">Niveau {profile.level}</span>
+              <span className="font-semibold text-ink">Niveau {profile.level}</span>
               <span className="text-xs font-bold text-gold">{profile.xp.toLocaleString("fr-FR")} / {profile.xp_to_next_level.toLocaleString("fr-FR")} XP</span>
             </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/[0.06]">
-              <motion.div className="h-full rounded-full bg-amber-400" initial={{ width: 0 }} animate={{ width: `${xpPct}%` }} transition={{ duration: 0.8 }} />
+            <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-[rgba(255,255,255,.08)]">
+              <motion.div className="h-full rounded-full bg-[linear-gradient(90deg,#ffe14d,#ffb000)]" initial={{ width: 0 }} animate={{ width: `${xpPct}%` }} transition={{ duration: 1, delay: 0.15, ease: [0.22, 1, 0.36, 1] }} />
             </div>
           </div>
         </div>
       </div>
-    </GlassCard>
+    </section>
   )
 }
 
 // ── Le cœur de la journée : ce que StudySeal te demande de revoir ce soir ─────
 type Tonight = { chapters: Chapter[]; plan: Chapter[]; ready: number | null; daysLeft: number | null; avg: number; sealed: number }
 
-function TonightCard({ t }: { t: Tonight | null }) {
-  if (!t) return <GlassCard className="h-[260px] animate-pulse p-6" hover={false}><span className="sr-only">Chargement</span></GlassCard>
-  if (!t.chapters.length) {
-    return (
-      <GlassCard className="p-6 sm:p-7" hover={false}>
-        <p className="text-sm font-bold uppercase tracking-wider text-seal">Première étape</p>
-        <h2 className="mt-2 font-display text-2xl font-bold text-ink sm:text-3xl">Dis à StudySeal ce que tu dois savoir.</h2>
-        <p className="mt-2 max-w-md text-ink-2">Coche les chapitres de ton programme et la date de ton examen. Dès ce soir, StudySeal te dit quoi revoir, et dans quel ordre.</p>
-        <Link href="/programme" className="kz-cta mt-5 inline-flex min-h-12 items-center gap-2 rounded-2xl px-5 font-bold">Construire mon programme <ArrowRight className="h-4 w-4" /></Link>
-      </GlassCard>
-    )
-  }
-  const minutes = t.plan.length * BLOCK
+/** La jauge du héros : un anneau en dégradé jaune → vermillon qui se remplit, le chiffre défile au centre */
+function HeroRing({ pct, label }: { pct: number; label: string }) {
+  const reduce = useReducedMotion()
+  const r = 43, c = 2 * Math.PI * r, target = c * (1 - Math.max(0, Math.min(100, pct)) / 100)
   return (
-    <GlassCard className="p-5 sm:p-6" hover={false}>
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-        {t.ready != null ? <ReadinessRing pct={t.ready} size={120} /> : <ReadinessRing pct={t.avg} size={120} label="mémoire aujourd'hui" />}
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold uppercase tracking-wider text-seal">Ce soir</p>
-          <h2 className="mt-1 font-display text-2xl font-bold leading-tight text-ink sm:text-3xl">
-            {t.plan.length ? `${t.plan.length} chapitre${t.plan.length > 1 ? "s" : ""} à raviver · ${minutes} min` : "Rien ne s'efface ce soir."}
-          </h2>
-          <p className="mt-1.5 text-sm text-ink-2">
-            {t.plan.length ? "Ceux que tu es en train d'oublier, les plus urgents d'abord." : "Tout ton programme tient. Avance un chapitre nouveau, ou souffle."}
-            {t.daysLeft != null && t.daysLeft > 0 && <> Examen dans <b className="text-ink">{t.daysLeft} jours</b>.</>}
-          </p>
+    <div className="relative mx-auto h-44 w-44 sm:h-48 sm:w-48" role="img" aria-label={`${pct} % ${label}`}>
+      <svg viewBox="0 0 100 100" aria-hidden className="ss-spin absolute inset-0 h-full w-full">
+        <circle cx="50" cy="50" r="49" fill="none" stroke="rgba(255,255,255,.28)" strokeWidth=".7" strokeDasharray="1.2 3.4" />
+      </svg>
+      <svg viewBox="0 0 100 100" aria-hidden className="h-full w-full -rotate-90">
+        <defs>
+          <linearGradient id="ring-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffe14d" /><stop offset=".5" stopColor="#ff9f1c" /><stop offset="1" stopColor="#ff4d1f" /></linearGradient>
+        </defs>
+        <circle cx="50" cy="50" r={r} fill="none" stroke="rgba(255,255,255,.09)" strokeWidth="7" />
+        <motion.circle cx="50" cy="50" r={r} fill="none" stroke="url(#ring-g)" strokeWidth="7" strokeLinecap="round" strokeDasharray={c}
+          initial={{ strokeDashoffset: reduce ? target : c }} animate={{ strokeDashoffset: target }} transition={{ duration: 1.5, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          style={{ filter: "drop-shadow(0 0 6px rgba(255,138,42,.55))" }} />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+        <span className="font-display text-[3.2rem] font-bold leading-none tracking-[-0.04em] text-[#fff]"><CountUp value={pct} duration={1.5} /><span className="text-2xl">&nbsp;%</span></span>
+        <span className="mt-1.5 max-w-[7.5rem] text-[12px] font-semibold leading-tight text-[rgba(255,255,255,.7)]">{label}</span>
+      </div>
+    </div>
+  )
+}
+
+/** Le grand bandeau vermillon : bonjour, ce qu'il y a ce soir, la jauge et les chiffres clés */
+function TodayHero({ t, firstName, dateLabel, streak, multiplier, restToday, exam }: {
+  t: Tonight | null; firstName: string; dateLabel: string; streak: number; multiplier: number; restToday: boolean; exam: { name: string; days: number } | null
+}) {
+  const reduce = useReducedMotion()
+  const ease = [0.22, 1, 0.36, 1] as const
+  const v = { hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease } } }
+  const empty = t && !t.chapters.length
+  const first = t?.plan[0]
+  const minutes = (t?.plan.length ?? 0) * BLOCK
+  return (
+    <motion.section aria-labelledby="aujourdhui-titre"
+      initial={reduce ? false : { opacity: 0, y: 16, scale: 0.985 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.7, ease }}
+      className="ss-on-red ss-red-bg relative isolate overflow-hidden rounded-[2rem] p-6 shadow-[0_34px_80px_-40px_rgba(212,47,11,.85)] sm:p-9">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div className="land-blob-a absolute -left-24 -top-28 h-80 w-80 rounded-full bg-[#ffb02e]/40 blur-3xl" />
+        <div className="land-blob-b absolute -bottom-32 right-[-5rem] h-96 w-96 rounded-full bg-[#7a1403]/45 blur-3xl" />
+        <div className="land-grain absolute inset-0" />
+        <svg viewBox="0 0 100 100" className="absolute -right-20 -top-24 h-[24rem] w-[24rem] opacity-[.1]">
+          <path d={LOGO.top} fill="none" stroke="#fff" strokeWidth={LOGO.stroke} strokeLinecap="round" />
+          <path d={LOGO.bottom} fill="none" stroke="#fff" strokeWidth={LOGO.stroke} strokeLinecap="round" />
+        </svg>
+      </div>
+
+      <motion.div initial={reduce ? "show" : "hidden"} animate="show" transition={{ staggerChildren: 0.08 }}
+        className="grid gap-8 lg:grid-cols-[1.3fr_1fr] lg:items-center">
+        <div className="min-w-0">
+          <motion.div variants={v} className="flex flex-wrap gap-2">
+            <span className="ss-pill"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#ffd400]" />{dateLabel}</span>
+            {exam && <span className="ss-pill"><CalendarDays className="h-3.5 w-3.5" aria-hidden />{exam.name} {exam.days === 0 ? "aujourd'hui" : `J-${exam.days}`}</span>}
+            {restToday && <span className="ss-pill"><Moon className="h-3.5 w-3.5" aria-hidden />Jour de repos</span>}
+          </motion.div>
+          <motion.h1 variants={v} id="aujourdhui-titre" className="mt-5 font-display text-[clamp(2.1rem,5vw,3.6rem)] font-bold leading-[1] tracking-[-0.045em] text-[#fff]">
+            {!t ? <>Salut {firstName}.</>
+              : empty ? <>Salut {firstName}. <Em>Construis ton plan.</Em></>
+              : t.plan.length ? <>Salut {firstName}, ce soir&nbsp;: <Em>{t.plan.length} chapitre{t.plan.length > 1 ? "s" : ""} à raviver.</Em></>
+              : <>Salut {firstName}. <Em>Rien ne s&apos;efface ce soir.</Em></>}
+          </motion.h1>
+          <motion.p variants={v} className="mt-4 max-w-xl text-[15px] leading-relaxed text-[rgba(255,255,255,.86)] sm:text-[17px]">
+            {!t ? "On calcule ce que tu es en train d'oublier…"
+              : empty ? "Coche les chapitres de ton programme et la date de ton examen. Dès ce soir, StudySeal te dit quoi revoir, et dans quel ordre."
+              : t.plan.length ? <>Ceux que tu es en train d&apos;oublier, les plus urgents d&apos;abord. <b className="text-[#fff]">{minutes} min</b> en tout{t.daysLeft != null && t.daysLeft > 0 ? <>, examen dans <b className="text-[#fff]">{t.daysLeft} jours</b></> : null}.</>
+              : "Tout ton programme tient. Avance un chapitre nouveau, ou souffle."}
+          </motion.p>
+          <motion.div variants={v} className="mt-7 flex flex-wrap items-center gap-3">
+            {empty ? (
+              <Link href="/programme" className="ss-btn ss-btn-ink min-h-12 px-6 text-[15px]">Construire mon programme <ArrowRight className="ss-arrow h-4 w-4" /></Link>
+            ) : first ? (
+              <Link href={`/focus?chapitre=${first.id}`} className="ss-btn ss-btn-ink ss-shine min-h-12 max-w-full px-6 text-[15px]">
+                <Play className="h-4 w-4 fill-current" /> <span className="truncate">Commencer : {first.name}</span>
+              </Link>
+            ) : (
+              <Link href="/focus" className="ss-btn ss-btn-ink min-h-12 px-6 text-[15px]"><Play className="h-4 w-4 fill-current" /> Lancer une session</Link>
+            )}
+            {!empty && <Link href="/programme" className="ss-btn ss-btn-ghost min-h-12 px-5 text-[15px]"><Route className="h-4 w-4" /> Mon programme</Link>}
+          </motion.div>
         </div>
-      </div>
-      {t.plan.length > 0 && (
-        <ol className="mt-5 space-y-2">
-          {t.plan.map((c, i) => {
-            const r = retention(c)
-            return (
-              <li key={c.id} className={`flex items-center gap-3 rounded-2xl border p-3 ${i === 0 ? "border-[color-mix(in_srgb,var(--seal)_35%,transparent)] bg-[color-mix(in_srgb,var(--seal)_6%,transparent)]" : "border-line"}`}>
-                <ChapterSeal name={c.name} sealed={isSealed(c)} size={40} />
-                <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-ink-2">{c.subject}</p>
-                  <p className="truncate font-bold text-ink">{c.name}</p>
-                  <div className="mt-1.5 flex items-center gap-2"><InkBar r={r} className="max-w-[160px] flex-1" /><span className="text-xs font-bold tabular-nums text-ink-2">{c.last_reviewed ? `${Math.round(r * 100)} % retenu` : "jamais vu"}</span></div>
+
+        {/* La boîte d'encre : jauge + chiffres clés */}
+        <motion.div variants={v} className="ss-dark relative rounded-[1.6rem] border border-[rgba(255,255,255,.1)] bg-[rgba(15,15,16,.9)] p-5 shadow-[0_30px_60px_-30px_rgba(0,0,0,.8)] backdrop-blur sm:p-6">
+          {t ? (
+            <HeroRing pct={t.ready ?? t.avg} label={t.ready != null ? "prêt le jour J" : "mémoire aujourd'hui"} />
+          ) : (
+            <div className="mx-auto h-44 w-44 animate-pulse rounded-full border-[7px] border-[rgba(255,255,255,.08)]" />
+          )}
+          <dl className="mt-5 grid grid-cols-3 gap-2 text-center">
+            <div className="rounded-2xl bg-[rgba(255,255,255,.05)] px-2 py-3">
+              <dd className="flex items-center justify-center gap-1 font-display text-2xl font-bold text-[#fff]"><Flame className="h-4 w-4 text-[#ff6a3d]" aria-hidden /><CountUp value={streak} /></dd>
+              <dt className="mt-0.5 text-[11px] font-semibold text-[rgba(255,255,255,.6)]">jour{streak > 1 ? "s" : ""} de série</dt>
+            </div>
+            <div className="rounded-2xl bg-[rgba(255,255,255,.05)] px-2 py-3">
+              <dd className="font-display text-2xl font-bold text-[#fff]"><CountUp value={t?.sealed ?? 0} /><span className="text-sm text-[rgba(255,255,255,.6)]">/{t?.chapters.length ?? 0}</span></dd>
+              <dt className="mt-0.5 text-[11px] font-semibold text-[rgba(255,255,255,.6)]">scellés</dt>
+            </div>
+            <div className="rounded-2xl bg-[rgba(255,255,255,.05)] px-2 py-3">
+              <dd className="flex items-center justify-center gap-0.5 font-display text-2xl font-bold text-[#ffd400]"><Zap className="h-4 w-4" aria-hidden />×{multiplier.toString().replace(".", ",")}</dd>
+              <dt className="mt-0.5 text-[11px] font-semibold text-[rgba(255,255,255,.6)]">bonus XP</dt>
+            </div>
+          </dl>
+        </motion.div>
+      </motion.div>
+    </motion.section>
+  )
+}
+
+/** Les chapitres du soir, en cartes : le premier est mis en avant */
+function TonightList({ t }: { t: Tonight | null }) {
+  if (!t || !t.plan.length) return null
+  return (
+    <section aria-labelledby="ce-soir-titre">
+      <SectionTitle id="ce-soir-titre" kicker="Ce soir" title="Les chapitres qui s'effacent"
+        action={<span className="text-sm font-semibold text-ink-2"><b className="text-ink">{t.sealed}</b> / {t.chapters.length} scellés · mémoire <b className="text-ink">{t.avg}&nbsp;%</b></span>} />
+      <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {t.plan.map((c, i) => {
+          const r = retention(c)
+          const lead = i === 0
+          return (
+            <motion.li key={c.id} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 + i * 0.07, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -4 }}
+              className={`relative flex flex-col rounded-[1.4rem] p-4 sm:p-5 ${lead ? "bg-[linear-gradient(135deg,#ff6a2e,#e0380d_55%,#b8260a)] p-[1.5px] sm:p-[1.5px]" : "ss-card"}`}>
+              <div className={lead ? "flex h-full flex-col rounded-[calc(1.4rem-1.5px)] bg-surface p-4 sm:p-5" : "flex h-full flex-col"}>
+                <div className="flex items-start gap-3">
+                  <ChapterSeal name={c.name} sealed={isSealed(c)} size={44} />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-2">{c.subject}</p>
+                    <p className="line-clamp-2 font-display text-[17px] font-bold leading-snug tracking-[-0.02em] text-ink">{c.name}</p>
+                  </div>
+                  {lead && <span className="rounded-full bg-[#d42f0b] px-2 py-0.5 text-[11px] font-bold text-[#fff]">urgent</span>}
                 </div>
+                <div className="mt-4 flex items-center gap-2"><InkBar r={r} className="flex-1" /><span className="text-xs font-bold tabular-nums text-ink-2">{c.last_reviewed ? `${Math.round(r * 100)} %` : "jamais vu"}</span></div>
                 <Link href={`/focus?chapitre=${c.id}`}
-                  className={`inline-flex min-h-11 flex-shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-sm font-bold ${i === 0 ? "kz-cta" : "border-2 border-line text-ink hover:border-ink"}`}>
-                  <Play className="h-3.5 w-3.5 fill-current" /> <span className="hidden sm:inline">Réviser</span> {BLOCK} min
+                  className={`ss-btn mt-4 !min-h-11 w-full text-sm ${lead ? "kz-cta" : "ss-btn-ghost"}`}>
+                  <Play className="h-3.5 w-3.5 fill-current" /> Réviser {BLOCK} min
                 </Link>
-              </li>
-            )
-          })}
-        </ol>
-      )}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-sm">
-        <span className="flex items-center gap-4 font-semibold text-ink-2">
-          <span><b className="text-ink">{t.sealed}</b> / {t.chapters.length} scellés</span>
-          <span>Mémoire <b className="text-ink">{t.avg}&nbsp;%</b></span>
-        </span>
-        <Link href="/programme" className="inline-flex min-h-11 items-center gap-1 font-bold text-brand hover:underline">Mon programme <ArrowRight className="h-3.5 w-3.5" /></Link>
-      </div>
-    </GlassCard>
+              </div>
+            </motion.li>
+          )
+        })}
+      </ol>
+    </section>
   )
 }
 
@@ -345,65 +448,44 @@ export default function DashboardPage() {
   const dateLabel = rawDate.charAt(0).toUpperCase() + rawDate.slice(1)
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5 overflow-x-clip">
-      {/* ── En-tête ── */}
-      <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm text-white/65">{dateLabel}</p>
-          <h1 className="mt-0.5 text-3xl font-black sm:text-4xl" style={{ fontFamily: "var(--font-display)" }}>Salut {firstName}</h1>
-        </div>
-        <div className="flex flex-wrap gap-2 text-xs">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--gold)_35%,transparent)] bg-[color-mix(in_srgb,var(--gold)_12%,transparent)] px-3 py-1.5 font-semibold text-gold"><Flame className="h-3.5 w-3.5" /> {streak} jour{streak > 1 ? "s" : ""}</span>
-          {restToday && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-3 py-1.5 font-semibold text-white/80"><Moon className="h-3.5 w-3.5" /> Jour de repos</span>
-          )}
-          {multiplier > 1 && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--gold)_35%,transparent)] bg-[color-mix(in_srgb,var(--gold)_12%,transparent)] px-3 py-1.5 font-semibold text-gold"><Zap className="h-3.5 w-3.5" /> XP ×{multiplier.toString().replace(".", ",")}</span>
-          )}
-          {exam && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-3 py-1.5 font-semibold text-white/80">
-              <CalendarDays className="h-3.5 w-3.5" /> {exam.name} {exam.days === 0 ? "aujourd'hui" : `J-${exam.days}`}
-            </span>
-          )}
-        </div>
-      </motion.div>
+    <div className="mx-auto max-w-6xl space-y-7 overflow-x-clip">
+      <TodayHero t={tonight} firstName={firstName} dateLabel={dateLabel} streak={streak} multiplier={multiplier} restToday={restToday} exam={exam} />
 
       {/* ── Rappel : série en danger ── */}
       {streakInDanger && (
         <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
-          className="flex items-center gap-3 rounded-2xl border border-[color-mix(in_srgb,var(--gold)_45%,transparent)] bg-[color-mix(in_srgb,var(--gold)_12%,transparent)] p-4">
-          <AlertTriangle className="h-5 w-5 flex-shrink-0 text-gold" />
-          <p className="flex-1 text-sm"><b>Ta série de {streak} jours est en danger.</b> Une session avant {deadline} suffit pour la garder.</p>
-          <Link href="/focus" className="flex flex-shrink-0 items-center gap-1.5 rounded-xl bg-brand px-3.5 py-2 text-sm font-semibold text-on-brand"><Play className="h-3.5 w-3.5 fill-current" /> 25 min</Link>
+          className="flex flex-wrap items-center gap-3 rounded-[1.4rem] border border-[color-mix(in_srgb,var(--gold)_45%,transparent)] bg-[color-mix(in_srgb,var(--pop)_16%,transparent)] p-4">
+          <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-[#ffd400] text-[#121110]"><AlertTriangle className="h-5 w-5" /></span>
+          <p className="min-w-0 flex-1 text-sm text-ink"><b>Ta série de {streak} jours est en danger.</b> Une session avant {deadline} suffit pour la garder.</p>
+          <Link href="/focus" className="ss-btn ss-btn-ink !min-h-10 text-sm"><Play className="h-3.5 w-3.5 fill-current" /> 25 min</Link>
         </motion.div>
       )}
 
-      {/* ── Ce soir : le plan de révision ── */}
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.03 }}>
-        <TonightCard t={tonight} />
-      </motion.div>
+      {/* ── Ce soir : les chapitres ── */}
+      <TonightList t={tonight} />
 
       {/* ── Le reste de la journée + jardin ── */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.35fr_1fr]">
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="min-w-0">
+        <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.55 }} className="min-w-0">
           <DayPlan steps={steps} />
           <div className="mt-4">
             <JustFive tasks={pending.map(t => t.title)} subjects={subjects} />
           </div>
         </motion.div>
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="flex min-w-0 flex-col gap-5">
+        <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.16, duration: 0.55 }} className="flex min-w-0 flex-col gap-5">
           <GardenCard coins={coins} />
           <div className="flex-1"><DailyQuests /></div>
-          <div className="border-l-2 border-line pl-4 text-ink-2">
-            <SmartQuote showContext={!streakInDanger} context={{ streak, practicedToday: todaySessions.length > 0, sessionsToday: todaySessions.length }} />
-          </div>
         </motion.div>
       </div>
 
       {/* ── La semaine ── */}
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
+      <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.22, duration: 0.6 }}>
         <WeekGlance week={week} goalH={goalH} profile={profile} />
       </motion.div>
+
+      <div className="mx-auto max-w-2xl border-l-2 border-seal pl-4 text-ink-2">
+        <SmartQuote showContext={!streakInDanger} context={{ streak, practicedToday: todaySessions.length > 0, sessionsToday: todaySessions.length }} />
+      </div>
     </div>
   )
 }

@@ -1,18 +1,9 @@
 import { ImageResponse } from "next/og"
-import { LOGO } from "@/lib/brand-svg"
+import { brandMarkDataUri } from "@/lib/brand-svg"
 
 export const alt = "StudySeal — Révise ce que tu oublies. Le planning de révision qui calcule ce que tu es en train d'oublier."
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
-
-// Le sceau en négatif (blanc sur le dégradé vermillon de la page d'accueil)
-function sealOnRed() {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">` +
-    `<circle cx="50" cy="50" r="48" fill="#fff"/>` +
-    `<circle cx="50" cy="50" r="40.5" fill="none" stroke="${LOGO.seal}" stroke-width="2.6"/>` +
-    `<path d="${LOGO.s}" fill="none" stroke="${LOGO.seal}" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
-  return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`
-}
 
 export default function OpengraphImage() {
   return new ImageResponse(
@@ -35,7 +26,7 @@ export default function OpengraphImage() {
           </div>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={sealOnRed()} width={280} height={280} alt="" />
+        <img src={brandMarkDataUri("light")} width={260} height={260} alt="" />
       </div>
     ),
     size,

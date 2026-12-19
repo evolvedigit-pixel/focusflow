@@ -1,14 +1,13 @@
 import type { Metadata } from "next"
-import { Bricolage_Grotesque, Caveat, Geist } from "next/font/google"
+import { Caveat } from "next/font/google"
 import { Landing } from "@/components/landing"
 
 export const metadata: Metadata = { alternates: { canonical: "/" } }
 
-// Polices de la page d'accueil uniquement (l'appli garde les siennes)
-const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-land-display", weight: ["500", "600", "700"] })
-const sans = Geist({ subsets: ["latin"], variable: "--font-land-sans" })
+// Bricolage Grotesque et Geist viennent de la mise en page racine (communes à l'appli) ;
+// l'écriture « stylo rouge » n'existe que sur l'accueil.
 const hand = Caveat({ subsets: ["latin"], variable: "--font-land-hand", weight: ["600", "700"] })
 
 export default function Home() {
-  return <Landing fontClass={`${display.variable} ${sans.variable} ${hand.variable}`} />
+  return <Landing fontClass={hand.variable} />
 }
