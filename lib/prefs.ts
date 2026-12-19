@@ -24,6 +24,7 @@ export type Prefs = {
   leaderboard: LeaderboardChoice
   reminder: { on: boolean; hour: number }
   tz?: string
+  niveau?: "seconde" | "premiere" | "terminale" | "sup"   // classe de l'élève (fiches et programme proposés)
 }
 
 export const DEFAULT_PREFS: Prefs = {
@@ -47,6 +48,7 @@ function merge(raw: any): Prefs {
     leaderboard: ["public", "sans_photo", "masque"].includes(r.leaderboard) ? r.leaderboard : "public",
     reminder: { ...DEFAULT_PREFS.reminder, ...(r.reminder && typeof r.reminder === "object" ? r.reminder : {}) },
     tz: typeof r.tz === "string" ? r.tz : undefined,
+    niveau: ["seconde", "premiere", "terminale", "sup"].includes(r.niveau) ? r.niveau : undefined,
   }
 }
 

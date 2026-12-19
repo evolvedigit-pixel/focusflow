@@ -884,3 +884,24 @@ html[data-calm="1"] .ss-ping { animation: none; box-shadow: none; }
   .ss-chrome { background-color: var(--paper) !important; border-color: var(--ink) !important; }
   .ss-chrome-ink { background-color: #0f0f10 !important; border-color: rgba(255,255,255,.6) !important; }
 }
+
+/* ── Fiches prêtes : texte mis en forme (formules KaTeX, gras, surligné) ───────── */
+.fiche-html strong { font-weight: 700; color: var(--ink); }
+.fiche-html mark { color: inherit; padding: 0 .08em; border-radius: .15em; background: linear-gradient(transparent 52%, rgba(255,212,0,.55) 52%, rgba(255,212,0,.55) 94%, transparent 94%); }
+html[data-theme="night"] .fiche-html mark { background: linear-gradient(transparent 52%, rgba(255,212,0,.3) 52%, rgba(255,212,0,.3) 94%, transparent 94%); }
+.fiche-html .katex { font-size: 1.06em; }
+.fiche-html .katex-display { margin: .3em 0 0; padding: .15em 0; overflow-x: auto; overflow-y: hidden; }
+.fiche-quiz > summary { list-style: none; cursor: pointer; }
+.fiche-quiz > summary::-webkit-details-marker { display: none; }
+.fiche-quiz[open] .fiche-chev { transform: rotate(180deg); }
+.fiche-chev { transition: transform .2s cubic-bezier(.2,.7,.2,1); }
+@media (prefers-reduced-motion: reduce) { .fiche-chev { transition: none; } }
+
+/* Impression d'une fiche : la feuille seule, sans la navigation */
+@media print {
+  nav, aside, .ss-chrome, .no-print { display: none !important; }
+  #app-contenu { padding: 0 !important; }
+  #app-contenu > div { padding: 0 !important; max-width: none !important; }
+  .fiche-sheet { box-shadow: none !important; border-color: #ddd !important; }
+  .fiche-quiz > div { display: block !important; }
+}

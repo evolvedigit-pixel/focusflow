@@ -5,7 +5,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
-import { Loader2, Plus, Timer, Check, X, Settings2, Trash2, BookOpen } from "lucide-react"
+import { Loader2, Plus, Timer, Check, X, Settings2, Trash2, BookOpen, Library } from "lucide-react"
 import { motion } from "framer-motion"
 import {
   type Chapter, type Rating, retention, memState, planToday, projection, daysUntil, PROGRAMMES, STATE_LABEL, BLOCK,
@@ -15,6 +15,8 @@ import { TONE } from "@/components/memory-demo"
 import { ChapterSeal } from "@/components/sceau"
 import { PageHero, Em, GlowRing, InkBox, SectionTitle, GapToExam } from "@/components/app-motion"
 import { isSealed } from "@/lib/memoire"
+import { getPrefs, loadPrefs, savePrefs } from "@/lib/prefs"
+import { listFiches, ficheIndex, NIVEAUX, isNiveau, niveauLabel, type FicheMeta, type Niveau } from "@/lib/fiches"
 
 const card = "ss-card"
 const cta = "kz-cta inline-flex min-h-12 items-center justify-center gap-2 px-7 text-base font-semibold disabled:opacity-60"
@@ -69,7 +71,30 @@ function Setup({ initial, onDone, onCancel }: { initial: Programme; onDone: (p: 
   const [err, setErr] = useState<string | null>(null)
   const existing = new Set(initial.chapters.map(c => `${c.subject}|${c.name}`))
 
-  const picked = PROGRAMMES.filter(p => subjects.includes(p.subject)).flatMap(p =>
+  // Les chapitres proposés : ceux des fiches de sa classe (le programme officiel, chapitre par chapitre)
+  const [niveau, setNiveau] = useState<Niveau>(() => { const n = getPrefs().niveau; return isNiveau(n) ? n : "terminale" })
+  const [catalogue, setCatalogue] = useState<FicheMeta[] | null>(null)
+  useEffect(() => { loadPrefs().then(p => { if (isNiveau(p.niveau)) setNiveau(p.niveau) }).catch(() => {}) }, [])
+  useEffect(() => {
+    let live = true
+    setCatalogue(null)
+    listFiches(niveau).then(f => live && setCatalogue(f)).catch(() => live && setCatalogue([]))
+    return () => { live = false }
+  }, [niveau])
+  const programmes = useMemo(() => {
+    const m = new Map<string, string[]>()
+    for (const f of catalogue ?? []) m.set(f.matiere, [...(m.get(f.matiere) ?? []), f.titre])
+    const list = [...m.entries()].map(([subject, chapters]) => ({ subject, chapters }))
+    // En Terminale, les matières pas encore en fiches gardent la liste de chapitres d'origine
+    if (niveau === "terminale") for (const p of PROGRAMMES) if (!m.has(p.subject)) list.push(p)
+    return list
+  }, [catalogue, niveau])
+  const chooseNiveau = (n: Niveau) => {
+    setNiveau(n); setSubjects([]); setLevels({})
+    if (getPrefs().niveau !== n) savePrefs({ niveau: n }).catch(() => {})
+  }
+
+  const picked = programmes.filter(p => subjects.includes(p.subject)).flatMap(p =>
     p.chapters.filter(n => !existing.has(`${p.subject}|${n}`) && levels[`${p.subject}|${n}`] !== "off")
       .map(n => ({ subject: p.subject, name: n, level: (levels[`${p.subject}|${n}`] ?? "pasvu") as Level })))
   const total = picked.length + custom.length
@@ -107,17 +132,24 @@ function Setup({ initial, onDone, onCancel }: { initial: Programme; onDone: (p: 
 
       <section className={`${card} space-y-5 p-5 sm:p-6`} aria-labelledby="s2">
         <div>
-          <h2 id="s2" className="font-display text-xl font-bold text-ink"><span className="ss-seal-text">2.</span> Tes matières (Terminale)</h2>
-          <p className="mt-1 text-sm text-ink-2">Pour chaque chapitre, dis où tu en es. Retire ceux qui ne te concernent pas.</p>
+          <h2 id="s2" className="font-display text-xl font-bold text-ink"><span className="ss-seal-text">2.</span> {`Tes matières (${niveauLabel(niveau)})`}</h2>
+          <p className="mt-1 text-sm text-ink-2">Les chapitres du programme officiel. Pour chacun, dis où tu en es ; retire ceux qui ne te concernent pas.</p>
         </div>
+        <div role="radiogroup" aria-label="Ta classe" className="grid w-full max-w-sm grid-cols-3 rounded-full border-2 border-line p-1">
+          {NIVEAUX.map(n => (
+            <button key={n.id} type="button" role="radio" aria-checked={niveau === n.id} onClick={() => chooseNiveau(n.id)}
+              className={`min-h-10 rounded-full px-2 text-sm font-bold ${niveau === n.id ? "bg-ink text-[var(--paper)]" : "text-ink-2 hover:text-ink"}`}>{n.label}</button>
+          ))}
+        </div>
+        {!catalogue && <Loader2 className="h-5 w-5 animate-spin text-ink-2" aria-label="Chargement des chapitres" />}
         <div className="flex flex-wrap gap-2">
-          {PROGRAMMES.map(p => {
+          {programmes.map(p => {
             const on = subjects.includes(p.subject)
             return <button key={p.subject} type="button" aria-pressed={on} className={chip(on)}
               onClick={() => setSubjects(s => on ? s.filter(x => x !== p.subject) : [...s, p.subject])}>{p.subject}</button>
           })}
         </div>
-        {PROGRAMMES.filter(p => subjects.includes(p.subject)).map(p => (
+        {programmes.filter(p => subjects.includes(p.subject)).map(p => (
           <div key={p.subject}>
             <h3 className="font-display text-lg font-bold text-ink">{p.subject}</h3>
             <ul className="mt-2 divide-y-2 divide-line rounded-2xl border-2 border-line">
@@ -223,7 +255,9 @@ function Dashboard({ data, setData, onEdit }: { data: Programme; setData: (p: Pr
   const [rating, setRating] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
+  const [fichesIdx, setFichesIdx] = useState<Map<string, string>>(new Map())
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 60_000); return () => clearInterval(id) }, [])
+  useEffect(() => { ficheIndex().then(setFichesIdx).catch(() => {}) }, [])
 
   const { chapters, examDate, dailyMinutes } = data
   const plan = planToday(chapters, dailyMinutes, examDate, now)
@@ -310,6 +344,11 @@ function Dashboard({ data, setData, onEdit }: { data: Programme; setData: (p: Pr
                         <span className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold sm:hidden ${TONE[st].chip}`}>{STATE_LABEL[st]}</span>
                       </p>
                       <p className="font-bold text-ink">{c.name}</p>
+                      {fichesIdx.get(`${c.subject}|${c.name}`) && (
+                        <Link href={`/fiches/${fichesIdx.get(`${c.subject}|${c.name}`)}`} className="mt-1 inline-flex min-h-8 items-center gap-1.5 text-sm font-semibold text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">
+                          <Library className="h-3.5 w-3.5" aria-hidden />Lire la fiche
+                        </Link>
+                      )}
                     </div>
                     <span className={`hidden rounded-full px-2.5 py-1 text-xs font-extrabold sm:inline ${TONE[st].chip}`}>{STATE_LABEL[st]}</span>
                     <div className="flex w-full gap-2 sm:w-auto">
