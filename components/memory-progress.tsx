@@ -67,6 +67,7 @@ export function MemoryProgress() {
     <section aria-labelledby="ta-memoire" className="grid gap-4 lg:grid-cols-[1.15fr_1fr]">
       <div className="rounded-3xl border border-line bg-surface p-5 shadow-[var(--shadow)] sm:p-6">
         <h2 id="ta-memoire" className="font-display text-xl font-bold text-ink">Le jour J</h2>
+        <p className="mt-1 text-sm text-ink-2">Où tu en seras à l&apos;examen si tu suis ton plan chaque soir.</p>
         {what ? (
           <div className="mt-4 flex flex-col items-center gap-5 sm:flex-row">
             <ReadinessRing pct={what.readyPct} size={128} />

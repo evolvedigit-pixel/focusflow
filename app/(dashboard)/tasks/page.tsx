@@ -143,7 +143,7 @@ function SortableTodoRow({
             ✓ Archivé
           </motion.span>
         )}
-        <span className={cn("text-xs text-yellow-400/80 flex items-center gap-0.5 font-medium transition-opacity",
+        <span className={cn("text-xs text-gold flex items-center gap-0.5 font-medium transition-opacity",
           todo.completed ? "opacity-100" : "opacity-0 group-hover:opacity-100")}>
           <Zap className="h-3 w-3"/>+{todo.xp_reward}
         </span>
@@ -584,7 +584,7 @@ export default function TasksPage() {
   }
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
-      <PageHero kicker="Organiser · Tâches" icon={ListChecks}
+      <PageHero compact kicker="Organiser · Tâches" icon={ListChecks}
         title={tab === "taches" ? <>Ce qui reste à faire, <Em>sans rien oublier.</Em></> : <>Ta routine, <Em>chaque jour la même.</Em></>}
         sub={tab === "taches" ? "Devoirs, exposés, fiches à rendre : note-les ici, classe-les par priorité, coche-les une fois faits." : "Les petites habitudes qui tiennent une journée de révision debout. Elles se remettent à zéro chaque matin."}
         actions={

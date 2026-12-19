@@ -186,7 +186,7 @@ export default function PlannerPage() {
     <div className="flex flex-col gap-5 h-full relative z-0">
 
       {/* En-tête */}
-      <PageHero kicker="Organiser · Planning" icon={Calendar}
+      <PageHero compact kicker="Organiser · Planning" icon={Calendar}
         title={<>Ta semaine, <Em>créneau par créneau.</Em></>}
         sub="Place tes cours, tes révisions et tes pauses. Donne ta date d'examen : StudySeal remplit la semaine pour toi."
         stats={[

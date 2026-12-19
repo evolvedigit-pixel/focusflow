@@ -136,7 +136,7 @@ export default function SettingsPage() {
       </AnimatePresence>
 
       {/* En-tête */}
-      <PageHero kicker="Paramètres" icon={Settings2}
+      <PageHero compact kicker="Paramètres" icon={Settings2}
         title={<>Règle StudySeal <Em>à ta façon.</Em></>}
         sub="Ton ambiance, tes études, tes rappels, ton compte et ta sécurité." />
 

@@ -22,12 +22,12 @@ export function AccessGate({ children }: { children: React.ReactNode }) {
   return (
     <>
       {a && !a.paid && a.hasAccess && a.daysLeft <= 3 && !open && (
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-line bg-surface px-4 py-3">
-          <p className="text-sm text-ink">
+        <div className="mb-5 flex items-center justify-between gap-3 rounded-2xl border-2 border-line bg-surface py-2 pl-4 pr-2 sm:py-3 sm:pr-3">
+          <p className="min-w-0 text-sm text-ink">
             <b>{a.daysLeft <= 1 ? "Dernier jour d'essai." : `Encore ${a.daysLeft} jours d'essai.`}</b>{" "}
-            <span className="text-ink-2">Ton programme reste à toi, quoi qu'il arrive.</span>
+            <span className="hidden text-ink-2 sm:inline">Ton programme reste à toi, quoi qu'il arrive.</span>
           </p>
-          <Link href="/payer" className="kz-cta inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-extrabold">Débloquer pour 5 €</Link>
+          <Link href="/payer" className="kz-cta inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-4 text-sm font-extrabold">Débloquer pour 5 €</Link>
         </div>
       )}
       {children}

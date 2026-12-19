@@ -24,18 +24,18 @@ const geistMono = Geist_Mono({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://focusflow-omega-roan.vercel.app"
 const description =
-  "StudySeal calcule chaque jour les chapitres que tu es en train d'oublier et te dit quoi revoir. Le planning de révision pour le bac et les partiels, sans IA. 7 jours gratuits."
+  "Le planning de révision pour le bac et les partiels qui calcule chaque soir les chapitres que tu oublies. Sans IA. 7 jours gratuits, puis 5 € à vie."
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "StudySeal — Revois ce que tu oublies",
+    default: "StudySeal — Planning de révision pour le bac et les partiels",
     template: "%s · StudySeal",
   },
   description,
   applicationName: "StudySeal",
   appleWebApp: { capable: true, title: "StudySeal", statusBarStyle: "default" },
-  keywords: ["application révision", "pomodoro", "planning de révision", "examens", "bac", "partiels", "étudiant", "lycéen", "concentration", "jardin zen"],
+  keywords: ["planning de révision", "application révision", "révisions bac", "partiels", "courbe de l'oubli", "répétition espacée", "étudiant", "lycéen"],
   openGraph: {
     type: "website",
     locale: "fr_FR",
