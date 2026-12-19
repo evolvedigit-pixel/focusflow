@@ -218,7 +218,7 @@ export default function PlannerPage() {
         className="flex items-center justify-between px-4 py-3 rounded-2xl bg-white/[0.03] border border-white/[0.07] backdrop-blur-md">
         <motion.button aria-label="Précédent" whileHover={{ scale:1.1, x:-2 }} whileTap={{ scale:0.9 }}
           onClick={() => setWeekOffset((o) => o-1)}
-          className="w-8 h-8 flex items-center justify-center rounded-lg text-white/50 hover:text-white hover:bg-white/[0.08] transition-all">
+          className="w-8 h-8 flex items-center justify-center rounded-lg text-white/50 hover:text-white hover:bg-white/[0.08] transition">
           <ChevronLeft className="h-5 w-5" aria-hidden="true"/>
         </motion.button>
         <div className="flex flex-col items-center">
@@ -232,13 +232,13 @@ export default function PlannerPage() {
           {weekOffset !== 0 && (
             <motion.button initial={{ opacity:0, scale:0.8 }} animate={{ opacity:1, scale:1 }}
               onClick={() => setWeekOffset(0)}
-              className="text-xs px-2.5 py-1 rounded-lg text-brand border border-brand/30 hover:bg-brand/10 transition-all">
+              className="text-xs px-2.5 py-1 rounded-lg text-brand border border-brand/30 hover:bg-brand/10 transition">
               Aujourd'hui
             </motion.button>
           )}
           <motion.button aria-label="Suivant" whileHover={{ scale:1.1, x:2 }} whileTap={{ scale:0.9 }}
             onClick={() => setWeekOffset((o) => o+1)}
-            className="w-8 h-8 flex items-center justify-center rounded-lg text-white/50 hover:text-white hover:bg-white/[0.08] transition-all">
+            className="w-8 h-8 flex items-center justify-center rounded-lg text-white/50 hover:text-white hover:bg-white/[0.08] transition">
             <ChevronRight className="h-5 w-5" aria-hidden="true"/>
           </motion.button>
         </div>
@@ -358,8 +358,8 @@ function EventCard({ task, onEdit, onToggle, onDelete, cellHeight }: {
         )}
       </div>
       <div className="absolute top-1 right-1 hidden group-hover:flex gap-0.5">
-        <button onClick={onToggle} className="w-4 h-4 flex items-center justify-center rounded text-xs text-white/60 hover:text-green-400 hover:bg-white/10 transition-all">✓</button>
-        <button onClick={onDelete} className="w-4 h-4 flex items-center justify-center rounded text-xs text-white/60 hover:text-red-400 hover:bg-white/10 transition-all">✕</button>
+        <button onClick={onToggle} className="w-4 h-4 flex items-center justify-center rounded text-xs text-white/60 hover:text-green-400 hover:bg-white/10 transition">✓</button>
+        <button onClick={onDelete} className="w-4 h-4 flex items-center justify-center rounded text-xs text-white/60 hover:text-red-400 hover:bg-white/10 transition">✕</button>
       </div>
     </motion.div>
   )
@@ -399,10 +399,10 @@ function TodoRow({ todo, onToggle, onEdit, onDelete }: { todo:Todo; onToggle:()=
         <span className="text-xs text-yellow-400/80 flex items-center gap-0.5 font-medium">
           <Zap className="h-3 w-3"/>+{todo.xp_reward}
         </span>
-        <button aria-label="Modifier" onClick={onEdit} className="w-6 h-6 flex items-center justify-center rounded-lg text-white/55 hover:text-white/80 hover:bg-white/[0.08] transition-all">
+        <button aria-label="Modifier" onClick={onEdit} className="w-6 h-6 flex items-center justify-center rounded-lg text-white/55 hover:text-white/80 hover:bg-white/[0.08] transition">
           <Edit3 className="h-3.5 w-3.5" aria-hidden="true"/>
         </button>
-        <button aria-label="Supprimer" onClick={onDelete} className="w-6 h-6 flex items-center justify-center rounded-lg text-white/55 hover:text-red-400 hover:bg-red-500/10 transition-all">
+        <button aria-label="Supprimer" onClick={onDelete} className="w-6 h-6 flex items-center justify-center rounded-lg text-white/55 hover:text-red-400 hover:bg-red-500/10 transition">
           <Trash2 className="h-3.5 w-3.5" aria-hidden="true"/>
         </button>
       </div>
@@ -508,7 +508,7 @@ function TaskForm({ values, onChange, onSubmit, onCancel, label }: {
             <span className="text-sm font-semibold text-white">Répéter sur d'autres jours</span>
           </div>
           {/* Toggle switch */}
-          <div className={cn("w-10 h-5 rounded-full transition-all relative flex-shrink-0",
+          <div className={cn("w-10 h-5 rounded-full transition relative flex-shrink-0",
             values.repeat ? "bg-brand" : "bg-white/[0.12]")}>
             <motion.div className="absolute top-0.5 w-4 h-4 rounded-full bg-white shadow"
               animate={{ left: values.repeat ? "22px" : "2px" }} transition={{ type:"spring", stiffness:500, damping:30 }}/>
@@ -525,7 +525,7 @@ function TaskForm({ values, onChange, onSubmit, onCancel, label }: {
                   const isSelected = values.repeatDays.includes(i)
                   return (
                     <button key={i} onClick={() => !isMain && toggleRepeatDay(i)} disabled={isMain}
-                      className={cn("w-9 h-9 rounded-xl text-xs font-bold transition-all",
+                      className={cn("w-9 h-9 rounded-xl text-xs font-bold transition",
                         isMain ? "cursor-not-allowed opacity-60" : "hover:scale-105")}
                       style={isMain ? {
                         background:"var(--brand)", color:"var(--on-brand)"
@@ -555,11 +555,11 @@ function TaskForm({ values, onChange, onSubmit, onCancel, label }: {
 
       <div className="flex gap-3 pt-2">
         <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }} onClick={onSubmit}
-          className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-on-brand bg-brand hover:bg-brand-hover shadow-lg transition-all">
+          className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-on-brand bg-brand hover:bg-brand-hover shadow-lg transition">
           {label}{values.repeat && values.repeatDays.length > 0 ? ` (${activeDays.length} jours)` : ""}
         </motion.button>
         <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }} onClick={onCancel}
-          className="px-5 py-2.5 rounded-xl text-sm font-medium text-white/50 bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] hover:text-white/80 transition-all">
+          className="px-5 py-2.5 rounded-xl text-sm font-medium text-white/50 bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] hover:text-white/80 transition">
           Annuler
         </motion.button>
       </div>
@@ -603,11 +603,11 @@ function TodoForm({ values, onChange, onSubmit, onCancel, label }: {
       </div>
       <div className="flex gap-3 pt-2">
         <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }} onClick={onSubmit}
-          className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-on-brand bg-brand hover:bg-brand-hover shadow-none transition-all">
+          className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-on-brand bg-brand hover:bg-brand-hover shadow-none transition">
           {label}
         </motion.button>
         <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }} onClick={onCancel}
-          className="px-5 py-2.5 rounded-xl text-sm font-medium text-white/50 bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] hover:text-white/80 transition-all">
+          className="px-5 py-2.5 rounded-xl text-sm font-medium text-white/50 bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] hover:text-white/80 transition">
           Annuler
         </motion.button>
       </div>

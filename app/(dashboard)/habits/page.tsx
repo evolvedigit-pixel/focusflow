@@ -105,9 +105,10 @@ function HabitGraph({ habit, entries30 }: { habit: Habit; entries30: HabitEntry[
           return (
             <motion.div key={i}
               initial={{ opacity:0, scaleY:0 }} animate={{ opacity:1, scaleY:1 }}
-              transition={{ delay:i*0.015, duration:0.3 }}
+              transition={{ duration:0.3 }}
               className="flex-1 rounded-sm"
               style={{
+                originY: 1,
                 height: 28,
                 background: future
                   ? "color-mix(in srgb, var(--color-white) 3%, transparent)"
@@ -136,18 +137,18 @@ function HabitGraph({ habit, entries30 }: { habit: Habit; entries30: HabitEntry[
       {/* Barre de progression globale */}
       <div className="mt-3 relative z-10">
         <div className="h-1 rounded-full overflow-hidden" style={{ background:"color-mix(in srgb, var(--color-white) 5%, transparent)" }}>
-          <motion.div className="h-full rounded-full"
+          <motion.div className="h-full w-full origin-left rounded-full"
             style={{ background: habit.color }}
-            initial={{ width:0 }} animate={{ width:`${pct}%` }} transition={{ duration:1, ease:"easeOut" }}/>
+            initial={{ scaleX:0 }} animate={{ scaleX:pct/100 }} transition={{ type:"spring", bounce:0, duration:0.6 }}/>
         </div>
       </div>
 
       {/* Message tendance */}
       <div className="mt-2 text-xs relative z-10" style={{ color:"color-mix(in srgb, var(--color-white) 60%, transparent)" }}>
-        {pct >= 80 ? "Excellente régularité !"
-         : pct >= 50 ? "Bonne progression, continue !"
-         : pct >= 20 ? "En développement, tiens bon"
-         : "Commence dès aujourd'hui"}
+        {pct >= 80 ? "Très régulier"
+         : pct >= 50 ? "Régulier"
+         : pct >= 20 ? "En train de s'installer"
+         : "À lancer"}
       </div>
     </div>
   )
@@ -259,11 +260,12 @@ export default function HabitsPage() {
   }
 
   const getScoreMessage = () => {
-    if (successRate === 0) return { msg:"Lance-toi ! Chaque habitude compte", color:"color-mix(in srgb, var(--color-white) 60%, transparent)" }
-    if (successRate < 30)  return { msg:"Bon début, continue sur ta lancée", color:"var(--brand)" }
-    if (successRate < 60)  return { msg:"Tu es sur la bonne voie, ne lâche pas !", color:"var(--gold)" }
-    if (successRate < 80)  return { msg:"Excellente semaine, tu es en feu !", color:"var(--brand)" }
-    return                        { msg:"Semaine parfaite ! Tu es inarrêtable", color:"var(--brand)" }
+    if (successRate === 0) return { msg:"Aucun jour coché cette semaine pour l'instant", color:"color-mix(in srgb, var(--color-white) 60%, transparent)" }
+    if (successRate < 30)  return { msg:"Quelques jours cochés", color:"var(--brand)" }
+    if (successRate < 60)  return { msg:"Une semaine qui prend forme", color:"var(--gold)" }
+    if (successRate < 80)  return { msg:"Belle régularité cette semaine", color:"var(--brand)" }
+    if (successRate >= 100) return { msg:"Semaine parfaite", color:"var(--brand)" }
+    return                        { msg:"Semaine presque parfaite", color:"var(--brand)" }
   }
 
   const scoreMsg = getScoreMessage()
@@ -273,7 +275,7 @@ export default function HabitsPage() {
 
       {/* ── EN-TÊTE ── */}
       <PageHero compact kicker="Organiser · Habitudes" icon={Repeat2}
-        title={<>Les petits gestes <Em>qui font les grosses notes.</Em></>}
+        title={<>Deux ou trois habitudes, <Em>cochées chaque jour.</Em></>}
         sub={habits.length > 0 ? scoreMsg.msg : "Choisis deux ou trois habitudes simples (relire ses cours, dormir avant minuit) et coche-les chaque jour."}
         stats={[
           { value: getStreak(), label: getStreak() > 1 ? "jours de suite" : "jour de suite" },
@@ -326,8 +328,8 @@ export default function HabitsPage() {
               <div className="space-y-4">
                 {habits.map((habit, i) => (
                   <motion.div key={habit.id}
-                    initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }}
-                    transition={{ delay:i*0.06 }}>
+                    initial={{ opacity:0 }} animate={{ opacity:1 }}
+                    transition={{ duration:0.2 }}>
                     <HabitGraph habit={habit} entries30={entries30}/>
                   </motion.div>
                 ))}
@@ -354,10 +356,10 @@ export default function HabitsPage() {
             <div className="flex flex-wrap gap-2 justify-center">
               {HABIT_SUGGESTIONS.map((s,i) => (
                 <motion.button key={i}
-                  initial={{ opacity:0, scale:0.8 }} animate={{ opacity:1, scale:1 }} transition={{ delay:0.15+i*0.05 }}
+                  initial={{ opacity:0 }} animate={{ opacity:1 }} transition={{ duration:0.2 }}
                   whileHover={{ scale:1.05 }} whileTap={{ scale:0.95 }}
                   onClick={() => addHabit(s.name, s.color)}
-                  className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-all"
+                  className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition"
                   style={{ background:`${s.color}15`, border:`1px solid ${s.color}30`, color:"color-mix(in srgb, var(--color-white) 70%, transparent)" }}>
                   <Plus className="h-3.5 w-3.5" /> {s.name}
                 </motion.button>
@@ -379,7 +381,7 @@ export default function HabitsPage() {
           <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06]">
             <motion.button aria-label="Précédent" whileHover={{ scale:1.1, x:-2 }} whileTap={{ scale:0.9 }}
               onClick={() => setWeekOffset(o => o-1)}
-              className="w-8 h-8 flex items-center justify-center rounded-lg text-white/50 hover:text-white hover:bg-white/[0.08] transition-all">
+              className="w-8 h-8 flex items-center justify-center rounded-lg text-white/50 hover:text-white hover:bg-white/[0.08] transition">
               <ChevronLeft className="h-5 w-5" aria-hidden="true"/>
             </motion.button>
             <div className="flex flex-col items-center">
@@ -393,13 +395,13 @@ export default function HabitsPage() {
               {weekOffset !== 0 && (
                 <motion.button initial={{ opacity:0 }} animate={{ opacity:1 }}
                   onClick={() => setWeekOffset(0)}
-                  className="text-xs px-2.5 py-1 rounded-lg text-brand border border-brand/30 hover:bg-brand/10 transition-all">
+                  className="text-xs px-2.5 py-1 rounded-lg text-brand border border-brand/30 hover:bg-brand/10 transition">
                   Aujourd'hui
                 </motion.button>
               )}
               <motion.button aria-label="Suivant" whileHover={{ scale:1.1, x:2 }} whileTap={{ scale:0.9 }}
                 onClick={() => setWeekOffset(o => o+1)}
-                className="w-8 h-8 flex items-center justify-center rounded-lg text-white/50 hover:text-white hover:bg-white/[0.08] transition-all">
+                className="w-8 h-8 flex items-center justify-center rounded-lg text-white/50 hover:text-white hover:bg-white/[0.08] transition">
                 <ChevronRight className="h-5 w-5" aria-hidden="true"/>
               </motion.button>
             </div>
@@ -431,14 +433,14 @@ export default function HabitsPage() {
               {habits.map((habit, hi) => (
                 <motion.div key={habit.id}
                   initial={{ opacity:0, x:-8 }} animate={{ opacity:1, x:0 }} exit={{ opacity:0, x:8 }}
-                  transition={{ delay:hi*0.03 }}
+                  transition={{ type:"spring", bounce:0, duration:0.3 }}
                   className="grid border-b border-white/[0.04] last:border-b-0 group hover:bg-white/[0.01] transition-colors"
                   style={{ gridTemplateColumns:"200px repeat(7, 1fr)" }}>
                   <div className="flex items-center gap-3 px-4 py-4">
                     <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor:habit.color }}/>
                     <span className="text-sm font-medium text-white/90 truncate flex-1">{habit.name}</span>
                     <button aria-label="Supprimer" onClick={() => deleteHabit(habit.id)}
-                      className="opacity-0 group-hover:opacity-100 w-5 h-5 flex items-center justify-center rounded text-white/55 hover:text-red-400 transition-all flex-shrink-0">
+                      className="opacity-0 group-hover:opacity-100 w-5 h-5 flex items-center justify-center rounded text-white/55 hover:text-red-400 transition flex-shrink-0">
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true"/>
                     </button>
                   </div>
@@ -454,7 +456,7 @@ export default function HabitsPage() {
                           disabled={future}
                           aria-pressed={completed}
                           aria-label={`${habit.name}, ${date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}`}
-                          className={cn("w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all",
+                          className={cn("w-8 h-8 rounded-full border-2 flex items-center justify-center transition",
                             completed ? "border-transparent shadow-lg" : "border-white/[0.15] hover:border-white/30",
                             future && "opacity-30 cursor-not-allowed")}
                           style={completed ? { backgroundColor:habit.color } : {}}>
@@ -474,7 +476,7 @@ export default function HabitsPage() {
 
           <div className="px-5 py-3 border-t border-white/[0.06]">
             <button onClick={() => setShowAdd(true)}
-              className="w-full py-2 rounded-xl border border-dashed border-white/[0.1] text-xs text-white/55 hover:text-white/60 hover:border-white/20 transition-all">
+              className="w-full py-2 rounded-xl border border-dashed border-white/[0.1] text-xs text-white/55 hover:text-white/60 hover:border-white/20 transition">
               + Ajouter une nouvelle habitude
             </button>
           </div>
@@ -506,7 +508,7 @@ export default function HabitsPage() {
                 <div className="flex flex-wrap gap-1.5 mb-4">
                   {HABIT_SUGGESTIONS.map((s,i) => (
                     <button key={i} onClick={() => { setNewHabitName(s.name); setNewHabitColor(s.color) }}
-                      className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs transition-all"
+                      className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs transition"
                       style={{ background:`${s.color}15`, border:`1px solid ${s.color}25`, color:"color-mix(in srgb, var(--color-white) 60%, transparent)" }}>
                       {s.name}
                     </button>
@@ -526,7 +528,7 @@ export default function HabitsPage() {
                   <div className="flex gap-2 flex-wrap">
                     {COLORS.map(color => (
                       <button key={color} onClick={() => setNewHabitColor(color)}
-                        className={cn("w-8 h-8 rounded-full transition-all", newHabitColor===color ? "ring-2 ring-white ring-offset-2 ring-offset-black scale-110" : "hover:scale-105")}
+                        className={cn("w-8 h-8 rounded-full transition", newHabitColor===color ? "ring-2 ring-white ring-offset-2 ring-offset-black scale-110" : "hover:scale-105")}
                         style={{ backgroundColor:color }}/>
                     ))}
                   </div>
@@ -534,12 +536,12 @@ export default function HabitsPage() {
                 <div className="flex gap-3 pt-2">
                   <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}
                     onClick={() => addHabit()} disabled={saving || !newHabitName.trim()}
-                    className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-on-brand bg-brand hover:bg-brand-hover shadow-lg transition-all disabled:opacity-50">
+                    className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-on-brand bg-brand hover:bg-brand-hover shadow-lg transition disabled:opacity-50">
                     {saving ? "Ajout..." : "Créer l'habitude"}
                   </motion.button>
                   <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}
                     onClick={() => setShowAdd(false)}
-                    className="px-5 py-2.5 rounded-xl text-sm font-medium text-white/50 bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] hover:text-white/80 transition-all">
+                    className="px-5 py-2.5 rounded-xl text-sm font-medium text-white/50 bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] hover:text-white/80 transition">
                     Annuler
                   </motion.button>
                 </div>

@@ -97,16 +97,16 @@ export function getTotalXP(level: number, xp: number): number {
 export const taskCategories = [
   { id: 'study',    name: 'Études',    color: '#3f8460', label: 'Études'    },
   { id: 'work',     name: 'Travail',   color: '#3f6f9e', label: 'Travail'   },
-  { id: 'fitness',  name: 'Sport',     color: '#22c55e', label: 'Sport'     },
-  { id: 'personal', name: 'Personnel', color: '#f59e0b', label: 'Personnel' },
+  { id: 'fitness',  name: 'Sport',     color: '#2f9e6b', label: 'Sport'     },
+  { id: 'personal', name: 'Personnel', color: '#c27c0e', label: 'Personnel' },
   { id: 'meeting',  name: 'Réunion',   color: '#9a6b4f', label: 'Réunion'   },
-  { id: 'creative', name: 'Créatif',   color: '#ef4444', label: 'Créatif'   },
+  { id: 'creative', name: 'Créatif',   color: '#e0380d', label: 'Créatif'   },
 ]
  
 export const priorities = [
-  { id: 'low',    name: 'Faible', color: '#22c55e' },
-  { id: 'medium', name: 'Moyen',  color: '#f59e0b' },
-  { id: 'high',   name: 'Élevé',  color: '#ef4444' },
+  { id: 'low',    name: 'Faible', color: '#8a847c' },
+  { id: 'medium', name: 'Moyen',  color: '#c27c0e' },
+  { id: 'high',   name: 'Élevé',  color: '#e0380d' },
 ]
  
 export const sessionTypes = [

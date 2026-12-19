@@ -155,7 +155,7 @@ export default function LeaderboardPage() {
           <RankSeal rank={myRank} size={46} />
           <div className="min-w-[12rem] flex-1">
             <p className="font-bold text-ink">
-              {myRank === 1 ? "Tu es en tête. Garde ta place !" : `Tu es ${myRank}e sur ${sorted.length}`}
+              {myRank === 1 ? "Tu es en tête" : `Tu es ${myRank}e sur ${sorted.length}`}
             </p>
             <p className="text-sm text-ink-2">
               {ahead ? <><ArrowUp className="mr-1 inline h-3.5 w-3.5 text-brand" />Encore {gap(ahead, me, tab)} pour passer devant {ahead.hidden ? "un élève masqué" : ahead.name.split(" ")[0]}</>

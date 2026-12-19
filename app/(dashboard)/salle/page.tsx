@@ -91,7 +91,7 @@ export default function SallesPage() {
           <SectionTitle kicker="Tes salles" title="Reprendre là où vous étiez" />
           <div className="grid gap-3 sm:grid-cols-2">
             {rooms.map((r, i) => (
-              <motion.div key={r.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + i * 0.05, duration: 0.5 }}>
+              <motion.div key={r.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
               <Link href={`/salle/${r.code}`}
                 className="ss-card ss-lift flex items-center gap-3 p-4">
                 <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#ff8a2a,#d42f0b)] text-[#fff] shadow-[0_10px_22px_-12px_rgba(212,47,11,.8)]"><Users className="h-5 w-5" /></span>

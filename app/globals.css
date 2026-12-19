@@ -633,12 +633,15 @@ html[data-calm="1"] .animate-pulse { animation: none; }
 /* Le bouton d'action principal, façon jeu : un relief qui s'enfonce au clic */
 /* Le bouton d'action principal : une pilule au dégradé vermillon → orange, comme sur l'accueil */
 .kz-cta { background: linear-gradient(135deg, #ff6a2e 0%, #e0380d 55%, #b8260a 100%); color: #fff; border-radius: 999px; box-shadow: 0 10px 26px -12px rgba(212, 47, 11, .75), inset 0 1px 0 rgba(255,255,255,.22); transition: transform .18s cubic-bezier(.2,.7,.2,1), box-shadow .18s ease, filter .18s ease; }
-.kz-cta:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -14px rgba(212, 47, 11, .85), inset 0 1px 0 rgba(255,255,255,.22); filter: saturate(1.08); }
-.kz-cta:active { transform: translateY(1px) scale(.98); }
-.kz-btn:hover { transform: translateY(-1px); }
-.kz-btn:active { transform: translateY(1px) scale(.98); }
+/* Survol : seulement avec une vraie souris (au doigt, le survol « fantôme » resterait collé après le tap) */
+@media (hover: hover) and (pointer: fine) {
+  .kz-cta:hover { transform: translateY(-2px); box-shadow: 0 16px 32px -14px rgba(212, 47, 11, .85), inset 0 1px 0 rgba(255,255,255,.22); filter: saturate(1.08); }
+  .kz-btn:hover { transform: translateY(-1px); }
+}
+/* Appui : la réponse arrive dès que le doigt se pose (80 ms), le relâché revient en douceur */
+.kz-cta:active, .kz-btn:active { transform: scale(.97); transition-duration: .08s; }
 .kz-lift { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
-.kz-lift:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--line-strong); }
+@media (hover: hover) and (pointer: fine) { .kz-lift:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--line-strong); } }
 .kz-link { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .25s ease; }
 .kz-link:hover { background-size: 100% 1px; }
 @media (prefers-reduced-motion: reduce) {
@@ -731,10 +734,12 @@ html[data-calm="1"] .animate-pulse { animation: none; }
   min-height: 3.25rem; padding: 0 1.6rem; border-radius: 999px; font-weight: 600; font-size: 1.0625rem;
   transition: transform .18s cubic-bezier(.2,.7,.2,1), background-color .18s ease, box-shadow .18s ease, color .18s ease;
 }
-.land-btn:hover { transform: translateY(-2px); }
-.land-btn:active { transform: translateY(1px) scale(.98); }
+@media (hover: hover) and (pointer: fine) {
+  .land-btn:hover { transform: translateY(-2px); }
+  .land-btn:hover .land-arrow { transform: translateX(3px); }
+}
+.land-btn:active { transform: scale(.97); transition-duration: .08s; }
 .land-btn .land-arrow { transition: transform .2s ease; }
-.land-btn:hover .land-arrow { transform: translateX(3px); }
 .land-btn-seal { background: linear-gradient(135deg, #ff6a2e 0%, #e0380d 55%, #b8260a 100%); color: #fff; box-shadow: 0 10px 30px -12px rgba(212, 47, 11, .8), inset 0 1px 0 rgba(255,255,255,.18); }
 .land-btn-seal:hover { background: linear-gradient(135deg, #ff7a3e 0%, #d42f0b 55%, #a92406 100%); }
 .land-btn-cream { background: var(--cream); color: var(--night); }
@@ -744,7 +749,7 @@ html[data-calm="1"] .animate-pulse { animation: none; }
 .land-btn-ghost { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-strong); }
 .land-btn-ghost:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
 .land-card-lift { transition: transform .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s ease; }
-.land-card-lift:hover { transform: translateY(-3px); box-shadow: 0 24px 48px -28px rgba(43,33,24,.35); }
+@media (hover: hover) and (pointer: fine) { .land-card-lift:hover { transform: translateY(-3px); box-shadow: 0 24px 48px -28px rgba(43,33,24,.35); } }
 
 /* Encre qui dérive derrière le héros */
 @keyframes land-drift-a { 0%, 100% { transform: translate3d(-6%, 0, 0) scale(1); } 50% { transform: translate3d(9%, -7%, 0) scale(1.14); } }
@@ -783,7 +788,8 @@ html[data-calm="1"] .land-blob-a, html[data-calm="1"] .land-blob-b, html[data-ca
 
 @keyframes ss-spin { to { transform: rotate(360deg); } }
 @keyframes ss-shine { 0% { transform: translateX(-120%) skewX(-18deg); } 60%, 100% { transform: translateX(260%) skewX(-18deg); } }
-@keyframes ss-ping { 0% { box-shadow: 0 0 0 0 rgba(255,106,46,.45); } 70%, 100% { box-shadow: 0 0 0 18px rgba(255,106,46,0); } }
+/* Halo : un anneau fixe qui grandit et s'efface (transform + opacity, calculé par la carte graphique) */
+@keyframes ss-ping { 0% { transform: scale(1); opacity: .7; } 70%, 100% { transform: scale(1.42); opacity: 0; } }
 @layer components {
 /* Zone posée sur le vermillon : l'encre devient blanche, les boutons « brand » deviennent noirs */
 .ss-on-red {
@@ -816,10 +822,15 @@ html[data-theme="night"] .ss-seal-text { background-image: linear-gradient(100de
 
 /* Boutons pilule */
 .ss-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding: 0 1.25rem; border-radius: 999px; font-weight: 600; transition: transform .18s cubic-bezier(.2,.7,.2,1), background-color .18s ease, box-shadow .18s ease, color .18s ease; }
-.ss-btn:hover { transform: translateY(-2px); }
-.ss-btn:active { transform: translateY(1px) scale(.98); }
+@media (hover: hover) and (pointer: fine) {
+  .ss-btn:hover { transform: translateY(-2px); }
+  .ss-btn:hover .ss-arrow { transform: translateX(3px); }
+}
+.ss-btn:active { transform: scale(.97); transition-duration: .08s; }
 .ss-btn .ss-arrow { transition: transform .2s ease; }
-.ss-btn:hover .ss-arrow { transform: translateX(3px); }
+/* Appui instantané pour les onglets, tuiles et boutons sans style de bouton */
+.ss-press { transition: transform .2s cubic-bezier(.2,.7,.2,1); -webkit-tap-highlight-color: transparent; }
+.ss-press:active { transform: scale(.94); transition-duration: .08s; }
 .ss-btn-ink { background: linear-gradient(180deg, #2a2a2e, #0b0b0c); color: #fff; box-shadow: 0 12px 26px -14px rgba(0,0,0,.7); }
 .ss-btn-white { background: #fff; color: #121110; box-shadow: 0 12px 26px -16px rgba(0,0,0,.5); }
 .ss-btn-ghost { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-strong); }
@@ -828,7 +839,8 @@ html[data-theme="night"] .ss-seal-text { background-image: linear-gradient(100de
 /* Cartes : surface franche, grand arrondi, ombre douce, se soulèvent au survol */
 .ss-card { background: var(--surface); border: 1px solid var(--line); border-radius: 1.5rem; box-shadow: var(--shadow); }
 .ss-lift { transition: transform .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s ease, border-color .25s ease; }
-.ss-lift:hover { transform: translateY(-3px); box-shadow: 0 24px 48px -28px rgba(0,0,0,.35); border-color: var(--line-strong); }
+@media (hover: hover) and (pointer: fine) { .ss-lift:hover { transform: translateY(-3px); box-shadow: 0 24px 48px -28px rgba(0,0,0,.35); border-color: var(--line-strong); } }
+.ss-lift:active { transform: scale(.985); transition-duration: .08s; }
 
 /* Pastille d'info (sur héros) */
 .ss-pill { display: inline-flex; align-items: center; gap: .45rem; border-radius: 999px; padding: .35rem .8rem; font-size: .8125rem; font-weight: 600; background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); color: #fff; }
@@ -839,17 +851,18 @@ html[data-theme="night"] .ss-seal-text { background-image: linear-gradient(100de
 .ss-shine::after { content: ""; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.28), transparent); transform: translateX(-120%) skewX(-18deg); animation: ss-shine 4.5s ease-in-out infinite 1.2s; pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ss-btn, .ss-lift { transition: none; }
-  .ss-btn:hover, .ss-btn:active, .ss-lift:hover { transform: none; }
+  .ss-btn, .ss-lift, .ss-press { transition: none; }
+  .ss-btn:hover, .ss-btn:active, .ss-lift:hover, .ss-lift:active, .ss-press:active { transform: none; }
   .ss-spin, .ss-shine::after { animation: none; }
 }
 html[data-calm="1"] .ss-spin, html[data-calm="1"] .ss-shine::after { animation: none; }
 html[data-calm="1"] .land-blob-a, html[data-calm="1"] .land-blob-b { animation: none; }
 
 /* Halo qui respire autour du bouton « Démarrer » */
-.ss-ping { animation: ss-ping 2.4s cubic-bezier(.2,.7,.2,1) infinite; }
+.ss-ping { box-shadow: 0 0 0 2px rgba(255,106,46,.55); animation: ss-ping 2.4s cubic-bezier(.2,.7,.2,1) infinite; }
+@media (prefers-reduced-motion: reduce) { .ss-ping { box-shadow: none; } }
 @media (prefers-reduced-motion: reduce) { .ss-ping { animation: none; } }
-html[data-calm="1"] .ss-ping { animation: none; }
+html[data-calm="1"] .ss-ping { animation: none; box-shadow: none; }
 }
 
 /* Les anciens panneaux « verre » de l'appli (fond blanc à 2-3 %) deviennent de vraies cartes :
@@ -859,3 +872,15 @@ html[data-calm="1"] .ss-ping { animation: none; }
     background-color: var(--surface); box-shadow: var(--shadow);
 }
 #app-contenu :is(.bg-white\/\[0\.02\], .bg-white\/\[0\.015\]).rounded-2xl { border-radius: 1.25rem; }
+
+/* Préférences d'accessibilité du système :
+   transparence réduite → les barres et voiles flous deviennent pleins ; contraste accru → bord net. */
+@media (prefers-reduced-transparency: reduce) {
+  [class*="backdrop-blur"] { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .ss-chrome { background-color: var(--paper) !important; }
+  .ss-chrome-ink { background-color: #0f0f10 !important; }
+}
+@media (prefers-contrast: more) {
+  .ss-chrome { background-color: var(--paper) !important; border-color: var(--ink) !important; }
+  .ss-chrome-ink { background-color: #0f0f10 !important; border-color: rgba(255,255,255,.6) !important; }
+}

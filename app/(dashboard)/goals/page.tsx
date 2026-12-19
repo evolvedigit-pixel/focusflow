@@ -86,7 +86,7 @@ function GoalCard({
   return (
     <motion.div layout initial={{ opacity:0, y:16 }} animate={{ opacity:1, y:0 }}
       exit={{ opacity:0, scale:0.95 }} transition={{ duration:0.3 }}
-      className={cn("rounded-2xl overflow-hidden transition-all", goal.completed && "opacity-60")}
+      className={cn("rounded-2xl overflow-hidden transition", goal.completed && "opacity-60")}
       style={{ border:`1px solid ${goal.color}30`, background:`color-mix(in srgb, var(--color-white) 2%, transparent)` }}>
 
       {/* Barre de couleur top */}
@@ -97,7 +97,7 @@ function GoalCard({
         <div className="flex items-start gap-3">
           {/* Emoji + checkbox */}
           <button onClick={() => onToggleGoal(goal.id, !goal.completed)} aria-label={goal.completed ? `Marquer « ${goal.title} » comme non atteint` : `Marquer « ${goal.title} » comme atteint`} aria-pressed={!!goal.completed}
-            className="flex-shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center text-2xl transition-all hover:scale-110"
+            className="flex-shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center text-2xl transition hover:scale-110"
             style={{ background:`${goal.color}15`, border:`1px solid ${goal.color}30` }}>
             {goal.completed ? "✅" : goal.emoji}
           </button>
@@ -115,9 +115,9 @@ function GoalCard({
             <div className="flex items-center gap-3 mt-2 flex-wrap">
               {daysLeft !== null && (
                 <div className="flex items-center gap-1 text-xs font-medium"
-                  style={{ color: daysLeft < 0 ? "#b3261e" : daysLeft < 7 ? "#f59e0b" : "color-mix(in srgb, var(--color-white) 30%, transparent)" }}>
+                  style={{ color: daysLeft < 0 ? "#b3261e" : daysLeft < 7 ? "#c27c0e" : "color-mix(in srgb, var(--color-white) 30%, transparent)" }}>
                   <Calendar size={10}/>
-                  {daysLeft < 0 ? `${Math.abs(daysLeft)}j de retard` : daysLeft === 0 ? "Aujourd'hui !" : `${daysLeft}j restants`}
+                  {daysLeft < 0 ? `${Math.abs(daysLeft)}j de retard` : daysLeft === 0 ? "Aujourd'hui" : `${daysLeft}j restants`}
                 </div>
               )}
               <div className="text-xs text-white/55">
@@ -129,11 +129,11 @@ function GoalCard({
           {/* Actions */}
           <div className="flex items-center gap-1 flex-shrink-0">
             <button aria-label="Supprimer" onClick={() => onDelete(goal.id)}
-              className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-red-400 hover:bg-red-500/10 transition-all">
+              className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-red-400 hover:bg-red-500/10 transition">
               <Trash2 size={13} aria-hidden="true"/>
             </button>
             <button onClick={() => setExpanded(!expanded)} aria-expanded={expanded} aria-label={expanded ? "Masquer les étapes" : "Afficher les étapes"}
-              className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-white hover:bg-white/[0.06] transition-all">
+              className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-white hover:bg-white/[0.06] transition">
               {expanded ? <ChevronUp size={14}/> : <ChevronDown size={14}/>}
             </button>
           </div>
@@ -148,12 +148,12 @@ function GoalCard({
             </span>
           </div>
           <div className="h-2 rounded-full overflow-hidden" style={{ background:"color-mix(in srgb, var(--color-white) 6%, transparent)" }}>
-            <motion.div className="h-full rounded-full"
+            <motion.div className="h-full w-full origin-left rounded-full"
               style={{ background: progress === 100
                 ? "var(--brand)"
                 : goal.color }}
-              initial={{ width:0 }} animate={{ width:`${progress}%` }}
-              transition={{ duration:0.8, ease:"easeOut" }}/>
+              initial={{ scaleX:0 }} animate={{ scaleX:progress/100 }}
+              transition={{ type:"spring", bounce:0, duration:0.6 }}/>
           </div>
         </div>
       </div>
@@ -169,7 +169,7 @@ function GoalCard({
                 {steps.map((step, i) => (
                   <motion.div key={step.id} layout
                     initial={{ opacity:0, x:-8 }} animate={{ opacity:1, x:0 }}
-                    exit={{ opacity:0, x:8 }} transition={{ delay:i*0.03 }}
+                    exit={{ opacity:0, x:8 }} transition={{ type:"spring", bounce:0, duration:0.3 }}
                     className="flex items-center gap-3 py-2 group rounded-xl px-2 hover:bg-white/[0.02] transition-colors">
                     <button onClick={() => onToggleStep(step.id, !step.completed)} aria-pressed={!!step.completed} aria-label={`Étape « ${step.title} »`}
                       className="flex-shrink-0 transition-transform hover:scale-110">
@@ -190,7 +190,7 @@ function GoalCard({
                       {step.title}
                     </span>
                     <button aria-label="Fermer" onClick={() => onDeleteStep(step.id)}
-                      className="opacity-0 group-hover:opacity-100 w-5 h-5 flex items-center justify-center rounded text-white/55 hover:text-red-400 transition-all">
+                      className="opacity-0 group-hover:opacity-100 w-5 h-5 flex items-center justify-center rounded text-white/55 hover:text-red-400 transition">
                       <X size={11} aria-hidden="true"/>
                     </button>
                   </motion.div>
@@ -339,7 +339,7 @@ export default function GoalsPage() {
 
       {/* En-tête */}
       <PageHero compact kicker="Organiser · Objectifs" icon={Target}
-        title={<>Vise haut, <Em>avance étape par étape.</Em></>}
+        title={<>Un objectif, <Em>découpé en étapes.</Em></>}
         sub="Une mention, une prépa, un concours : découpe ton objectif en petites étapes et coche-les une à une."
         stats={goals.length > 0 ? [
           { value: activeCount, label: "en cours" },
@@ -357,7 +357,7 @@ export default function GoalsPage() {
         <div className="flex rounded-xl border border-white/[0.08] bg-white/[0.03] p-0.5 w-fit">
           {(["actifs","tous","termines"] as const).map(f => (
             <button key={f} onClick={() => setFilter(f)}
-              className={cn("px-4 py-1.5 rounded-lg text-xs font-medium transition-all",
+              className={cn("px-4 py-1.5 rounded-lg text-xs font-medium transition",
                 filter===f ? "bg-white/[0.12] text-white" : "text-white/65 hover:text-white/70")}>
               {f==="actifs"?"En cours":f==="tous"?"Tous":"Terminés"}
             </button>
@@ -382,8 +382,8 @@ export default function GoalsPage() {
             <div className="flex flex-wrap gap-2 justify-center">
               {GOAL_SUGGESTIONS.map((s,i) => (
                 <motion.button key={i}
-                  initial={{ opacity:0, scale:0.8 }} animate={{ opacity:1, scale:1 }}
-                  transition={{ delay:0.15+i*0.05 }}
+                  initial={{ opacity:0 }} animate={{ opacity:1 }}
+                  transition={{ duration:0.2 }}
                   whileHover={{ scale:1.05 }} whileTap={{ scale:0.95 }}
                   onClick={() => handleAddGoal({ title:s.title, emoji:s.emoji, color:s.color })}
                   className="flex items-center gap-2 rounded-xl border border-line bg-panel px-3 py-2 text-sm font-medium text-white/80 transition-colors hover:border-[color-mix(in_srgb,var(--brand)_45%,transparent)] hover:text-white">
@@ -443,7 +443,7 @@ export default function GoalsPage() {
                   <div className="flex flex-wrap gap-1.5">
                     {GOAL_EMOJIS.map(e => (
                       <button key={e} onClick={() => setNewEmoji(e)}
-                        className={cn("w-9 h-9 rounded-xl text-lg transition-all hover:scale-110",
+                        className={cn("w-9 h-9 rounded-xl text-lg transition hover:scale-110",
                           newEmoji===e ? "bg-white/[0.15] ring-2 ring-brand/50" : "bg-white/[0.04] hover:bg-white/[0.08]")}>
                         {e}
                       </button>
@@ -481,7 +481,7 @@ export default function GoalsPage() {
                   <div className="flex gap-2 flex-wrap">
                     {GOAL_COLORS.map(color => (
                       <button key={color} onClick={() => setNewColor(color)}
-                        className={cn("w-8 h-8 rounded-full transition-all",
+                        className={cn("w-8 h-8 rounded-full transition",
                           newColor===color ? "ring-2 ring-white ring-offset-2 ring-offset-black scale-110" : "hover:scale-105")}
                         style={{ backgroundColor:color }}/>
                     ))}
@@ -492,12 +492,12 @@ export default function GoalsPage() {
                 <div className="flex gap-3 pt-2">
                   <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}
                     onClick={() => handleAddGoal()} disabled={saving || !newTitle.trim()}
-                    className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-on-brand bg-brand hover:bg-brand-hover shadow-lg transition-all disabled:opacity-50">
+                    className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-on-brand bg-brand hover:bg-brand-hover shadow-lg transition disabled:opacity-50">
                     {saving ? "Création..." : "Créer l'objectif"}
                   </motion.button>
                   <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}
                     onClick={() => setShowAdd(false)}
-                    className="px-5 py-2.5 rounded-xl text-sm font-medium text-white/50 bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] hover:text-white/80 transition-all">
+                    className="px-5 py-2.5 rounded-xl text-sm font-medium text-white/50 bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] hover:text-white/80 transition">
                     Annuler
                   </motion.button>
                 </div>

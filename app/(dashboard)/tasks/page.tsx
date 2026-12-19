@@ -38,7 +38,7 @@ function getCategoryColor(id: string) {
   return taskCategories.find(c => c.id===id)?.color ?? "#1f7a52"
 }
 function getPriorityColor(id: string) {
-  return priorities.find(p => p.id===id)?.color ?? "#f59e0b"
+  return priorities.find(p => p.id===id)?.color ?? "#c27c0e"
 }
 
 // ── Ligne tâche draggable avec auto-disparition ───────────────────────────────
@@ -110,7 +110,7 @@ function SortableTodoRow({
 
       {/* Contenu */}
       <div className="flex-1 min-w-0">
-        <p className={cn("text-sm font-medium truncate transition-all duration-300",
+        <p className={cn("text-sm font-medium truncate transition duration-300",
           todo.completed ? "line-through text-white/55" : "text-white/90")}>
           {todo.title}
         </p>
@@ -150,11 +150,11 @@ function SortableTodoRow({
         <div className={cn("flex items-center gap-1 transition-opacity",
           todo.completed ? "opacity-0" : "opacity-0 group-hover:opacity-100")}>
           <button onClick={onEdit} aria-label="Modifier"
-            className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-white/80 hover:bg-white/[0.08] transition-all">
+            className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-white/80 hover:bg-white/[0.08] transition">
             <Edit3 className="h-3.5 w-3.5"/>
           </button>
           <button onClick={onDelete} aria-label="Supprimer"
-            className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-red-400 hover:bg-red-500/10 transition-all">
+            className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-red-400 hover:bg-red-500/10 transition">
             <Trash2 className="h-3.5 w-3.5"/>
           </button>
         </div>
@@ -251,11 +251,11 @@ function OneOffTasks() {
 
   const getProgressMsg = () => {
     if (todos.length===0) return null
-    if (progressPct===100) return { msg:"Toutes les tâches terminées ! Tu es incroyable.", color:"#4ade80" }
-    if (progressPct>=75)   return { msg:"Presque fini — encore un effort !", color:"var(--brand)" }
-    if (progressPct>=50)   return { msg:"À mi-chemin — continue sur ta lancée !", color:"var(--gold)" }
-    if (progressPct>=25)   return { msg:"Bon début — chaque tâche compte.", color:"color-mix(in srgb, var(--color-white) 70%, transparent)" }
-    return                        { msg:"Lance-toi — la première tâche est la plus difficile.", color:"color-mix(in srgb, var(--color-white) 60%, transparent)" }
+    if (progressPct===100) return { msg:"Toutes tes tâches sont faites. Tu peux souffler.", color:"var(--seal)" }
+    if (progressPct>=75)   return { msg:"Plus que quelques tâches.", color:"var(--brand)" }
+    if (progressPct>=50)   return { msg:"La moitié est faite.", color:"var(--gold)" }
+    if (progressPct>=25)   return { msg:"C'est lancé.", color:"color-mix(in srgb, var(--color-white) 70%, transparent)" }
+    return                        { msg:"Commence par la plus courte.", color:"color-mix(in srgb, var(--color-white) 60%, transparent)" }
   }
   const progressMsg = getProgressMsg()
   const filtersActive = search || filterStatus!=="tous" || filterPriority!=="tous" || filterCategory!=="tous"
@@ -269,7 +269,7 @@ function OneOffTasks() {
         <p className="text-sm text-white/50">Tes tâches ponctuelles, classées par priorité.</p>
         <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
           onClick={() => setShowAdd(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-on-brand bg-brand hover:bg-brand-hover shadow-lg transition-all">
+          className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-on-brand bg-brand hover:bg-brand-hover shadow-lg transition">
           <Plus className="h-4 w-4"/> Nouvelle tâche
         </motion.button>
       </motion.div>
@@ -295,10 +295,10 @@ function OneOffTasks() {
             <div className="flex flex-wrap gap-2 justify-center">
               {TASK_SUGGESTIONS.map((s,i) => (
                 <motion.button key={i}
-                  initial={{ opacity:0, scale:0.8 }} animate={{ opacity:1, scale:1 }} transition={{ delay:0.15+i*0.05 }}
+                  initial={{ opacity:0 }} animate={{ opacity:1 }} transition={{ duration:0.2 }}
                   whileHover={{ scale:1.05 }} whileTap={{ scale:0.95 }}
                   onClick={() => handleAdd({ title:s.title, category:s.category, priority:s.priority })}
-                  className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-all"
+                  className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition"
                   style={{ background:"color-mix(in srgb, var(--brand) 10%, transparent)", border:"1px solid color-mix(in srgb, var(--brand) 20%, transparent)", color:"color-mix(in srgb, var(--color-white) 70%, transparent)" }}>
                   <Plus className="h-3.5 w-3.5" /> {s.title}
                 </motion.button>
@@ -322,8 +322,8 @@ function OneOffTasks() {
             <span className="ss-seal-text font-display text-lg font-bold">{progressPct}%</span>
           </div>
           <div className="h-2 rounded-full bg-white/[0.08] overflow-hidden">
-            <motion.div className="h-full rounded-full bg-[linear-gradient(90deg,#ffd400,#ff8a2a,#e0380d)]"
-              initial={{ width:0 }} animate={{ width:`${progressPct}%` }} transition={{ duration:0.8, ease:"easeOut" }}/>
+            <motion.div className="h-full w-full origin-left rounded-full bg-[linear-gradient(90deg,#ffd400,#ff8a2a,#e0380d)]"
+              initial={{ scaleX:0 }} animate={{ scaleX:progressPct/100 }} transition={{ type:"spring", bounce:0, duration:0.6 }}/>
           </div>
           {progressMsg && <p className="mt-2 text-xs font-medium" style={{ color:progressMsg.color }}>{progressMsg.msg}</p>}
         </motion.div>
@@ -342,7 +342,7 @@ function OneOffTasks() {
             <div className="flex rounded-lg border border-white/[0.08] bg-white/[0.03] p-0.5">
               {(["tous","actifs","termines"] as const).map(f => (
                 <button key={f} onClick={() => setFilterStatus(f)}
-                  className={cn("px-3 py-1 rounded-md text-xs font-medium transition-all",
+                  className={cn("px-3 py-1 rounded-md text-xs font-medium transition",
                     filterStatus===f ? "bg-white/[0.12] text-white" : "text-white/65 hover:text-white/70")}>
                   {f==="tous"?"Tous":f==="actifs"?"Actifs":"Terminés"}
                 </button>
@@ -350,13 +350,13 @@ function OneOffTasks() {
             </div>
             <div className="flex rounded-lg border border-white/[0.08] bg-white/[0.03] p-0.5">
               <button onClick={() => setFilterPriority("tous")}
-                className={cn("px-3 py-1 rounded-md text-xs font-medium transition-all",
+                className={cn("px-3 py-1 rounded-md text-xs font-medium transition",
                   filterPriority==="tous" ? "bg-white/[0.12] text-white" : "text-white/65 hover:text-white/70")}>
                 Priorité
               </button>
               {priorities.map(p => (
                 <button key={p.id} onClick={() => setFilterPriority(filterPriority===p.id?"tous":p.id)}
-                  className={cn("px-3 py-1 rounded-md text-xs font-medium transition-all",
+                  className={cn("px-3 py-1 rounded-md text-xs font-medium transition",
                     filterPriority===p.id ? "bg-white/[0.12] text-white" : "text-white/65 hover:text-white/70")}
                   style={{ color:filterPriority===p.id ? p.color : undefined }}>
                   {p.name}
@@ -365,13 +365,13 @@ function OneOffTasks() {
             </div>
             <div className="flex flex-wrap rounded-lg border border-white/[0.08] bg-white/[0.03] p-0.5">
               <button onClick={() => setFilterCategory("tous")}
-                className={cn("px-3 py-1 rounded-md text-xs font-medium transition-all",
+                className={cn("px-3 py-1 rounded-md text-xs font-medium transition",
                   filterCategory==="tous" ? "bg-white/[0.12] text-white" : "text-white/65 hover:text-white/70")}>
                 Catégorie
               </button>
               {taskCategories.map(c => (
                 <button key={c.id} onClick={() => setFilterCategory(filterCategory===c.id?"tous":c.id)}
-                  className={cn("px-3 py-1 rounded-md text-xs font-medium transition-all",
+                  className={cn("px-3 py-1 rounded-md text-xs font-medium transition",
                     filterCategory===c.id ? "bg-white/[0.12] text-white" : "text-white/65 hover:text-white/70")}
                   style={{ color:filterCategory===c.id ? c.color : undefined }}>
                   {c.name}
@@ -431,7 +431,7 @@ function OneOffTasks() {
                       </button>
                       <div className="w-1 h-10 rounded-full flex-shrink-0" style={{ backgroundColor:catColor }}/>
                       <div className="flex-1 min-w-0">
-                        <p className={cn("text-sm font-medium text-white/90 truncate transition-all duration-300",
+                        <p className={cn("text-sm font-medium text-white/90 truncate transition duration-300",
                           todo.completed && "line-through text-white/55")}>{todo.title}</p>
                         <div className="flex items-center gap-2 mt-1 flex-wrap">
                           <span className="inline-flex items-center gap-1 text-xs rounded-full px-2 py-0.5 font-medium"
@@ -445,11 +445,11 @@ function OneOffTasks() {
                       </div>
                       <div className="flex items-center gap-2 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
                         <button onClick={() => setEditingTodo(todo)} aria-label="Modifier"
-                          className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-white/80 hover:bg-white/[0.08] transition-all">
+                          className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-white/80 hover:bg-white/[0.08] transition">
                           <Edit3 className="h-3.5 w-3.5"/>
                         </button>
                         <button onClick={() => handleDelete(todo.id)} aria-label="Supprimer"
-                          className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-red-400 hover:bg-red-500/10 transition-all">
+                          className="w-7 h-7 flex items-center justify-center rounded-lg text-white/55 hover:text-red-400 hover:bg-red-500/10 transition">
                           <Trash2 className="h-3.5 w-3.5"/>
                         </button>
                       </div>
@@ -558,11 +558,11 @@ function TodoForm({ values, onChange, onSubmit, onCancel, label }: {
       </div>
       <div className="flex gap-3 pt-2">
         <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }} onClick={onSubmit}
-          className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-on-brand bg-brand hover:bg-brand-hover shadow-lg transition-all">
+          className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-on-brand bg-brand hover:bg-brand-hover shadow-lg transition">
           {label}
         </motion.button>
         <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }} onClick={onCancel}
-          className="px-5 py-2.5 rounded-xl text-sm font-medium text-white/50 bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] hover:text-white/80 transition-all">
+          className="px-5 py-2.5 rounded-xl text-sm font-medium text-white/50 bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] hover:text-white/80 transition">
           Annuler
         </motion.button>
       </div>

@@ -101,7 +101,7 @@ function Section({ icon: Icon, title, subtitle, children, delay = 0, right }: an
   )
 }
 
-function Empty({ text = "Pas encore assez de données. Lance quelques sessions !" }) {
+function Empty({ text = "Pas encore assez de sessions pour tracer une courbe." }) {
   return <div className="flex h-40 items-center justify-center text-center text-sm text-white/65">{text}</div>
 }
 
@@ -316,7 +316,7 @@ export default function AnalyticsPage() {
     <div className="space-y-6">
       <PageHero tone="red" kicker="Ma progression" icon={BarChart2}
         title={<>Ce que tu retiens, <Em>et le travail qui l'a construit.</Em></>}
-        sub="Chaque minute de focus, chaque chapitre ravivé, chaque série tenue : tout est là, sans tri ni filtre."
+        sub="Tes minutes de focus, tes chapitres ravivés et tes séries, semaine après semaine."
         stats={[
           { value: Math.floor(a.totalMin / 60), suffix: " h", label: "de focus au total" },
           { value: a.tw.min, suffix: " min", label: "cette semaine" },
@@ -349,8 +349,8 @@ export default function AnalyticsPage() {
                   <span className="font-semibold text-white/80">{goalPct} %</span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-white/[0.06]">
-                  <motion.div className="h-full rounded-full" style={{ background: C.primary }}
-                    initial={{ width: 0 }} animate={{ width: `${goalPct}%` }} transition={{ duration: 0.8 }} />
+                  <motion.div className="h-full w-full origin-left rounded-full" style={{ background: C.primary }}
+                    initial={{ scaleX: 0 }} animate={{ scaleX: goalPct / 100 }} transition={{ type: "spring", bounce: 0, duration: 0.6 }} />
                 </div>
               </div>
             </div>
@@ -376,7 +376,7 @@ export default function AnalyticsPage() {
           { icon: CalendarDays, label: "Ton jour le plus productif", value: a.bestDay !== null ? ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"][a.bestDay] : "—" },
           { icon: Trophy, label: "Ta plus longue série", value: longestStreak ? `${longestStreak} jour${longestStreak > 1 ? "s" : ""}` : "—" },
         ].map((s, i) => (
-          <motion.div key={s.label} initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.05 + i * 0.04 }}
+          <motion.div key={s.label} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}
             className="flex items-center gap-4 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-5 py-4">
             <s.icon className="h-7 w-7 flex-shrink-0 text-brand" />
             <div>
@@ -470,8 +470,8 @@ export default function AnalyticsPage() {
                   <div key={d.jour} className="flex items-center gap-3">
                     <span className={`w-8 text-xs font-medium ${best ? "text-white" : "text-white/50"}`}>{d.jour}</span>
                     <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/[0.05]">
-                      <motion.div className="h-full rounded-full" style={{ background: best ? C.primary : C.context }}
-                        initial={{ width: 0 }} animate={{ width: `${max ? (d.min / max) * 100 : 0}%` }} transition={{ duration: 0.7 }} />
+                      <motion.div className="h-full w-full origin-left rounded-full" style={{ background: best ? C.primary : C.context }}
+                        initial={{ scaleX: 0 }} animate={{ scaleX: max ? d.min / max : 0 }} transition={{ type: "spring", bounce: 0, duration: 0.6 }} />
                     </div>
                     <span className="w-14 text-right text-xs text-white/60">{fmtMin(d.min)}</span>
                   </div>
@@ -497,7 +497,7 @@ export default function AnalyticsPage() {
       <Section icon={Award} title="Succès" subtitle={`${a.badges.filter(b => b.ok).length} / ${a.badges.length} débloqués`} delay={0.45}>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {a.badges.map(b => (
-            <div key={b.name} className={`rounded-2xl border p-4 text-center transition-all ${b.ok ? "border-brand/30 bg-brand/[0.07]" : "border-white/[0.06] bg-white/[0.02] opacity-50 grayscale"}`}>
+            <div key={b.name} className={`rounded-2xl border p-4 text-center transition ${b.ok ? "border-brand/30 bg-brand/[0.07]" : "border-white/[0.06] bg-white/[0.02] opacity-50 grayscale"}`}>
               <b.icon className={`mx-auto h-8 w-8 ${b.ok ? "text-brand" : "text-white/50"}`} />
               <div className="mt-2 text-sm font-semibold">{b.name}</div>
               <div className="text-xs text-white/50">{b.desc}</div>

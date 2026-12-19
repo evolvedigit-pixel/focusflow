@@ -91,7 +91,7 @@ export default function SettingsPage() {
     if (error) {
       flash(error.message, "error")
     } else {
-      flash("Mot de passe mis à jour !")
+      flash("Mot de passe mis à jour.")
       setCurrentPwd(""); setNewPwd(""); setConfirmPwd("")
     }
   }
@@ -121,9 +121,9 @@ export default function SettingsPage() {
     if (/[A-Z]/.test(pwd)) score++
     if (/[0-9]/.test(pwd)) score++
     if (/[^A-Za-z0-9]/.test(pwd)) score++
-    if (score <= 1) return { label:"Faible", color:"#ef4444", width:"25%" }
-    if (score === 2) return { label:"Moyen",  color:"#f59e0b", width:"50%" }
-    if (score === 3) return { label:"Bon",    color:"#4f6d7a", width:"75%" }
+    if (score <= 1) return { label:"Faible", color:"#e0380d", width:"25%" }
+    if (score === 2) return { label:"Moyen",  color:"#c27c0e", width:"50%" }
+    if (score === 3) return { label:"Bon",    color:"#2f9e6b", width:"75%" }
     return              { label:"Fort",    color:"var(--brand)", width:"100%" }
   }
   const pwdStrength = passwordStrength(newPwd)
@@ -183,7 +183,7 @@ export default function SettingsPage() {
             </div>
             <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}
               onClick={handleChangeEmail} disabled={savingEmail || !newEmail}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-on-brand disabled:opacity-40 transition-all"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-on-brand disabled:opacity-40 transition"
               style={{ background:"var(--brand)", boxShadow:"0 4px 16px color-mix(in srgb, var(--brand) 30%, transparent)" }}>
               {savingEmail ? <Loader2 size={14} className="animate-spin"/> : <Check size={14}/>}
               {savingEmail ? "Envoi..." : "Mettre à jour l'email"}
@@ -222,9 +222,9 @@ export default function SettingsPage() {
               {pwdStrength && (
                 <div className="space-y-1">
                   <div className="h-1 rounded-full overflow-hidden bg-white/[0.06]">
-                    <motion.div className="h-full rounded-full"
+                    <motion.div className="h-full w-full origin-left rounded-full"
                       style={{ background:pwdStrength.color }}
-                      animate={{ width:pwdStrength.width }} transition={{ duration:0.3 }}/>
+                      animate={{ scaleX:parseFloat(pwdStrength.width)/100 }} transition={{ type:"spring", bounce:0, duration:0.3 }}/>
                   </div>
                   <div className="text-xs font-medium" style={{ color:pwdStrength.color }}>
                     Force : {pwdStrength.label}
@@ -286,7 +286,7 @@ export default function SettingsPage() {
                 </div>
                 <motion.button whileHover={{ scale:1.03 }} whileTap={{ scale:0.97 }}
                   onClick={() => setShowDeleteConfirm(true)}
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-red-400 transition-all"
+                  className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-red-400 transition"
                   style={{ background:"rgba(239,68,68,0.1)", border:"1px solid rgba(239,68,68,0.25)" }}>
                   <Trash2 size={14}/> Supprimer
                 </motion.button>
@@ -312,13 +312,13 @@ export default function SettingsPage() {
                   <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}
                     onClick={handleDeleteAccount}
                     disabled={deletingAccount || deleteInput !== "SUPPRIMER"}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-40 transition-all"
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white disabled:opacity-40 transition"
                     style={{ background:"#b3261e" }}>
                     {deletingAccount ? <Loader2 size={14} className="animate-spin"/> : <Trash2 size={14}/>}
                     {deletingAccount ? "Suppression..." : "Supprimer définitivement"}
                   </motion.button>
                   <button onClick={() => { setShowDeleteConfirm(false); setDeleteInput("") }}
-                    className="px-5 py-2.5 rounded-xl text-sm font-medium text-white/50 bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] transition-all">
+                    className="px-5 py-2.5 rounded-xl text-sm font-medium text-white/50 bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] transition">
                     Annuler
                   </button>
                 </div>

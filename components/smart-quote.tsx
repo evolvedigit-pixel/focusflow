@@ -5,10 +5,10 @@ import { AnimatePresence, motion } from "framer-motion"
 import { Flame, Trophy, Sun } from "lucide-react"
 import { QUOTES, contextualMessage, type QuoteContext } from "@/lib/quotes"
 
-const TONE_COLORS = { alert: "var(--gold)", praise: "#4ade80", info: "var(--brand)" } as const
+const TONE_COLORS = { alert: "var(--gold)", praise: "var(--seal)", info: "var(--brand)" } as const
 const TONE_ICONS = { alert: Flame, praise: Trophy, info: Sun } as const
 
-/** Un message lié à ta situation (série en danger, bravo…), puis des citations qui défilent */
+/** Un message lié à ta situation (série à garder, bravo…), puis des citations qui défilent */
 export function SmartQuote({ context, className = "", showContext = true }: { context: Omit<QuoteContext, "hour">; className?: string; showContext?: boolean }) {
   const [index, setIndex] = useState<number | null>(null)
   const [hour, setHour] = useState(12)

@@ -19,7 +19,7 @@ type Visitor = { id: string; name: string; is_me: boolean; hidden: boolean }
 type Mode = { kind: "buy"; item: string } | { kind: "move"; id: string; item: string } | null
 
 const ERRORS: Record<string, string> = {
-  "pas assez de pièces": "Pas assez de pièces pour l'instant. Une session de focus et ça repart !",
+  "pas assez de pièces": "Pas assez de pièces pour l'instant. Chaque session de focus en rapporte.",
   "place occupée": "Cette place est déjà prise.",
   "déjà posé": "Ce sol est déjà posé ici.",
   "jardin plein": "Ton jardin est plein : range quelques éléments.",

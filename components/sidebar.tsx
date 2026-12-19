@@ -11,8 +11,8 @@ import { Route,
 } from "lucide-react"
 import { Logo, LogoMark } from "@/components/logo"
 import { ThemeToggle } from "@/components/theme-toggle"
-import { useState, useEffect } from "react"
-import { motion, AnimatePresence } from "framer-motion"
+import { useState, useEffect, useRef } from "react"
+import { motion, AnimatePresence, animate, useDragControls, useMotionValue, useReducedMotion, useTransform, type PanInfo } from "framer-motion"
 import { createClient } from "@/lib/supabase/client"
 import type { Profile } from "@/lib/db"
 
@@ -88,6 +88,77 @@ function Avatar({ src, initials, size=40 }: { src:string|null; initials:string; 
   )
 }
 
+/**
+ * La feuille « Plus » sur téléphone. Elle suit le doigt quand on la tire par sa poignée,
+ * et se ferme si on la descend assez loin ou d'un geste rapide ; sinon elle revient en place.
+ * Le voile derrière pâlit au même rythme que la feuille descend.
+ */
+function MoreSheet({ pathname, onClose, onNavigate, onSignOut }: { pathname: string; onClose: () => void; onNavigate: () => void; onSignOut: () => void }) {
+  const reduce = useReducedMotion()
+  const controls = useDragControls()
+  const y = useMotionValue(0)
+  const veil = useTransform(y, [0, 360], [1, 0])
+  const sheet = useRef<HTMLDivElement>(null)
+  const close = useRef(onClose)
+  close.current = onClose
+
+  useEffect(() => {
+    sheet.current?.focus()
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close.current() }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [])
+
+  function onDragEnd(_: unknown, info: PanInfo) {
+    if (info.offset.y > 120 || info.velocity.y > 500) onClose()
+    else animate(y, 0, { type: "spring", bounce: reduce ? 0 : 0.2, duration: 0.35, velocity: info.velocity.y })
+  }
+
+  const slide = reduce ? { duration: 0.15 } : { type: "spring" as const, bounce: 0, duration: 0.38 }
+  return (
+    <>
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
+        className="fixed inset-0 z-40 lg:hidden">
+        <motion.div style={{ opacity: veil }} onClick={onClose} className="absolute inset-0 bg-[rgba(0,0,0,.5)] backdrop-blur-sm" />
+      </motion.div>
+      <motion.div initial={reduce ? { opacity: 0 } : { y: "100%" }} animate={reduce ? { opacity: 1 } : { y: 0 }} exit={reduce ? { opacity: 0 } : { y: "100%" }} transition={slide}
+        className="fixed bottom-0 left-0 right-0 z-40 lg:hidden">
+        <motion.div ref={sheet} role="dialog" aria-modal="true" aria-label="Plus de pages" tabIndex={-1}
+          drag="y" dragControls={controls} dragListener={false} dragConstraints={{ top: 0 }} dragElastic={{ top: 0.08, bottom: 0 }} dragMomentum={false}
+          onDragEnd={onDragEnd} style={{ y }}
+          className="ss-dark max-h-[80vh] overflow-y-auto rounded-t-[1.75rem] bg-[#0f0f10] px-4 pb-[calc(92px+env(safe-area-inset-bottom))] outline-none">
+          {/* Poignée : toute la bande du haut se saisit */}
+          <div onPointerDown={e => controls.start(e)} className="-mx-4 flex h-9 cursor-grab touch-none items-center justify-center active:cursor-grabbing" aria-hidden>
+            <span className="h-1 w-10 rounded-full bg-[rgba(255,255,255,.28)]" />
+          </div>
+          {moreSections.map((sec, si) => (
+            <div key={sec.title ?? "main"} className={si ? "mt-4" : ""}>
+              {sec.title && <p className="mb-2 px-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[rgba(255,255,255,.58)]">{sec.title}</p>}
+              <div className="grid grid-cols-3 gap-2">
+                {sec.items.map(item => {
+                  const active = isActivePath(pathname, item.href)
+                  return (
+                    <Link key={item.href} href={item.href} onClick={onNavigate} aria-current={active ? "page" : undefined}
+                      className={cn("ss-press flex h-full flex-col items-center gap-1.5 rounded-2xl border px-2 py-3.5 text-center text-[13px] font-semibold",
+                        active ? "border-transparent bg-[linear-gradient(135deg,#ff6a2e,#e0380d_55%,#b8260a)] text-[#fff]" : "border-[rgba(255,255,255,.08)] bg-[#18181b] text-[#fff]")}>
+                      <item.icon className={cn("h-5 w-5", active ? "text-[#fff]" : "text-[#ff6a3d]")}/>
+                      {item.label}
+                    </Link>
+                  )
+                })}
+              </div>
+            </div>
+          ))}
+          <div className="mt-4 border-t border-line pt-4"><ThemeToggle compact /></div>
+          <button onClick={onSignOut} className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold text-ink-2 hover:text-ink">
+            <LogOut className="h-4 w-4"/> Se déconnecter
+          </button>
+        </motion.div>
+      </motion.div>
+    </>
+  )
+}
+
 export function Sidebar() {
   const pathname   = usePathname()
   const router     = useRouter()
@@ -96,6 +167,10 @@ export function Sidebar() {
   const [avatarUrl, setAvatarUrl]   = useState<string|null>(null)
 
   useEffect(() => { setMobileOpen(false) }, [pathname])
+
+  // Fermer la feuille rend la main au bouton « Plus »
+  const moreBtn = useRef<HTMLButtonElement>(null)
+  function closeSheet() { setMobileOpen(false); moreBtn.current?.focus() }
 
   // Bloc « Organiser » : fermé par défaut, ouvert si on est sur l'une de ses pages, mémorisé sinon
   const inOrganiser = navGroups.some(g => g.collapsible && g.items.some(i => isActivePath(pathname, i.href)))
@@ -156,7 +231,7 @@ export function Sidebar() {
       <a href="#app-contenu" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:font-bold">Aller au contenu</a>
 
       {/* ── MOBILE : barre du haut ── */}
-      <div className="fixed left-0 right-0 top-0 z-50 flex h-14 items-center justify-between border-b border-line bg-[color-mix(in_srgb,var(--paper)_86%,transparent)] px-4 backdrop-blur-xl lg:hidden">
+      <div className="ss-chrome fixed left-0 right-0 top-0 z-50 flex h-14 items-center justify-between border-b border-line bg-[color-mix(in_srgb,var(--paper)_86%,transparent)] px-4 backdrop-blur-xl lg:hidden">
         <Link href="/dashboard" aria-label="Aujourd'hui" className="flex items-center">
           <Logo size={28} textClassName="text-[17px]"/>
         </Link>
@@ -170,62 +245,29 @@ export function Sidebar() {
       {/* ── MOBILE : onglets du bas, une pilule d'encre qui flotte ── */}
       <nav aria-label="Navigation principale"
         className="fixed inset-x-0 bottom-0 z-50 px-3 pb-[max(.6rem,env(safe-area-inset-bottom))] lg:hidden">
-        <div className="ss-dark mx-auto grid max-w-lg grid-cols-5 rounded-[1.6rem] border border-[rgba(255,255,255,.08)] bg-[rgba(15,15,16,.94)] p-1.5 shadow-[0_20px_50px_-18px_rgba(0,0,0,.75)] backdrop-blur-xl">
+        <div className="ss-dark ss-chrome-ink mx-auto grid max-w-lg grid-cols-5 rounded-[1.6rem] border border-[rgba(255,255,255,.08)] bg-[rgba(15,15,16,.94)] p-1.5 shadow-[0_20px_50px_-18px_rgba(0,0,0,.75)] backdrop-blur-xl">
           {tabs.map(t => {
             const active = isActivePath(pathname, t.href)
             return (
               <Link key={t.href} href={t.href} onClick={() => setMobileOpen(false)} aria-current={active ? "page" : undefined}
-                className={cn("relative flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-[1.15rem] text-[11px] font-semibold transition-colors", active ? "text-[#fff]" : "text-[rgba(255,255,255,.62)]")}>
-                {active && <motion.span layoutId="tab-pill" transition={{ type:"spring", stiffness:420, damping:34 }} className="absolute inset-0 -z-0 rounded-[1.15rem] bg-[linear-gradient(135deg,#ff6a2e,#e0380d_55%,#b8260a)] shadow-[0_8px_20px_-8px_rgba(212,47,11,.9)]"/>}
+                className={cn("ss-press relative flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-[1.15rem] text-[11px] font-semibold", active ? "text-[#fff]" : "text-[rgba(255,255,255,.62)]")}>
+                {active && <span aria-hidden className="absolute inset-0 -z-0 rounded-[1.15rem] bg-[linear-gradient(135deg,#ff6a2e,#e0380d_55%,#b8260a)] shadow-[0_8px_20px_-8px_rgba(212,47,11,.9)]"/>}
                 <t.icon className="relative h-[21px] w-[21px]" strokeWidth={active ? 2.4 : 2}/>
                 <span className="relative">{t.label}</span>
               </Link>
             )
           })}
-          <button onClick={() => setMobileOpen(o => !o)} aria-expanded={mobileOpen} aria-label={mobileOpen ? "Fermer le menu" : "Plus de pages"}
-            className={cn("flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-[1.15rem] text-[11px] font-semibold", mobileOpen ? "bg-[rgba(255,255,255,.1)] text-[#fff]" : "text-[rgba(255,255,255,.62)]")}>
+          <button ref={moreBtn} onClick={() => setMobileOpen(o => !o)} aria-expanded={mobileOpen} aria-haspopup="dialog" aria-label={mobileOpen ? "Fermer le menu" : "Plus de pages"}
+            className={cn("ss-press flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-[1.15rem] text-[11px] font-semibold", mobileOpen ? "bg-[rgba(255,255,255,.1)] text-[#fff]" : "text-[rgba(255,255,255,.62)]")}>
             {mobileOpen ? <X className="h-[21px] w-[21px]"/> : <MoreHorizontal className="h-[21px] w-[21px]"/>}
             Plus
           </button>
         </div>
       </nav>
 
-      {/* ── MOBILE : feuille « Plus » ── */}
+      {/* ── MOBILE : feuille « Plus », qu'on ferme en la tirant vers le bas ── */}
       <AnimatePresence>
-        {mobileOpen && (
-          <>
-            <motion.div initial={{ opacity:0 }} animate={{ opacity:1 }} exit={{ opacity:0 }} onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 z-40 bg-[rgba(0,0,0,.5)] backdrop-blur-sm lg:hidden"/>
-            <motion.div initial={{ y:"100%" }} animate={{ y:0 }} exit={{ y:"100%" }} transition={{ type:"spring", stiffness:380, damping:36 }}
-              className="ss-dark fixed bottom-0 left-0 right-0 z-40 max-h-[80vh] overflow-y-auto rounded-t-[1.75rem] bg-[#0f0f10] p-4 pb-[calc(92px+env(safe-area-inset-bottom))] lg:hidden">
-              <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-[rgba(255,255,255,.2)]"/>
-              {moreSections.map((sec, si) => (
-                <div key={sec.title ?? "main"} className={si ? "mt-4" : ""}>
-                  {sec.title && <p className="mb-2 px-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[rgba(255,255,255,.58)]">{sec.title}</p>}
-                  <div className="grid grid-cols-3 gap-2">
-                    {sec.items.map((item, i) => {
-                      const active = isActivePath(pathname, item.href)
-                      return (
-                        <motion.div key={item.href} initial={{ opacity:0, y:12 }} animate={{ opacity:1, y:0 }} transition={{ delay: 0.03 * (i + si * 6), duration: .35 }}>
-                          <Link href={item.href} onClick={() => setMobileOpen(false)} aria-current={active ? "page" : undefined}
-                            className={cn("flex h-full flex-col items-center gap-1.5 rounded-2xl border px-2 py-3.5 text-center text-[13px] font-semibold",
-                              active ? "border-transparent bg-[linear-gradient(135deg,#ff6a2e,#e0380d_55%,#b8260a)] text-[#fff]" : "border-[rgba(255,255,255,.08)] bg-[#18181b] text-[#fff]")}>
-                            <item.icon className={cn("h-5 w-5", active ? "text-[#fff]" : "text-[#ff6a3d]")}/>
-                            {item.label}
-                          </Link>
-                        </motion.div>
-                      )
-                    })}
-                  </div>
-                </div>
-              ))}
-              <div className="mt-4 border-t border-line pt-4"><ThemeToggle compact /></div>
-              <button onClick={handleSignOut} className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold text-ink-2 hover:text-ink">
-                <LogOut className="h-4 w-4"/> Se déconnecter
-              </button>
-            </motion.div>
-          </>
-        )}
+        {mobileOpen && <MoreSheet pathname={pathname} onClose={closeSheet} onNavigate={() => setMobileOpen(false)} onSignOut={handleSignOut} />}
       </AnimatePresence>
 
       {/* ── BARRE LATÉRALE (ordinateur) : une colonne d'encre ── */}
@@ -260,7 +302,7 @@ export function Sidebar() {
                     <Link key={item.href} href={item.href} aria-current={isActive ? "page" : undefined}
                       className={cn("group relative flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-[14.5px] font-medium transition-colors",
                         isActive ? "text-[#fff]" : "text-[rgba(255,255,255,.68)] hover:bg-[rgba(255,255,255,.05)] hover:text-[#fff]")}>
-                      {isActive && <motion.span layoutId="side-pill" transition={{ type:"spring", stiffness:420, damping:36 }}
+                      {isActive && <span aria-hidden
                         className="absolute inset-0 rounded-xl bg-[linear-gradient(135deg,#ff6a2e_0%,#e0380d_55%,#b8260a_100%)] shadow-[0_10px_24px_-12px_rgba(212,47,11,.95),inset_0_1px_0_rgba(255,255,255,.2)]"/>}
                       <item.icon className={cn("relative h-[18px] w-[18px] transition-transform group-hover:scale-110", !isActive && "text-[rgba(255,255,255,.5)] group-hover:text-[#ff6a3d]")}/>
                       <span className="relative">{item.label}</span>
@@ -291,7 +333,7 @@ export function Sidebar() {
               </div>
             </div>
             <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-[rgba(255,255,255,.08)]" aria-hidden>
-              <motion.div className="h-full rounded-full bg-[linear-gradient(90deg,#ffd400,#ff8a2a,#e0380d)]" initial={{ width: 0 }} animate={{ width: `${xpPct}%` }} transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}/>
+              <motion.div className="h-full origin-left rounded-full bg-[linear-gradient(90deg,#ffd400,#ff8a2a,#e0380d)]" initial={{ scaleX: 0 }} animate={{ scaleX: xpPct / 100 }} transition={{ type: "spring", bounce: 0, duration: 0.6 }}/>
             </div>
           </Link>
           <div className="mt-1 flex gap-1">
