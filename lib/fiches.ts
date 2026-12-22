@@ -90,10 +90,43 @@ export async function getFiche(id: string, paid: boolean) {
   }
 }
 
-/** Pour relier un chapitre du programme à sa fiche : « matière|titre » → id de la fiche */
-export async function ficheIndex(): Promise<Map<string, string>> {
+/** Pour relier un chapitre du programme à sa fiche : « matière|titre » → id de la fiche.
+ *  Si un titre existe dans deux classes, la fiche de la classe de l'élève l'emporte. */
+export async function ficheIndex(niveau?: string | null): Promise<Map<string, string>> {
+  const list = await ficheCatalog()
+  const m = new Map<string, string>()
+  for (const f of list) {
+    const k = `${f.matiere}|${f.titre}`
+    if (!m.has(k) || f.niveau === niveau) m.set(k, f.id)
+  }
+  return m
+}
+
+export type FicheLite = { id: string; niveau: Niveau; matiere: string; titre: string; ordre: number }
+
+/** Le catalogue complet, sans contenu (pour les listes de choix) */
+export async function ficheCatalog(): Promise<FicheLite[]> {
   const supabase = createClient()
-  const { data, error } = await supabase.from("fiches").select("id, matiere, titre")
+  const { data, error } = await supabase.from("fiches").select("id, niveau, matiere, titre, ordre")
   if (error) throw error
-  return new Map((data ?? []).map(f => [`${f.matiere}|${f.titre}`, f.id as string]))
+  return ((data ?? []) as FicheLite[]).sort((a, b) => rangMatiere(a.matiere) - rangMatiere(b.matiere) || a.matiere.localeCompare(b.matiere) || a.ordre - b.ordre)
+}
+
+/** Les questions « Teste-toi » de plusieurs fiches. Sans paiement, la base ne renvoie que celles des aperçus offerts. */
+export async function getQuizzes(ids: string[], paid: boolean): Promise<Map<string, QA[]>> {
+  const out = new Map<string, QA[]>()
+  if (!ids.length) return out
+  const supabase = createClient()
+  if (paid) {
+    const { data, error } = await supabase.from("fiches_contenu").select("fiche_id, quiz:contenu->quiz").in("fiche_id", ids)
+    if (error) throw error
+    for (const r of (data ?? []) as { fiche_id: string; quiz: QA[] | null }[]) if (r.quiz?.length) out.set(r.fiche_id, r.quiz)
+  }
+  const manque = ids.filter(id => !out.has(id))
+  if (manque.length) {
+    const { data, error } = await supabase.from("fiches").select("id, quiz:apercu->quiz").in("id", manque).not("apercu", "is", null)
+    if (error) throw error
+    for (const r of (data ?? []) as { id: string; quiz: QA[] | null }[]) if (r.quiz?.length) out.set(r.id, r.quiz)
+  }
+  return out
 }

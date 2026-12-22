@@ -10,6 +10,9 @@ import { createClient } from "@/lib/supabase/client"
 export type EndSound = "carillon" | "cloche" | "doux" | "aucun"
 export type LeaderboardChoice = "public" | "sans_photo" | "masque"
 
+/** Un contrôle annoncé par l'élève : StudySeal prépare le plan jusqu'au jour J */
+export type Controle = { id: string; subject: string; name: string; date: string; ficheId?: string | null }
+
 export type Prefs = {
   timer: {
     session: string        // type de session au démarrage (pomodoro, deep-work, study, creative)
@@ -25,6 +28,7 @@ export type Prefs = {
   reminder: { on: boolean; hour: number }
   tz?: string
   niveau?: "seconde" | "premiere" | "terminale" | "sup"   // classe de l'élève (fiches et programme proposés)
+  controles?: Controle[]
 }
 
 export const DEFAULT_PREFS: Prefs = {
@@ -49,7 +53,16 @@ function merge(raw: any): Prefs {
     reminder: { ...DEFAULT_PREFS.reminder, ...(r.reminder && typeof r.reminder === "object" ? r.reminder : {}) },
     tz: typeof r.tz === "string" ? r.tz : undefined,
     niveau: ["seconde", "premiere", "terminale", "sup"].includes(r.niveau) ? r.niveau : undefined,
+    controles: Array.isArray(r.controles) ? r.controles.filter(isControle).slice(0, 20).map((c: Controle) => ({
+      id: c.id.slice(0, 40), subject: c.subject.slice(0, 40), name: c.name.slice(0, 80), date: c.date,
+      ficheId: typeof c.ficheId === "string" ? c.ficheId.slice(0, 60) : null,
+    })) : [],
   }
+}
+
+function isControle(c: any): c is Controle {
+  return !!c && typeof c.id === "string" && typeof c.subject === "string" && typeof c.name === "string"
+    && typeof c.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(c.date)
 }
 
 /** Préférences connues tout de suite (copie du navigateur) */

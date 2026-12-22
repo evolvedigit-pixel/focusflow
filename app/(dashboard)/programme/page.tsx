@@ -5,7 +5,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
-import { Loader2, Plus, Timer, Check, X, Settings2, Trash2, BookOpen, Library } from "lucide-react"
+import { Loader2, Plus, Timer, Check, X, Settings2, Trash2, BookOpen, Library, Sparkles } from "lucide-react"
 import { motion } from "framer-motion"
 import {
   type Chapter, type Rating, retention, memState, planToday, projection, daysUntil, PROGRAMMES, STATE_LABEL, BLOCK,
@@ -257,7 +257,7 @@ function Dashboard({ data, setData, onEdit }: { data: Programme; setData: (p: Pr
   const [msg, setMsg] = useState<string | null>(null)
   const [fichesIdx, setFichesIdx] = useState<Map<string, string>>(new Map())
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 60_000); return () => clearInterval(id) }, [])
-  useEffect(() => { ficheIndex().then(setFichesIdx).catch(() => {}) }, [])
+  useEffect(() => { ficheIndex(getPrefs().niveau).then(setFichesIdx).catch(() => {}) }, [])
 
   const { chapters, examDate, dailyMinutes } = data
   const plan = planToday(chapters, dailyMinutes, examDate, now)
@@ -308,6 +308,7 @@ function Dashboard({ data, setData, onEdit }: { data: Programme; setData: (p: Pr
         ]}
         actions={<>
           {plan[0] && <Link href={`/focus?chapitre=${plan[0].id}`} className="ss-btn ss-btn-white ss-shine"><Timer className="h-4 w-4" aria-hidden />Commencer : {plan[0].name}</Link>}
+          <Link href="/interro" className="ss-btn text-[#fff] shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.35)] hover:shadow-[inset_0_0_0_1.5px_#fff]"><Sparkles className="h-4 w-4" aria-hidden />Interro du soir</Link>
           <button onClick={onEdit} className="ss-btn text-[#fff] shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.35)] hover:shadow-[inset_0_0_0_1.5px_#fff]"><Settings2 className="h-4 w-4" aria-hidden />Modifier</button>
         </>}>
         <InkBox className="text-center">
@@ -336,7 +337,7 @@ function Dashboard({ data, setData, onEdit }: { data: Programme; setData: (p: Pr
               const st = memState(c, now)
               return (
                 <motion.li key={c.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}
-                  className={`rounded-2xl border p-4 transition-colors ${i === 0 ? "border-transparent bg-[linear-gradient(var(--surface),var(--surface))_padding-box,linear-gradient(135deg,#ffb02e,#e0380d)_border-box] border-2" : "border-line hover:border-line-strong"}`}>
+                  className={`rounded-2xl border p-4 transition-colors ${i === 0 ? "border-transparent [background:linear-gradient(var(--surface),var(--surface))_padding-box,linear-gradient(135deg,#ffb02e,#e0380d)_border-box] border-2" : "border-line hover:border-line-strong"}`}>
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="relative"><ChapterSeal name={c.name} sealed={isSealed(c, now)} size={42} /><span className="absolute -left-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[linear-gradient(135deg,#ff8a2a,#d42f0b)] text-[11px] font-bold text-[#fff]">{i + 1}</span></span>
                     <div className="min-w-0 flex-1">

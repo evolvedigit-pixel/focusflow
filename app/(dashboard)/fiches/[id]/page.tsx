@@ -10,17 +10,15 @@ import "katex/dist/katex.min.css"
 import { useEffect, useState, type ReactNode } from "react"
 import Link from "next/link"
 import { useParams } from "next/navigation"
-import { AlertTriangle, ArrowLeft, ArrowRight, Check, ChevronDown, Gift, Lock, Plus, Printer, Loader2 } from "lucide-react"
+import { AlertTriangle, ArrowLeft, ArrowRight, CalendarCheck, Check, ChevronDown, Gift, Lock, Plus, Printer, Loader2 } from "lucide-react"
 import { motion, useReducedMotion } from "framer-motion"
 import { getAccess } from "@/lib/acces"
 import { getFiche, couleurMatiere, niveauLabel, sommaireTexte, type FicheApercu, type FicheContenu, type FicheMeta } from "@/lib/fiches"
 import { getProgramme, addChapters } from "@/lib/programme"
 import { cn } from "@/lib/utils"
+import { FicheQuiz, Html, PROGRAMME_EVENT } from "@/components/quiz-memoire"
 
 type Loaded = NonNullable<Awaited<ReturnType<typeof getFiche>>>
-
-const Html = ({ html, className, as: Tag = "div" }: { html: string; className?: string; as?: "div" | "span" | "p" }) =>
-  <Tag className={cn("fiche-html", className)} dangerouslySetInnerHTML={{ __html: html }} />
 
 export default function FichePage() {
   const { id } = useParams<{ id: string }>()
@@ -65,6 +63,9 @@ function Fiche({ f, paid }: { f: Loaded; paid: boolean }) {
         {contenu && (
           <div className="flex items-center gap-2">
             <AddToProgramme meta={meta} />
+            <Link href={`/controle?fiche=${meta.id}`} className="ss-btn ss-btn-ghost !min-h-11 !px-3.5 text-sm" aria-label="J'ai un contrôle sur ce chapitre">
+              <CalendarCheck className="h-4 w-4" /> <span className="hidden sm:inline">Un contrôle ?</span>
+            </Link>
             <button type="button" onClick={printFiche} className="ss-btn ss-btn-ghost !min-h-11 !px-3.5 text-sm" aria-label="Imprimer ou enregistrer en PDF">
               <Printer className="h-4 w-4" /> <span className="hidden sm:inline">Imprimer</span>
             </button>
@@ -89,7 +90,7 @@ function Fiche({ f, paid }: { f: Loaded; paid: boolean }) {
             <Html html={meta.resume} as="p" className="mt-3 max-w-2xl text-[16px] leading-relaxed text-ink-2 sm:text-[17px]" />
           </header>
 
-          {contenu ? <Corps body={contenu} c={c} /> : apercu ? <Corps body={apercu} c={c} short /> : null}
+          {contenu ? <Corps body={contenu} c={c} meta={meta} /> : apercu ? <Corps body={apercu} c={c} meta={meta} short /> : null}
         </div>
 
         {!contenu && <Verrou meta={meta} apercu={!!apercu} offerteId={f.offerteId} />}
@@ -114,7 +115,7 @@ function Bloc({ label, c, children, id }: { label: string; c: string; children: 
   )
 }
 
-function Corps({ body, c, short }: { body: FicheContenu | FicheApercu; c: string; short?: boolean }) {
+function Corps({ body, c, short, meta }: { body: FicheContenu | FicheApercu; c: string; short?: boolean; meta: FicheMeta }) {
   const full = body as FicheContenu
   return (
     <>
@@ -188,21 +189,7 @@ function Corps({ body, c, short }: { body: FicheContenu | FicheApercu; c: string
 
       {body.quiz.length > 0 && (
         <Bloc label="Teste-toi" c={c} id="fiche-quiz">
-          <p className="-mt-1 mb-3 text-sm text-ink-2">Réponds dans ta tête avant d&apos;ouvrir : c&apos;est l&apos;effort de se souvenir qui fixe le cours.</p>
-          <ul className="space-y-2.5">
-            {body.quiz.map((q, i) => (
-              <li key={i}>
-                <details className="fiche-quiz rounded-2xl border border-line bg-[var(--paper)]">
-                  <summary className="flex min-h-12 items-start gap-3 px-4 py-3">
-                    <span aria-hidden className="mt-px font-display text-sm font-bold tabular-nums text-ink-2">Q{i + 1}</span>
-                    <Html html={q.q} className="min-w-0 flex-1 text-[15.5px] font-medium leading-snug text-ink" />
-                    <ChevronDown aria-hidden className="fiche-chev mt-0.5 h-4 w-4 flex-shrink-0 text-ink-2" />
-                  </summary>
-                  <div className="border-t border-line px-4 py-3 pl-12"><Html html={q.r} className="text-[15px] leading-relaxed text-ink" /></div>
-                </details>
-              </li>
-            ))}
-          </ul>
+          <FicheQuiz key={meta.id} quiz={body.quiz} meta={meta} />
         </Bloc>
       )}
 
@@ -257,11 +244,14 @@ function Voisine({ href, titre, dir }: { href: string; titre: string; dir: "prev
 function AddToProgramme({ meta }: { meta: FicheMeta }) {
   const [state, setState] = useState<"idle" | "busy" | "in" | "err">("idle")
   useEffect(() => {
-    getProgramme().then(p => { if (p?.chapters.some(ch => ch.subject === meta.matiere && ch.name === meta.titre)) setState("in") }).catch(() => {})
+    const check = () => getProgramme().then(p => { if (p?.chapters.some(ch => ch.subject === meta.matiere && ch.name === meta.titre)) setState("in") }).catch(() => {})
+    check()
+    window.addEventListener(PROGRAMME_EVENT, check)
+    return () => window.removeEventListener(PROGRAMME_EVENT, check)
   }, [meta.matiere, meta.titre])
   const add = async () => {
     setState("busy")
-    try { await addChapters([{ subject: meta.matiere, name: meta.titre, level: "pasvu" }]); setState("in") } catch { setState("err") }
+    try { await addChapters([{ subject: meta.matiere, name: meta.titre, level: "pasvu" }]); setState("in"); window.dispatchEvent(new Event(PROGRAMME_EVENT)) } catch { setState("err") }
   }
   if (state === "in") return (
     <Link href="/programme" className="ss-btn ss-btn-ghost !min-h-11 !px-3.5 text-sm"><Check className="h-4 w-4 text-seal" /> Dans mon programme</Link>
