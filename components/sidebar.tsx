@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
 import { Route,
   Sun, Timer, Trophy, User, MoreHorizontal,
   X, CalendarDays, BookOpen, LogOut, CheckSquare, Activity, Settings, BarChart2, Star, Flame, Users,
-  Flower2, ChevronDown, Library,
+  Flower2, ChevronDown, Library, CalendarCheck, Mic,
 } from "lucide-react"
 import { Logo, LogoMark } from "@/components/logo"
 import { ThemeToggle } from "@/components/theme-toggle"
@@ -22,6 +22,8 @@ const navGroups = [
     { href:"/dashboard",   icon:Sun,             label:"Aujourd'hui"       },
     { href:"/programme",   icon:Route,           label:"Mon programme"     },
     { href:"/fiches",      icon:Library,         label:"Fiches"            },
+    { href:"/controle",    icon:CalendarCheck,   label:"Contrôles"         },
+    { href:"/oral",        icon:Mic,             label:"Oraux"             },
     { href:"/focus",       icon:Timer,           label:"Focus"             },
     { href:"/journal",     icon:BookOpen,        label:"Carnet du soir"    },
     { href:"/salle",       icon:Users,           label:"Salle d'étude"     },
@@ -43,6 +45,8 @@ const navGroups = [
 const moreSections = [
   { title: null, items: [
     { href:"/fiches",      icon:Library,      label:"Fiches"            },
+    { href:"/controle",    icon:CalendarCheck,label:"Contrôles"         },
+    { href:"/oral",        icon:Mic,          label:"Oraux"             },
     { href:"/journal",     icon:BookOpen,     label:"Carnet du soir"    },
     { href:"/salle",       icon:Users,        label:"Salle d'étude"     },
     { href:"/analytics",   icon:BarChart2,    label:"Ma progression"    },

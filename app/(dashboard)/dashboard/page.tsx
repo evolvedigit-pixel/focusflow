@@ -22,6 +22,7 @@ import { planToday, projection, isSealed, retention, memoryAvg, BLOCK, type Chap
 import { ChapterSeal, InkBar } from "@/components/sceau"
 import { CountUp, SectionTitle, Em, GapToExam } from "@/components/app-motion"
 import { LOGO } from "@/lib/brand-svg"
+import { ControleCarte, InterroCarte } from "@/components/controle"
 
 // Couleurs avec un sens fixe dans toute l'app
 //   violet = action · orange = série · ambre = XP · vert = réussi
@@ -460,6 +461,14 @@ export default function DashboardPage() {
           <p className="min-w-0 flex-1 text-sm text-ink"><b>Pas encore de session aujourd&apos;hui.</b> Une seule avant {deadline} garde ta série de {streak} jours.</p>
           <Link href="/focus" className="ss-btn ss-btn-ink !min-h-10 text-sm"><Play className="h-3.5 w-3.5 fill-current" /> 25 min</Link>
         </motion.div>
+      )}
+
+      {/* ── Contrôle à venir + interro du soir ── */}
+      {tonight && (
+        <div className={`grid gap-4 ${tonight.chapters.length ? "md:grid-cols-2" : ""}`}>
+          <ControleCarte controles={prefs.controles} chapters={tonight.chapters} />
+          {tonight.chapters.length > 0 && <InterroCarte fragiles={tonight.chapters.filter(c => c.last_reviewed && retention(c) < 0.8).length} />}
+        </div>
       )}
 
       {/* ── Ce soir : les chapitres ── */}
